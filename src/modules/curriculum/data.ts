@@ -193,6 +193,40 @@ export const CLASS_10_SUBJECT_CHAPTERS: Record<string, ChapterItem[]> = {
   ],
 };
 
+export const CLASS_1_SUBJECT_CHAPTERS: Record<string, ChapterItem[]> = {
+  Tamil: [
+    { id: 'c1t1', number: 1, title: 'மகிழ்வோடு விளையாடு (Joyful Play & Oral Readiness)', topics: ['ஆடலாம் பாடலாம்', 'படக்கதை', 'யானை வருது'], completed: false },
+    { id: 'c1t2', number: 2, title: 'கண்டுபிடி... கண்டுபிடி... (Discovering Sounds & Letters)', topics: ['உயிரெழுத்துகள்', 'படம் பார்த்துப் பேசுதல்'], completed: false },
+    { id: 'c1t3', number: 3, title: 'பாப்பாவோடு பாடலாம்! (Songs, Letters & Simple Words)', topics: ['குழந்தைப் பாடல்கள்', 'எளிய சொற்கள்'], completed: false },
+    { id: 'c1t4', number: 4, title: 'வந்த பாதை (Term 1 Review & Picture Practice)', topics: ['பயிற்சிகள்', 'திருப்புதல்'], completed: false },
+  ],
+  English: [
+    { id: 'c1e1', number: 1, title: 'Unit 1.1: Hi! Hello! (Greetings & Self-Introduction)', topics: ['Greetings', 'My Name'], completed: false },
+    { id: 'c1e2', number: 2, title: 'Unit 1.2: Simba and Chinnu (Picture Story & Phonics)', topics: ['Animal Friends', 'Letter Sounds'], completed: false },
+    { id: 'c1e3', number: 3, title: 'Unit 1.3: Shake and Jump! (Action Words & Body Parts)', topics: ['Action Verbs', 'Rhymes'], completed: false },
+    { id: 'c1e4', number: 4, title: 'Unit 1.4: Look at me! (Alphabet Sounds & Sight Words)', topics: ['Alphabet Phonics', 'Sight Words'], completed: false },
+    { id: 'c1e5', number: 5, title: "Unit 2.1: Anu's Red Ribbon (Family, Colours & Story)", topics: ['Colours', 'Storytelling'], completed: false },
+    { id: 'c1e6', number: 6, title: 'Unit 2.2: My Finger Family (Family Members Rhyme)', topics: ['Family Words', 'Rhyme'], completed: false },
+    { id: 'c1e7', number: 7, title: 'Unit 2.3: The Big Big Beetroot (Cooperation Story)', topics: ['Teamwork', 'Vocabulary'], completed: false },
+  ],
+  Mathematics: [
+    { id: 'c1m1', number: 1, title: 'பந்து எங்கே? (Where is the Ball? — Spatial Positions)', topics: ['உள்ளே / வெளியே', 'மேலே / கீழே'], completed: false },
+    { id: 'c1m2', number: 2, title: 'எனக்குப் பிடித்த பொருள்கள் (Shapes, Sizes & Sorting)', topics: ['பெரியது / சிறியது', 'வகைப்படுத்துதல்'], completed: false },
+    { id: 'c1m3', number: 3, title: 'பொம்மைகள் எத்தனை? (Counting Numbers 1 to 9 & Zero)', topics: ['எண்கள் 1–9', 'பூச்சியம் (0)'], completed: false },
+    { id: 'c1m4', number: 4, title: 'விடுபட்டவை எவை? (Number Order & Sequences)', topics: ['முன் எண் / பின் எண்', 'வரிசை'], completed: false },
+    { id: 'c1m5', number: 5, title: 'யாரிடம் அதிகம்? (Comparing Quantities: More & Less)', topics: ['அதிகம் / குறைவு', 'ஒப்பிடுதல்'], completed: false },
+    { id: 'c1m6', number: 6, title: 'மொத்த பலூன்கள் (Introduction to Addition up to 9)', topics: ['கூட்டல் (+)', 'மொத்தம்'], completed: false },
+    { id: 'c1m7', number: 7, title: 'என்னைச் சுற்றியுள்ள பொருள்கள் (Flat & Solid Shapes)', topics: ['வட்டம், சதுரம், முக்கோணம்'], completed: false },
+    { id: 'c1m8', number: 8, title: 'மீதி பலூன்கள் (Introduction to Subtraction)', topics: ['கழித்தல் (−)', 'மீதி'], completed: false },
+  ],
+  'Environmental Studies': [
+    { id: 'c1ev1', number: 1, title: 'என் உலகம் (My World — Living & Non-Living Things)', topics: ['உயிருள்ளவை', 'உயிரற்றவை'], completed: false },
+    { id: 'c1ev2', number: 2, title: 'என் நலம் (My Health — Hygiene, Food & Safety)', topics: ['தன் சுத்தம்', 'ஆரோக்கிய உணவு'], completed: false },
+    { id: 'c1ev3', number: 3, title: 'இயற்கையின் பரிசுகள் (Gifts of Nature)', topics: ['தாவரங்கள்', 'நீர், காற்று, சூரியன்'], completed: false },
+    { id: 'c1ev4', number: 4, title: 'என்னைச் சுற்றியுள்ள விலங்குகள் (Animals Around Me)', topics: ['வீட்டு விலங்குகள்', 'காட்டு விலங்குகள்', 'பறவைகள்'], completed: false },
+  ],
+};
+
 export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
   {
     id: 'cat-ukg',
@@ -212,14 +246,24 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
       subject:
         cls === '11' || cls === '12'
           ? 'Subject-Group & Vocational Mapping'
-          : 'Core State Board Subjects',
+          : cls === '1'
+            ? 'Term 1: Tamil, English, Mathematics & EVS'
+            : 'Core State Board Subjects',
       editionYear: '2026-27',
-      workflowStatus: (index === 7 ? 'review_required' : 'draft') as CurriculumWorkflowStatus,
-      licenceStatus: 'pending_verification' as LicenceStatus,
+      workflowStatus: (cls === '1' || cls === '10'
+        ? 'published'
+        : index === 7
+          ? 'review_required'
+          : 'draft') as CurriculumWorkflowStatus,
+      licenceStatus: (cls === '1' || cls === '10' ? 'cleared' : 'pending_verification') as LicenceStatus,
       sourceNote:
-        index === 7
-          ? 'Class 8 pilot metadata prepared; awaiting rights sign-off'
-          : 'To be catalogued after source verification',
+        cls === '1'
+          ? 'Class 1 Term 1 (2026–27) Tamil, English, Maths & EVS ingested'
+          : cls === '10'
+            ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
+            : index === 7
+              ? 'Class 8 pilot metadata prepared; awaiting rights sign-off'
+              : 'To be catalogued after source verification',
     }),
   ),
 ];

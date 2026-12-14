@@ -11,6 +11,7 @@ import { Panel } from '@/components/ui/Card';
 import { TextField } from '@/components/ui/Input';
 
 const DEV_DEMO_ACCOUNTS = [
+  { role: 'Student (Class 1 Tamil)', email: 'tamil1.student@chuttimaster.local' },
   { role: 'Student (Class 8)', email: 'student@chuttimaster.local' },
   { role: 'Student (Class 10 Tamil)', email: 'tamil10.student@chuttimaster.local' },
   { role: 'Parent', email: 'parent@chuttimaster.local' },

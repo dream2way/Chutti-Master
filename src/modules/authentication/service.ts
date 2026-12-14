@@ -88,6 +88,14 @@ function seedLocalDevAccounts(): void {
       guardianConsent: true,
     },
     {
+      userId: '00000000-0000-4000-8000-000000000013',
+      email: 'tamil1.student@chuttimaster.local',
+      fullName: 'Iniya M. (Class 1 Tamil Student)',
+      passwordHash: demoPasswordHash,
+      roles: ['student'],
+      guardianConsent: true,
+    },
+    {
       userId: '00000000-0000-4000-8000-000000000002',
       email: 'parent@chuttimaster.local',
       fullName: 'Kavitha K. (Demo Parent)',

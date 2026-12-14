@@ -19,6 +19,7 @@ import {
 import { logServerEvent } from '@/lib/security/logger';
 import { getEligibleSubjectNamesForGrade } from '@/lib/ai/grade-scope';
 import {
+  CLASS_1_SUBJECT_CHAPTERS,
   CLASS_10_SUBJECT_CHAPTERS,
   CLASS_8_SUBJECTS,
   type SubjectDetail,
@@ -62,6 +63,7 @@ const DEMO_STUDENT_ID = '00000000-0000-4000-8000-000000000001';
 const DEMO_PARENT_ID = '00000000-0000-4000-8000-000000000002';
 const DEMO_CLASS10_TAMIL_STUDENT_ID = '00000000-0000-4000-8000-000000000010';
 const DEMO_CHILD_2_ID = '00000000-0000-4000-8000-000000000012';
+const DEMO_CLASS1_TAMIL_STUDENT_ID = '00000000-0000-4000-8000-000000000013';
 
 function seedLocalProfiles(): void {
   if (localProfiles.size > 0) return;
@@ -121,6 +123,25 @@ function seedLocalProfiles(): void {
       preferredExplanationLanguage: 'Tamil',
     },
     verifiedParentNames: ['Kavitha K.'],
+  });
+
+  localProfiles.set(DEMO_CLASS1_TAMIL_STUDENT_ID, {
+    userId: DEMO_CLASS1_TAMIL_STUDENT_ID,
+    fullName: 'Iniya M.',
+    email: 'tamil1.student@chuttimaster.local',
+    dateOfBirth: '2020-06-12',
+    boardCode: 'TN_STATE',
+    academicYear: '2026-27',
+    classLevel: '1',
+    medium: 'tamil',
+    preferences: {
+      preferSimpleExplanations: true,
+      slowLearningMode: true,
+      enableReminders: true,
+      reduceAnimations: false,
+      preferredExplanationLanguage: 'Tamil + English',
+    },
+    verifiedParentNames: [],
   });
 
   localParentLinks.push(
@@ -1047,6 +1068,19 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
         ...existing,
         id: `${existing.id}-cls-${profile.classLevel}`,
         medium: subjectMedium,
+      };
+    }
+    if (profile.classLevel === '1' && CLASS_1_SUBJECT_CHAPTERS[name]) {
+      const chapters = CLASS_1_SUBJECT_CHAPTERS[name];
+      return {
+        id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-cls-1`,
+        name,
+        icon: SUBJECT_ICONS[name] ?? '📘',
+        chaptersTotal: chapters.length,
+        chaptersCompleted: 0,
+        progressPercent: 0,
+        medium: subjectMedium,
+        chapters,
       };
     }
     if (profile.classLevel === '10' && CLASS_10_SUBJECT_CHAPTERS[name]) {

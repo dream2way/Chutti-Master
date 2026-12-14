@@ -1,6 +1,6 @@
 import { requireRequestSession } from '@/lib/auth/session';
 import { jsonSuccess, withApiHandler } from '@/lib/security/api-response';
-import { getAllBundledClass10Records } from '@/modules/curriculum/knowledge-bank';
+import { getBundledRecordsForClassLevel } from '@/modules/curriculum/knowledge-bank';
 import { retrievePermittedChunks } from '@/modules/curriculum/repository';
 import {
   getEligibleSubjectsForProfile,
@@ -64,8 +64,8 @@ export const GET = withApiHandler(async (request, { requestId }) => {
 
   let concepts: LessonConceptCard[] = [];
 
-  if (profile.classLevel === '10') {
-    const allRecords = getAllBundledClass10Records();
+  if (profile.classLevel === '10' || profile.classLevel === '1') {
+    const allRecords = getBundledRecordsForClassLevel(profile.classLevel);
     let pool = matchedSubjectName
       ? allRecords.filter(
           (r) => (r.subjectName || 'Mathematics').toLowerCase() === matchedSubjectName.toLowerCase(),
@@ -73,7 +73,7 @@ export const GET = withApiHandler(async (request, { requestId }) => {
       : allRecords;
 
     if (chapterFilter !== null) {
-      if (matchedSubjectName === 'Social Science') {
+      if (profile.classLevel === '10' && matchedSubjectName === 'Social Science') {
         const rangeBySection: Record<number, [number, number]> = {
           1: [1, 10],
           2: [11, 17],
@@ -123,7 +123,8 @@ export const GET = withApiHandler(async (request, { requestId }) => {
       pageStart: r.pageStart,
       pageEnd: r.pageEnd,
       subjectName: r.subjectName || 'Mathematics',
-      textbookTitle: r.textbookTitle || `TN State Board Class 10 ${r.subjectName || 'Mathematics'}`,
+      textbookTitle:
+        r.textbookTitle || `TN State Board Class ${profile.classLevel} ${r.subjectName || 'Mathematics'}`,
     }));
   } else {
     const targetSubject = matchedSubjectName || eligible.subjects[0]?.name || 'Mathematics';
