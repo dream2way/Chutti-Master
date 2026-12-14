@@ -410,9 +410,7 @@ export async function listExamsForViewer(session: SessionPayload, requestId: str
       e.boardCode === profile.boardCode &&
       (!e.practiceOwnerId || e.practiceOwnerId === session.userId),
   );
-  const exactGrade = published.filter((e) => e.classLevel === profile.classLevel);
-  const visible =
-    exactGrade.length > 0 ? exactGrade : published.filter((e) => e.classLevel === '8');
+  const visible = published.filter((e) => e.classLevel === profile.classLevel);
 
   return visible.map((e) => ({
     id: e.id,
@@ -614,12 +612,56 @@ export async function generateStudentPracticeQuiz(
     }).catch(() => ({ chunks: [] }));
 
     const allChapters = candidateSubjects.flatMap((s) => s.chapters);
-    const targetCount = Math.min(input.questionCount, Math.max(3, chapterPool.length));
+    const otherTopicCandidates = allChapters.flatMap((c) => c.topics);
+    const seenPrompts = new Set<string>();
 
-    for (let i = 0; i < targetCount; i += 1) {
-      const ch = chapterPool[i % chapterPool.length];
+    const buildTopicDistractors = (targetTopic: string, excludeChapterTitle: string) => {
+      const distractors: string[] = [];
+      for (const cand of allChapters) {
+        if (cand.title === excludeChapterTitle) continue;
+        for (const t of cand.topics) {
+          if (t.toLowerCase() !== targetTopic.toLowerCase() && !distractors.includes(t)) {
+            distractors.push(t);
+            if (distractors.length === 3) return distractors;
+          }
+        }
+      }
+      for (const fallback of [
+        ...otherTopicCandidates,
+        'Unrelated Historical Date',
+        'Non-Syllabus Topic',
+        'General Revision Concept',
+      ]) {
+        if (
+          distractors.length < 3 &&
+          fallback.toLowerCase() !== targetTopic.toLowerCase() &&
+          !distractors.includes(fallback)
+        ) {
+          distractors.push(fallback);
+        }
+      }
+      return distractors;
+    };
+
+    // Expand chapter + topic items so single-chapter quizzes never emit identical duplicate questions
+    const specItems: Array<{
+      kind: 'chapter' | 'topic';
+      ch: (typeof chapterPool)[number];
+      topic: string;
+    }> = [];
+    for (const ch of chapterPool) {
+      specItems.push({ kind: 'chapter', ch, topic: ch.topics[0] ?? ch.title });
+      for (const topic of ch.topics) {
+        specItems.push({ kind: 'topic', ch, topic });
+      }
+    }
+
+    for (let i = 0; i < specItems.length && questions.length < input.questionCount; i += 1) {
+      const spec = specItems[i];
+      const ch = spec.ch;
       const chunk = chunks[i % Math.max(chunks.length, 1)];
-      if (allChapters.length >= 2) {
+
+      if (spec.kind === 'chapter' && allChapters.length >= 2) {
         const distractors: string[] = [];
         for (const cand of allChapters) {
           if (cand.title !== ch.title && !distractors.includes(cand.title)) {
@@ -637,16 +679,20 @@ export async function generateStudentPracticeQuiz(
             distractors.push(fb);
           }
         }
+        const prompt = `Which Class ${profile.classLevel} ${matchedSubject ? matchedSubject.name : 'syllabus'} chapter focuses on: ${ch.topics.join(', ')}?`;
+        if (seenPrompts.has(prompt.toLowerCase())) continue;
+        seenPrompts.add(prompt.toLowerCase());
+
         const options = [ch.title, ...distractors];
-        const rot = i % options.length;
+        const rot = questions.length % options.length;
         const rotated = [...options.slice(rot), ...options.slice(0, rot)];
         questions.push({
-          id: `${id}-q${i + 1}`,
+          id: `${id}-q${questions.length + 1}`,
           questionType: 'mcq',
-          difficulty: i === 0 ? 'easy' : 'medium',
+          difficulty: questions.length === 0 ? 'easy' : 'medium',
           chapterTitle: ch.title,
-          learningObjective: ch.topics[0] ?? ch.title,
-          prompt: `Which Class ${profile.classLevel} ${matchedSubject ? matchedSubject.name : 'syllabus'} chapter focuses on: ${ch.topics.join(', ')}?`,
+          learningObjective: spec.topic,
+          prompt,
           options: rotated,
           answerKey: ch.title,
           marks: 1,
@@ -655,25 +701,25 @@ export async function generateStudentPracticeQuiz(
             `"${ch.title}" covers ${ch.topics.join(', ')} in Class ${profile.classLevel}.`,
         });
       } else {
-        const topic = ch?.topics[i % Math.max(ch.topics.length, 1)] ?? resolvedSubjectName;
-        const options = [
-          topic,
-          'Unrelated Historical Date',
-          'Non-Syllabus Topic',
-          'General Trivia',
-        ];
-        const rot = i % options.length;
+        const topic = spec.topic;
+        const prompt = `Which topic is taught in Class ${profile.classLevel} ${matchedSubject ? matchedSubject.name : resolvedSubjectName} under "${ch.title}"?`;
+        if (seenPrompts.has(prompt.toLowerCase())) continue;
+        seenPrompts.add(prompt.toLowerCase());
+
+        const distractors = buildTopicDistractors(topic, ch.title);
+        const options = [topic, ...distractors];
+        const rot = questions.length % options.length;
         questions.push({
-          id: `${id}-q${i + 1}`,
+          id: `${id}-q${questions.length + 1}`,
           questionType: 'mcq',
-          difficulty: 'easy',
-          chapterTitle: ch?.title ?? resolvedSubjectName,
+          difficulty: questions.length === 0 ? 'easy' : 'medium',
+          chapterTitle: ch.title,
           learningObjective: topic,
-          prompt: `Which topic is included in Class ${profile.classLevel} ${resolvedSubjectName} (${ch?.title ?? 'Unit 1'})?`,
+          prompt,
           options: [...options.slice(rot), ...options.slice(0, rot)],
           answerKey: topic,
           marks: 1,
-          explanation: `${topic} is part of ${ch?.title ?? resolvedSubjectName}.`,
+          explanation: `${topic} is part of "${ch.title}" in Class ${profile.classLevel}.`,
         });
       }
     }
@@ -1666,18 +1712,52 @@ export async function listStudentInProgressAttempts(
   return active;
 }
 
+async function loadStudentGradingReviews(
+  studentUserId: string,
+): Promise<Map<string, GradingReviewItem>> {
+  const merged = new Map<string, GradingReviewItem>();
+  for (const rev of gradingReviews) {
+    if (rev.studentUserId === studentUserId) {
+      merged.set(rev.id, rev);
+    }
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const res = await supabaseRestFetch<
+        Array<SupabaseReportPayloadRow<{ kind?: string; review?: GradingReviewItem }>>
+      >(
+        `reports?select=id,payload&scope=eq.teacher&owner_user_id=eq.${encodeURIComponent(studentUserId)}&order=created_at.desc&limit=100`,
+        { method: 'GET', useServiceRole: true },
+      );
+      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+        for (const row of res.data) {
+          if (row.payload?.kind === 'grading_review' && row.payload.review) {
+            merged.set(row.payload.review.id, row.payload.review);
+          }
+        }
+      }
+    } catch {
+      // Non-blocking fallback to in-memory reviews
+    }
+  }
+
+  const bySubmission = new Map<string, GradingReviewItem>();
+  for (const rev of merged.values()) {
+    if (rev.studentUserId === studentUserId) {
+      bySubmission.set(rev.submissionId, rev);
+    }
+  }
+  return bySubmission;
+}
+
 export async function listStudentExamSubmissions(
   studentUserId: string,
 ): Promise<StudentExamHistoryItem[]> {
-  const { paperMap, submissions } = await collectStudentSubmissions(studentUserId);
-
-  const queue = await getTeacherWorkspaceQueue();
-  const reviewBySubmission = new Map<string, GradingReviewItem>();
-  for (const rev of queue.gradingReviews) {
-    if (rev.studentUserId === studentUserId) {
-      reviewBySubmission.set(rev.submissionId, rev);
-    }
-  }
+  const [{ paperMap, submissions }, reviewBySubmission] = await Promise.all([
+    collectStudentSubmissions(studentUserId),
+    loadStudentGradingReviews(studentUserId),
+  ]);
 
   const nowMs = Date.now();
   const items: Array<{ sortMs: number; item: StudentExamHistoryItem }> = [];

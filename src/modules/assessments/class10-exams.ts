@@ -1373,66 +1373,100 @@ export function buildGroundedExamQuestionsFromKnowledgeBank(input: {
   }
 
   const step = buckets.size > 1 ? 1 : Math.max(1, Math.floor(orderedPool.length / mcqCount));
+  const seenPrompts = new Set<string>();
 
-  for (let i = 0; i < mcqCount; i += 1) {
-    const concept = orderedPool[(i * step) % orderedPool.length];
+  const tryAddMcq = (
+    concept: KnowledgeConceptRecord,
+    mode: 'chapter_keywords' | 'concept_summary' | 'worked_example' | 'tamil_concept',
+  ) => {
+    if (questions.length >= mcqCount) return;
     const subjLabel = concept.subjectName ?? input.subject;
     const bilingualExplanation = [concept.explanationTa, concept.explanationEn]
       .filter(Boolean)
       .map((s) => s.slice(0, 140))
       .join(' | ');
 
-    // Alternate between Concept-to-Bilingual-Title MCQs and Keyword-to-Unit MCQs
-    const useConceptTitleMode = i % 2 === 1 || matched.length < 4;
-    if (useConceptTitleMode) {
-      const targetAnswer = `${concept.conceptTitleEn} (${concept.conceptTitleTa})`;
-      const distractorPool = subjectPool
+    let prompt = '';
+    let targetAnswer = '';
+    let distractorPool: string[] = [];
+    let learningObjective = concept.conceptTitleEn;
+
+    if (mode === 'chapter_keywords') {
+      targetAnswer = `${concept.chapterTitleEn}`;
+      distractorPool = subjectPool.map((c) => c.chapterTitleEn);
+      const kws = (concept.keywords ?? []).slice(0, 3).join(', ') || concept.conceptTitleEn;
+      prompt = `Which Class ${input.classLevel} ${subjLabel} unit covers these textbook concepts: ${kws}?`;
+      learningObjective = `Identify Class ${input.classLevel} ${subjLabel} unit covering ${concept.conceptTitleEn}`;
+    } else if (mode === 'concept_summary') {
+      targetAnswer = `${concept.conceptTitleEn} (${concept.conceptTitleTa})`;
+      distractorPool = subjectPool
         .filter((c) => c.conceptSlug !== concept.conceptSlug)
         .map((c) => `${c.conceptTitleEn} (${c.conceptTitleTa})`);
-      const distractors = buildDistinctOptionDistractors(targetAnswer, distractorPool);
-      if (distractors.length < 3) continue;
-
-      const options = [targetAnswer, ...distractors];
-      const rot = i % options.length;
-      const rotated = [...options.slice(rot), ...options.slice(0, rot)];
       const hintPrompt = concept.quickCheckEn || concept.explanationEn.slice(0, 160);
-
-      questions.push({
-        id: `${input.examId}-q${questions.length + 1}`,
-        questionType: 'mcq',
-        difficulty: i === 0 ? 'easy' : 'medium',
-        chapterTitle: `${concept.chapterTitleEn} (${concept.chapterTitleTa})`,
-        learningObjective: concept.conceptTitleEn,
-        prompt: `In Class ${input.classLevel} ${subjLabel}, which concept directly addresses: "${hintPrompt}"?`,
-        options: rotated,
-        answerKey: targetAnswer,
-        marks: input.examKind === 'daily_quiz' ? 1 : 2,
-        explanation: bilingualExplanation || concept.explanationEn.slice(0, 260),
-      });
+      prompt = `In Class ${input.classLevel} ${subjLabel}, which concept directly addresses: "${hintPrompt}"?`;
+    } else if (mode === 'worked_example') {
+      const exampleText = (concept.workedExampleEn || concept.explanationEn).trim();
+      if (!exampleText) return;
+      targetAnswer = `${concept.conceptTitleEn} (${concept.conceptTitleTa})`;
+      distractorPool = subjectPool
+        .filter((c) => c.conceptSlug !== concept.conceptSlug)
+        .map((c) => `${c.conceptTitleEn} (${c.conceptTitleTa})`);
+      prompt = `Which Class ${input.classLevel} ${subjLabel} concept is illustrated by: "${exampleText.slice(0, 150)}"?`;
     } else {
-      const targetChapter = `${concept.chapterTitleEn}`;
-      const distractorPool = subjectPool.map((c) => c.chapterTitleEn);
-      const distractors = buildDistinctOptionDistractors(targetChapter, distractorPool);
-      if (distractors.length < 3) continue;
-
-      const kws = (concept.keywords ?? []).slice(0, 3).join(', ') || concept.conceptTitleEn;
-      const options = [targetChapter, ...distractors];
-      const rot = i % options.length;
-      const rotated = [...options.slice(rot), ...options.slice(0, rot)];
-
-      questions.push({
-        id: `${input.examId}-q${questions.length + 1}`,
-        questionType: 'mcq',
-        difficulty: i === 0 ? 'easy' : 'medium',
-        chapterTitle: `${concept.chapterTitleEn} (${concept.chapterTitleTa})`,
-        learningObjective: `Identify Class ${input.classLevel} ${subjLabel} unit covering ${concept.conceptTitleEn}`,
-        prompt: `Which Class ${input.classLevel} ${subjLabel} unit covers these textbook concepts: ${kws}?`,
-        options: rotated,
-        answerKey: targetChapter,
-        marks: input.examKind === 'daily_quiz' ? 1 : 2,
-        explanation: bilingualExplanation || concept.explanationEn.slice(0, 260),
-      });
+      const taHint = (concept.quickCheckTa || concept.explanationTa || concept.conceptTitleTa).trim();
+      if (!taHint) return;
+      targetAnswer = `${concept.conceptTitleEn} (${concept.conceptTitleTa})`;
+      distractorPool = subjectPool
+        .filter((c) => c.conceptSlug !== concept.conceptSlug)
+        .map((c) => `${c.conceptTitleEn} (${c.conceptTitleTa})`);
+      prompt = `Class ${input.classLevel} ${subjLabel} — "${taHint.slice(0, 140)}" எந்தக் கருத்தைக் குறிக்கிறது?`;
     }
+
+    if (!prompt || seenPrompts.has(prompt.toLowerCase())) return;
+    const distractors = buildDistinctOptionDistractors(targetAnswer, distractorPool);
+    if (distractors.length < 3) return;
+    seenPrompts.add(prompt.toLowerCase());
+
+    const options = [targetAnswer, ...distractors];
+    const rot = questions.length % options.length;
+    const rotated = [...options.slice(rot), ...options.slice(0, rot)];
+
+    questions.push({
+      id: `${input.examId}-q${questions.length + 1}`,
+      questionType: 'mcq',
+      difficulty: questions.length === 0 ? 'easy' : 'medium',
+      chapterTitle: `${concept.chapterTitleEn} (${concept.chapterTitleTa})`,
+      learningObjective,
+      prompt,
+      options: rotated,
+      answerKey: targetAnswer,
+      marks: input.examKind === 'daily_quiz' ? 1 : 2,
+      explanation: bilingualExplanation || concept.explanationEn.slice(0, 260),
+    });
+  };
+
+  for (let i = 0; i < orderedPool.length && questions.length < mcqCount; i += 1) {
+    const concept = orderedPool[(i * step) % orderedPool.length];
+    tryAddMcq(concept, i % 2 === 1 || orderedPool.length < 4 ? 'concept_summary' : 'chapter_keywords');
+  }
+
+  // If the selected chapter has fewer concepts than mcqCount, generate additional distinct
+  // question modes from those concepts before topping up with sibling subject concepts.
+  const extraModes: Array<'chapter_keywords' | 'concept_summary' | 'worked_example' | 'tamil_concept'> = [
+    'worked_example',
+    'tamil_concept',
+    'chapter_keywords',
+    'concept_summary',
+  ];
+  for (const mode of extraModes) {
+    for (const concept of orderedPool) {
+      if (questions.length >= mcqCount) break;
+      tryAddMcq(concept, mode);
+    }
+  }
+  for (const concept of subjectPool) {
+    if (questions.length >= mcqCount) break;
+    tryAddMcq(concept, questions.length % 2 === 0 ? 'concept_summary' : 'chapter_keywords');
   }
 
   if (includeShort) {

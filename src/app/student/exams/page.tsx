@@ -177,6 +177,7 @@ interface EligibleSubjectForQuiz {
 export default function PracticeExamsPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const [isStudentAuthenticated, setIsStudentAuthenticated] = useState(false);
+  const [sessionCheckError, setSessionCheckError] = useState<string | null>(null);
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState<ActiveAttempt | null>(null);
@@ -193,6 +194,7 @@ export default function PracticeExamsPage() {
   const [selectedKind, setSelectedKind] = useState<string>('all');
   const [history, setHistory] = useState<ExamHistoryEntry[]>([]);
   const [inProgress, setInProgress] = useState<InProgressAttemptEntry[]>([]);
+  const [listNowMs, setListNowMs] = useState(() => Date.now());
   const [expandedSubmissionId, setExpandedSubmissionId] = useState<string | null>(null);
 
   const [eligibleSubjects, setEligibleSubjects] = useState<EligibleSubjectForQuiz[]>([]);
@@ -213,8 +215,14 @@ export default function PracticeExamsPage() {
     if (!silent) {
       setLoading(true);
     }
+    setSessionCheckError(null);
+    let authed = false;
     try {
       const sessionRes = await fetch('/api/v1/auth/session', { cache: 'no-store' });
+      if (!sessionRes.ok) {
+        setSessionCheckError('Unable to verify your student session right now.');
+        return;
+      }
       const sessionJson = (await sessionRes.json()) as {
         ok?: boolean;
         data?: {
@@ -225,10 +233,9 @@ export default function PracticeExamsPage() {
       const user = sessionJson.data?.user;
       if (!sessionJson.data?.authenticated || !user || !user.roles.includes('student')) {
         setIsStudentAuthenticated(false);
-        setAuthLoading(false);
-        setLoading(false);
         return;
       }
+      authed = true;
       setIsStudentAuthenticated(true);
       setAuthLoading(false);
 
@@ -242,10 +249,11 @@ export default function PracticeExamsPage() {
         data?: { exams: ExamSummary[] };
         error?: { message?: string };
       };
+      const warnings: string[] = [];
       if (examsRes.ok && json.ok && json.data) {
         setExams(json.data.exams);
       } else {
-        setError(json.error?.message || 'Unable to load available exams.');
+        warnings.push(json.error?.message || 'Unable to load available exams.');
       }
       if (histRes.ok) {
         const histJson = (await histRes.json()) as {
@@ -258,7 +266,10 @@ export default function PracticeExamsPage() {
         if (histJson.ok && histJson.data) {
           setHistory(histJson.data.submissions);
           setInProgress(histJson.data.inProgressAttempts ?? []);
+          setListNowMs(Date.now());
         }
+      } else {
+        warnings.push('Unable to load your saved quiz history.');
       }
       if (eligRes.ok) {
         const eligJson = (await eligRes.json()) as {
@@ -268,9 +279,18 @@ export default function PracticeExamsPage() {
         if (eligJson.ok && Array.isArray(eligJson.data?.subjects)) {
           setEligibleSubjects(eligJson.data.subjects);
         }
+      } else {
+        warnings.push('Unable to load eligible subjects for custom practice quizzes.');
+      }
+      if (warnings.length > 0) {
+        setError(warnings.join(' '));
       }
     } catch {
-      setError('Unable to load available exams.');
+      if (!authed) {
+        setSessionCheckError('Network error while checking your student session.');
+      } else {
+        setError('Unable to load available exams.');
+      }
     } finally {
       setAuthLoading(false);
       setLoading(false);
@@ -284,11 +304,27 @@ export default function PracticeExamsPage() {
   useEffect(() => {
     if (typeof window === 'undefined' || loading || !isStudentAuthenticated) return;
     const params = new URLSearchParams(window.location.search);
-    const reqSubject = params.get('subject');
-    const reqExamId = params.get('examId');
+    const reqSubject = params.get('subject')?.trim();
+    const reqExamId = params.get('examId')?.trim();
     if (reqSubject) {
-      setSelectedSubject(reqSubject);
-      setPracticeSubject(reqSubject);
+      const reqLower = reqSubject.toLowerCase();
+      if (reqLower === 'auto' || reqLower === 'all' || reqLower === 'all subjects') {
+        setSelectedSubject('All');
+        setPracticeSubject('auto');
+      } else {
+        const matchedExamSubject = exams.find(
+          (e) => e.subject.toLowerCase() === reqLower,
+        )?.subject;
+        const matchedEligible = eligibleSubjects.find(
+          (s) => s.name.toLowerCase() === reqLower,
+        )?.name;
+        if (matchedExamSubject) {
+          setSelectedSubject(matchedExamSubject);
+        } else if (matchedEligible) {
+          setSelectedSubject(matchedEligible);
+        }
+        setPracticeSubject(matchedEligible ?? 'auto');
+      }
     }
     if (reqExamId && !autoStartedExamRef.current && !attempt) {
       autoStartedExamRef.current = true;
@@ -296,6 +332,19 @@ export default function PracticeExamsPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, isStudentAuthenticated]);
+
+  useEffect(() => {
+    if (attempt || inProgress.length === 0) return;
+    const interval = setInterval(() => {
+      const now = Date.now();
+      setListNowMs(now);
+      const anyExpired = inProgress.some((item) => new Date(item.expiresAt).getTime() <= now);
+      if (anyExpired) {
+        void loadExams(true);
+      }
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [attempt, inProgress]);
 
   useEffect(() => {
     if (!attempt || result) return;
@@ -513,8 +562,12 @@ export default function PracticeExamsPage() {
   const activePracticeSubjectObj = eligibleSubjects.find((s) => s.name === practiceSubject);
   const filteredExams = exams.filter(
     (exam) =>
-      (selectedSubject === 'All' || exam.subject === selectedSubject) &&
+      (selectedSubject.toLowerCase() === 'all' ||
+        exam.subject.toLowerCase() === selectedSubject.toLowerCase()) &&
       (selectedKind === 'all' || exam.examKind === selectedKind),
+  );
+  const liveInProgress = inProgress.filter(
+    (item) => new Date(item.expiresAt).getTime() > listNowMs,
   );
 
   if (authLoading) {
@@ -524,6 +577,21 @@ export default function PracticeExamsPage() {
           <p className="text-sm text-[var(--muted)]">
             Verifying your student login and loading your enrolled grade exams...
           </p>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (sessionCheckError) {
+    return (
+      <div className="mx-auto max-w-xl py-8">
+        <Panel title="Connection Notice">
+          <div className="space-y-4">
+            <Alert tone="danger" title="Session verification error">
+              {sessionCheckError}
+            </Alert>
+            <Button onClick={() => void loadExams()}>Retry</Button>
+          </div>
         </Panel>
       </div>
     );
@@ -579,10 +647,12 @@ export default function PracticeExamsPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--blue-soft)] p-4">
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
-                  Objective score
+                  {result.maxObjectiveScore > 0 ? 'Objective score' : 'Descriptive submission'}
                 </div>
                 <div className="text-2xl font-extrabold">
-                  {result.objectiveScore} / {result.maxObjectiveScore}
+                  {result.maxObjectiveScore > 0
+                    ? `${result.objectiveScore} / ${result.maxObjectiveScore}`
+                    : `${result.totalMaxScore} marks`}
                 </div>
               </div>
               {result.pendingTeacherReview ? (
@@ -746,30 +816,36 @@ export default function PracticeExamsPage() {
         </Panel>
       ) : (
         <div>
-          {!loading && inProgress.length > 0 ? (
+          {!loading && liveInProgress.length > 0 ? (
             <Panel
               title="Resume Unfinished Quiz (Saved Automatically)"
               className="mb-5"
-              actionNode={<Badge tone="warning">{inProgress.length} active</Badge>}
+              actionNode={<Badge tone="warning">{liveInProgress.length} active</Badge>}
             >
               <ul className="space-y-2.5">
-                {inProgress.map((item) => (
-                  <li
-                    key={item.submissionId}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-xs"
-                  >
-                    <div>
-                      <strong className="text-sm">{item.examTitle}</strong>
-                      <p className="mt-0.5 text-[var(--muted)]">
-                        {item.subject} · {item.answeredCount}/{item.totalQuestions} answered ·{' '}
-                        {Math.ceil(item.remainingSeconds / 60)} min remaining
-                      </p>
-                    </div>
-                    <Button size="sm" onClick={() => void startExam(item.examId)} disabled={busy}>
-                      <Play size={13} aria-hidden="true" /> Resume quiz
-                    </Button>
-                  </li>
-                ))}
+                {liveInProgress.map((item) => {
+                  const minsLeft = Math.max(
+                    1,
+                    Math.ceil((new Date(item.expiresAt).getTime() - listNowMs) / 60000),
+                  );
+                  return (
+                    <li
+                      key={item.submissionId}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-xs"
+                    >
+                      <div>
+                        <strong className="text-sm">{item.examTitle}</strong>
+                        <p className="mt-0.5 text-[var(--muted)]">
+                          {item.subject} · {item.answeredCount}/{item.totalQuestions} answered ·{' '}
+                          {minsLeft} min remaining
+                        </p>
+                      </div>
+                      <Button size="sm" onClick={() => void startExam(item.examId)} disabled={busy}>
+                        <Play size={13} aria-hidden="true" /> Resume quiz
+                      </Button>
+                    </li>
+                  );
+                })}
               </ul>
             </Panel>
           ) : null}
@@ -877,23 +953,27 @@ export default function PracticeExamsPage() {
               <Panel className="sm:col-span-2 lg:col-span-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-xs text-[var(--muted)]">
-                    No exams match the selected subject or type filter.
+                    {exams.length === 0
+                      ? 'No pre-built assessments are published for your class yet — use Instant Practice Quiz above to generate a grade-locked quiz anytime.'
+                      : 'No exams match the selected subject or type filter.'}
                   </p>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => {
-                      setSelectedSubject('All');
-                      setSelectedKind('all');
-                    }}
-                  >
-                    Show all exams
-                  </Button>
+                  {exams.length > 0 ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setSelectedSubject('All');
+                        setSelectedKind('all');
+                      }}
+                    >
+                      Show all exams
+                    </Button>
+                  ) : null}
                 </div>
               </Panel>
             ) : (
               filteredExams.map((exam) => {
-                const activeForExam = inProgress.find((p) => p.examId === exam.id);
+                const activeForExam = liveInProgress.find((p) => p.examId === exam.id);
                 const latestAttempt = history.find((h) => h.examId === exam.id);
                 const completedForExam =
                   exam.examKind !== 'daily_quiz' ? latestAttempt : undefined;

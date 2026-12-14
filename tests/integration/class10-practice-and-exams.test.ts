@@ -21,8 +21,10 @@ import { GET as teacherQueueGet } from '@/app/api/v1/teacher/queue/route';
 import type { UserRole } from '@/types/domain';
 
 const CLASS_8_STUDENT_ID = '00000000-0000-4000-8000-000000000001';
+const CLASS_4_STUDENT_ID = '00000000-0000-4000-8000-000000000012';
 const CLASS_10_STUDENT_ID = '00000000-0000-4000-8000-000000000010';
 const OTHER_CLASS_10_STUDENT_ID = '00000000-0000-4000-8000-000000000011';
+const PARENT_ID = '00000000-0000-4000-8000-000000000002';
 const TEACHER_ID = '00000000-0000-4000-8000-000000000003';
 
 async function cookieFor(userId: string, email: string, fullName: string, roles: UserRole[]) {
@@ -447,5 +449,77 @@ describe('Class 10 Exam Expansion & Student Practice Quiz API', () => {
     const expiredItem = historyAfterExpiry.find((h) => h.submissionId === weeklyStarted.submissionId);
     expect(expiredItem).toBeDefined();
     expect(expiredItem!.status).toBe('expired');
+  });
+
+  it('enforces strict grade isolation on GET /api/v1/exams, blocks non-student roles, and deduplicates single-chapter practice questions', async () => {
+    const c4Cookie = await cookieFor(
+      CLASS_4_STUDENT_ID,
+      'kavin.student@chuttimaster.local',
+      'Kavin K.',
+      ['student'],
+    );
+    const c8Cookie = await cookieFor(
+      CLASS_8_STUDENT_ID,
+      'student@chuttimaster.local',
+      'Ananya K.',
+      ['student'],
+    );
+    const parentCookie = await cookieFor(
+      PARENT_ID,
+      'parent@chuttimaster.local',
+      'Kavitha K.',
+      ['parent'],
+    );
+
+    // Parent cannot call student/teacher exams listing
+    const parentListRes = await examsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams', { headers: { Cookie: parentCookie } }),
+    );
+    expect(parentListRes.status).toBe(403);
+
+    // Class 4 student does not receive Class 8 exams they would be 403-blocked from starting
+    const c4ListRes = await examsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams', { headers: { Cookie: c4Cookie } }),
+    );
+    expect(c4ListRes.status).toBe(200);
+    const c4ListJson = (await c4ListRes.json()) as { data: { exams: Array<{ classLevel: string }> } };
+    expect(c4ListJson.data.exams).toHaveLength(0);
+
+    // Single-chapter Class 8 quiz generates unique prompts (no identical duplicates)
+    const c8ChapRes = await practicePost(
+      new NextRequest('http://localhost:3000/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c8Cookie },
+        body: JSON.stringify({ subject: 'Mathematics', chapterNumber: 3, questionCount: 4 }),
+      }),
+    );
+    expect(c8ChapRes.status).toBe(201);
+    const c8ChapJson = (await c8ChapRes.json()) as { data: { exam: { id: string } } };
+    const c8StartRes = await examStartPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${c8ChapJson.data.exam.id}/start`, {
+        method: 'POST',
+        headers: { Cookie: c8Cookie },
+      }),
+      { params: Promise.resolve({ id: c8ChapJson.data.exam.id }) },
+    );
+    const c8StartJson = (await c8StartRes.json()) as {
+      data: { exam: { questions: Array<{ prompt: string }> } };
+    };
+    const prompts = c8StartJson.data.exam.questions.map((q) => q.prompt);
+    expect(new Set(prompts).size).toBe(prompts.length);
+
+    // Single-chapter Class 10 knowledge-bank quiz also deduplicates prompts
+    const c10SingleUnit = buildGroundedExamQuestionsFromKnowledgeBank({
+      classLevel: '10',
+      subject: 'English',
+      examKind: 'daily_quiz',
+      examId: 'test-c10-eng-u1',
+      chapterNumber: 1,
+      questionCount: 6,
+      includeDescriptive: false,
+    });
+    expect(c10SingleUnit).not.toBeNull();
+    const c10Prompts = c10SingleUnit!.map((q) => q.prompt);
+    expect(new Set(c10Prompts).size).toBe(c10Prompts.length);
   });
 });
