@@ -37,6 +37,15 @@ interface ChildReport {
   homeworkCompletion: string;
   topicsNeedingSupport: string[];
   encouragementSummary: string;
+  recentExams?: Array<{
+    submissionId: string;
+    examTitle: string;
+    subject: string;
+    scoreLabel: string;
+    status: string;
+    teacherNotes?: string;
+    submittedAt?: string;
+  }>;
 }
 
 export default function ParentPortalPage() {
@@ -450,6 +459,40 @@ export default function ParentPortalPage() {
                   Topics needing support: {childReport.topicsNeedingSupport.join(', ')}.{' '}
                   {childReport.encouragementSummary}
                 </p>
+
+                {childReport.recentExams && childReport.recentExams.length > 0 ? (
+                  <div className="mt-4 border-t border-[var(--line)] pt-4">
+                    <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+                      Recent Exam Scores &amp; Teacher Remarks
+                    </h3>
+                    <ul className="space-y-2">
+                      {childReport.recentExams.map((ex) => (
+                        <li
+                          key={ex.submissionId}
+                          className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3 text-xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <strong>{ex.examTitle}</strong>
+                              <span className="ml-2 text-[var(--muted)]">· {ex.subject}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold">{ex.scoreLabel}</span>
+                              <Badge tone={ex.status === 'graded' ? 'success' : 'warning'}>
+                                {ex.status === 'graded' ? 'Graded' : 'Awaiting review'}
+                              </Badge>
+                            </div>
+                          </div>
+                          {ex.teacherNotes ? (
+                            <p className="mt-1 text-[var(--muted)]">
+                              Teacher remarks: {ex.teacherNotes}
+                            </p>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </Panel>
             ) : null}
           </div>

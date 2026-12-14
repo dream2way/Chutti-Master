@@ -11,6 +11,7 @@ import {
   supabaseRestFetch,
 } from '@/lib/database/supabase';
 import { ForbiddenError, NotFoundError } from '@/lib/security/api-response';
+import { listStudentExamSubmissions } from '@/modules/assessments/exam-service';
 import { INITIAL_STUDY_TASKS } from '@/modules/users/student';
 import { getStudentProfileForViewer } from '@/modules/users/profile-service';
 
@@ -311,6 +312,17 @@ export async function getParentChildReport(
     }
   }
 
+  const examSubmissions = await listStudentExamSubmissions(studentUserId);
+  const recentExams = examSubmissions.slice(0, 5).map((item) => ({
+    submissionId: item.submissionId,
+    examTitle: item.examTitle,
+    subject: item.subject,
+    scoreLabel: `${item.finalScore ?? item.objectiveScore} / ${item.totalMaxScore}`,
+    status: item.status,
+    teacherNotes: item.teacherNotes,
+    submittedAt: item.submittedAt,
+  }));
+
   const report = {
     studentUserId: profile.userId,
     studentName: profile.fullName,
@@ -324,6 +336,7 @@ export async function getParentChildReport(
     topicsNeedingSupport: ['Algebraic identities', 'Photosynthesis light reactions'],
     encouragementSummary:
       'Steady personal improvement compared with the previous period.',
+    recentExams,
   };
 
   if (isSupabaseAdminConfigured()) {

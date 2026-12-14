@@ -59,6 +59,21 @@ interface SubmissionSummary {
   revisionRecommendations: string[];
 }
 
+interface ExamHistoryEntry {
+  submissionId: string;
+  examId: string;
+  examTitle: string;
+  subject: string;
+  status: 'in_progress' | 'submitted' | 'graded' | 'expired';
+  objectiveScore: number;
+  maxObjectiveScore: number;
+  totalMaxScore: number;
+  finalScore?: number;
+  teacherNotes?: string;
+  startedAt: string;
+  submittedAt?: string;
+}
+
 export default function PracticeExamsPage() {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,14 +86,27 @@ export default function PracticeExamsPage() {
   const [busy, setBusy] = useState(false);
   const [selectedSubject, setSelectedSubject] = useState<string>('All');
   const [selectedKind, setSelectedKind] = useState<string>('all');
+  const [history, setHistory] = useState<ExamHistoryEntry[]>([]);
 
   async function loadExams() {
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/exams', { cache: 'no-store' });
-      const json = (await res.json()) as { ok: boolean; data?: { exams: ExamSummary[] } };
-      if (res.ok && json.ok && json.data) {
+      const [examsRes, histRes] = await Promise.all([
+        fetch('/api/v1/exams', { cache: 'no-store' }),
+        fetch('/api/v1/exams/submissions', { cache: 'no-store' }),
+      ]);
+      const json = (await examsRes.json()) as { ok: boolean; data?: { exams: ExamSummary[] } };
+      if (examsRes.ok && json.ok && json.data) {
         setExams(json.data.exams);
+      }
+      if (histRes.ok) {
+        const histJson = (await histRes.json()) as {
+          ok: boolean;
+          data?: { submissions: ExamHistoryEntry[] };
+        };
+        if (histJson.ok && histJson.data) {
+          setHistory(histJson.data.submissions);
+        }
       }
     } catch {
       setError('Unable to load available exams.');
@@ -178,6 +206,7 @@ export default function PracticeExamsPage() {
         setError(json.error?.message || 'Unable to submit exam.');
       } else {
         setResult(json.data);
+        void loadExams();
       }
     } catch {
       setError('Network error while submitting exam.');
@@ -453,6 +482,44 @@ export default function PracticeExamsPage() {
               ))
             )}
           </div>
+
+          {!loading && history.length > 0 ? (
+            <Panel title="Recent Exam Attempts &amp; Teacher Feedback" className="mt-6">
+              <ul className="space-y-3">
+                {history.map((item) => (
+                  <li
+                    key={item.submissionId}
+                    className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 text-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <strong className="text-sm">{item.examTitle}</strong>
+                        <p className="mt-0.5 text-[var(--muted)]">
+                          {item.subject}
+                          {item.submittedAt
+                            ? ` · Submitted ${new Date(item.submittedAt).toLocaleDateString()}`
+                            : ''}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold">
+                          {item.finalScore ?? item.objectiveScore} / {item.totalMaxScore} marks
+                        </span>
+                        <Badge tone={item.status === 'graded' ? 'success' : 'warning'}>
+                          {item.status === 'graded' ? 'Graded' : 'Awaiting teacher review'}
+                        </Badge>
+                      </div>
+                    </div>
+                    {item.teacherNotes ? (
+                      <p className="mt-2 rounded-xl bg-[var(--surface)] px-3 py-2 text-[var(--muted)]">
+                        <strong>Teacher feedback:</strong> {item.teacherNotes}
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          ) : null}
         </div>
       )}
     </div>

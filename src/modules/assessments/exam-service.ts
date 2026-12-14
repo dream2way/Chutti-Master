@@ -1041,6 +1041,98 @@ export async function approveTeacherGradingReview(
   return review;
 }
 
+export interface StudentExamHistoryItem {
+  submissionId: string;
+  examId: string;
+  examTitle: string;
+  subject: string;
+  status: ExamSubmission['status'];
+  objectiveScore: number;
+  maxObjectiveScore: number;
+  totalMaxScore: number;
+  finalScore?: number;
+  teacherNotes?: string;
+  startedAt: string;
+  submittedAt?: string;
+  revisionRecommendations: string[];
+}
+
+export async function listStudentExamSubmissions(
+  studentUserId: string,
+): Promise<StudentExamHistoryItem[]> {
+  const papers = await loadAllExamPapers();
+  const paperMap = new Map<string, ExamPaper>(papers.map((p) => [p.id, p]));
+
+  const submissionMap = new Map<string, ExamSubmission>();
+  for (const sub of examSubmissions.values()) {
+    if (sub.studentUserId === studentUserId) {
+      submissionMap.set(sub.id, sub);
+    }
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    let queriedOk = false;
+    try {
+      const res = await supabaseRestFetch<
+        Array<SupabaseReportPayloadRow<{ kind?: string; submission?: ExamSubmission }>>
+      >(
+        `reports?select=id,payload,created_at&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentUserId)}&order=created_at.desc&limit=50`,
+        { method: 'GET', useServiceRole: true },
+      );
+      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+        queriedOk = true;
+        for (const row of res.data) {
+          if (row.payload?.kind === 'exam_submission' && row.payload.submission) {
+            submissionMap.set(row.payload.submission.id, row.payload.submission);
+          }
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!queriedOk) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  const queue = await getTeacherWorkspaceQueue();
+  const reviewBySubmission = new Map<string, GradingReviewItem>();
+  for (const rev of queue.gradingReviews) {
+    if (rev.studentUserId === studentUserId) {
+      reviewBySubmission.set(rev.submissionId, rev);
+    }
+  }
+
+  const items: Array<{ sortMs: number; item: StudentExamHistoryItem }> = [];
+  for (const sub of submissionMap.values()) {
+    if (sub.status === 'in_progress') continue;
+    const paper = paperMap.get(sub.examId);
+    const review = reviewBySubmission.get(sub.id);
+    const sortMs = sub.submittedAt ?? sub.startedAt;
+    items.push({
+      sortMs,
+      item: {
+        submissionId: sub.id,
+        examId: sub.examId,
+        examTitle: paper?.title ?? review?.examTitle ?? sub.examId,
+        subject: paper?.subject ?? review?.subject ?? 'General',
+        status: review?.status === 'approved' ? 'graded' : sub.status,
+        objectiveScore: sub.objectiveScore,
+        maxObjectiveScore: sub.maxObjectiveScore,
+        totalMaxScore: sub.totalMaxScore,
+        finalScore: review?.status === 'approved' ? review.finalScore : sub.finalScore,
+        teacherNotes: review?.status === 'approved' ? review.teacherNotes : undefined,
+        startedAt: new Date(sub.startedAt).toISOString(),
+        submittedAt: sub.submittedAt ? new Date(sub.submittedAt).toISOString() : undefined,
+        revisionRecommendations: sub.revisionRecommendations,
+      },
+    });
+  }
+
+  items.sort((a, b) => b.sortMs - a.sortMs);
+  return items.map((entry) => entry.item);
+}
+
 export function resetLocalExamState(): void {
   examPapers.length = 0;
   examSubmissions.clear();

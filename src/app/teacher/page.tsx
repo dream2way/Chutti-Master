@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { Panel, StatCard } from '@/components/ui/Card';
 import { ModalDialog } from '@/components/ui/Dialog';
 import { Alert } from '@/components/ui/Feedback';
-import { SelectField, TextField } from '@/components/ui/Input';
+import { SelectField, TextareaField, TextField } from '@/components/ui/Input';
 import { DataTable } from '@/components/ui/Table';
 import { Tabs } from '@/components/ui/Tabs';
 
@@ -17,10 +17,12 @@ interface GradingReviewRow {
   examTitle: string;
   studentAlias: string;
   subject: string;
+  descriptiveAnswers?: Array<{ questionPrompt: string; studentAnswer: string; maxMarks: number }>;
   aiSuggestedScore: number;
   aiFeedback: string;
   status: 'pending_teacher_review' | 'approved';
   finalScore?: number;
+  teacherNotes?: string;
 }
 
 interface PendingExamDraft {
@@ -85,6 +87,13 @@ export default function TeacherPortalPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [examTitle, setExamTitle] = useState('');
   const [examSubject, setExamSubject] = useState('Mathematics');
+  const [examClassLevel, setExamClassLevel] = useState<'8' | '10'>('10');
+  const [examMedium, setExamMedium] = useState<'tamil' | 'english'>('tamil');
+  const [examKind, setExamKind] = useState<'daily_quiz' | 'weekly_test' | 'model_exam'>('weekly_test');
+
+  const [gradingTarget, setGradingTarget] = useState<GradingReviewRow | null>(null);
+  const [gradingScore, setGradingScore] = useState<string>('0');
+  const [gradingNotes, setGradingNotes] = useState<string>('');
 
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [asgTitle, setAsgTitle] = useState('');
@@ -139,19 +148,34 @@ export default function TeacherPortalPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function approveMarking(row: GradingReviewRow) {
+  function openGradingModal(row: GradingReviewRow) {
+    setGradingTarget(row);
+    setGradingScore(String(row.finalScore ?? row.aiSuggestedScore));
+    setGradingNotes(row.teacherNotes ?? 'Reviewed and approved by assigned teacher.');
+  }
+
+  async function submitGradingReview(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!gradingTarget) return;
+    const numericScore = Number(gradingScore);
+    if (Number.isNaN(numericScore) || numericScore < 0 || numericScore > 100) {
+      setBanner({ tone: 'danger', text: 'Score must be between 0 and 100.' });
+      return;
+    }
+
     setBusy(true);
     try {
-      const res = await fetch(`/api/v1/teacher/grading/${row.id}`, {
+      const res = await fetch(`/api/v1/teacher/grading/${gradingTarget.id}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          finalScore: row.aiSuggestedScore,
-          teacherNotes: 'Reviewed and approved by assigned teacher.',
+          finalScore: numericScore,
+          teacherNotes: gradingNotes.trim() || 'Reviewed and approved by assigned teacher.',
         }),
       });
       if (res.ok) {
-        setBanner({ tone: 'success', text: `Approved final score for ${row.studentAlias}.` });
+        setBanner({ tone: 'success', text: `Approved final score (${numericScore}) for ${gradingTarget.studentAlias}.` });
+        setGradingTarget(null);
         await loadAll();
       }
     } finally {
@@ -163,17 +187,19 @@ export default function TeacherPortalPage() {
     event.preventDefault();
     if (examTitle.trim().length < 3) return;
     setBusy(true);
+    const durationMinutes =
+      examKind === 'daily_quiz' ? 10 : examKind === 'model_exam' ? 45 : 25;
     try {
       const res = await fetch('/api/v1/exams/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          examKind: 'weekly_test',
+          examKind,
           title: examTitle.trim(),
           subject: examSubject,
-          classLevel: '8',
-          medium: 'english',
-          durationMinutes: 20,
+          classLevel: examClassLevel,
+          medium: examMedium,
+          durationMinutes,
         }),
       });
       if (res.ok) {
@@ -466,9 +492,9 @@ export default function TeacherPortalPage() {
                                   size="sm"
                                   variant="secondary"
                                   disabled={busy}
-                                  onClick={() => void approveMarking(r)}
+                                  onClick={() => openGradingModal(r)}
                                 >
-                                  Approve marking
+                                  Review &amp; approve
                                 </Button>
                               ),
                           },
@@ -539,6 +565,35 @@ export default function TeacherPortalPage() {
         }
       >
         <form id="generate-exam-form" onSubmit={handleGenerateExam} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <SelectField
+              label="Class"
+              value={examClassLevel}
+              onChange={(e) => setExamClassLevel(e.target.value as '8' | '10')}
+            >
+              <option value="10">Class 10</option>
+              <option value="8">Class 8</option>
+            </SelectField>
+            <SelectField
+              label="Medium"
+              value={examMedium}
+              onChange={(e) => setExamMedium(e.target.value as 'tamil' | 'english')}
+            >
+              <option value="tamil">Tamil</option>
+              <option value="english">English</option>
+            </SelectField>
+            <SelectField
+              label="Exam Type"
+              value={examKind}
+              onChange={(e) =>
+                setExamKind(e.target.value as 'daily_quiz' | 'weekly_test' | 'model_exam')
+              }
+            >
+              <option value="daily_quiz">Daily Quiz</option>
+              <option value="weekly_test">Weekly Test</option>
+              <option value="model_exam">Model Exam</option>
+            </SelectField>
+          </div>
           <SelectField
             label="Subject"
             value={examSubject}
@@ -546,18 +601,75 @@ export default function TeacherPortalPage() {
           >
             <option value="Mathematics">Mathematics</option>
             <option value="Science">Science</option>
-            <option value="English">English</option>
             <option value="Social Science">Social Science</option>
+            <option value="English">English</option>
+            <option value="Tamil">Tamil</option>
           </SelectField>
           <TextField
             label="Exam paper title"
-            placeholder="e.g., Chapter 3 Algebraic Identities Weekly Test"
+            placeholder="e.g., Class 10 Science Optics Weekly Test"
             value={examTitle}
             onChange={(e) => setExamTitle(e.target.value)}
             required
             requiredMark
           />
         </form>
+      </ModalDialog>
+
+      <ModalDialog
+        open={Boolean(gradingTarget)}
+        onClose={() => setGradingTarget(null)}
+        title={gradingTarget ? `Review & approve grading · ${gradingTarget.studentAlias}` : 'Review grading'}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setGradingTarget(null)}>
+              Cancel
+            </Button>
+            <Button type="submit" form="grading-review-form" disabled={busy}>
+              Approve final grade
+            </Button>
+          </>
+        }
+      >
+        {gradingTarget ? (
+          <form id="grading-review-form" onSubmit={submitGradingReview} className="space-y-3.5">
+            <div className="rounded-xl bg-[var(--bg)] p-3 text-xs">
+              <div className="font-bold">{gradingTarget.examTitle}</div>
+              <p className="mt-1 text-[var(--muted)]">{gradingTarget.aiFeedback}</p>
+            </div>
+            {gradingTarget.descriptiveAnswers && gradingTarget.descriptiveAnswers.length > 0 ? (
+              <div className="space-y-2">
+                {gradingTarget.descriptiveAnswers.map((ans, idx) => (
+                  <div
+                    key={`${ans.questionPrompt}-${idx}`}
+                    className="rounded-xl border border-[var(--line)] p-3 text-xs"
+                  >
+                    <div className="font-bold">
+                      {ans.questionPrompt} ({ans.maxMarks} marks)
+                    </div>
+                    <p className="mt-1 text-[var(--muted)]">{ans.studentAnswer}</p>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <TextField
+              label="Final approved score"
+              type="number"
+              min={0}
+              max={100}
+              value={gradingScore}
+              onChange={(e) => setGradingScore(e.target.value)}
+              required
+            />
+            <TextareaField
+              label="Teacher feedback remarks"
+              rows={3}
+              value={gradingNotes}
+              onChange={(e) => setGradingNotes(e.target.value)}
+              required
+            />
+          </form>
+        ) : null}
       </ModalDialog>
 
       <ModalDialog

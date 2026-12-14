@@ -10,10 +10,14 @@ import { POST as examStartPost } from '@/app/api/v1/exams/[id]/start/route';
 import { PUT as examAutosavePut } from '@/app/api/v1/exams/[id]/autosave/route';
 import { POST as examSubmitPost } from '@/app/api/v1/exams/[id]/submit/route';
 import { GET as teacherQueueGet } from '@/app/api/v1/teacher/queue/route';
+import { POST as teacherGradingPost } from '@/app/api/v1/teacher/grading/[reviewId]/route';
+import { GET as examSubmissionsGet } from '@/app/api/v1/exams/submissions/route';
+import { GET as parentReportGet } from '@/app/api/v1/reports/parent/route';
 import type { UserRole } from '@/types/domain';
 
 const CLASS_8_STUDENT_ID = '00000000-0000-4000-8000-000000000001';
 const CLASS_10_STUDENT_ID = '00000000-0000-4000-8000-000000000010';
+const PARENT_ID = '00000000-0000-4000-8000-000000000002';
 const TEACHER_ID = '00000000-0000-4000-8000-000000000003';
 
 async function cookieFor(userId: string, email: string, fullName: string, roles: UserRole[]) {
@@ -282,5 +286,162 @@ describe('Class 10 TN State Board Practice Quizzes, Weekly Tests & Model Exams',
       { params: Promise.resolve({ id: draft.id }) },
     );
     expect(allowedStart.status).toBe(201);
+  });
+
+  it('surfaces teacher-approved grades and feedback on student exam history and enforces cross-student isolation', async () => {
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Arjun T.',
+      ['student'],
+    );
+    const c8Cookie = await cookieFor(
+      CLASS_8_STUDENT_ID,
+      'student@chuttimaster.local',
+      'Ananya K.',
+      ['student'],
+    );
+    const teacherCookie = await cookieFor(
+      TEACHER_ID,
+      'teacher@chuttimaster.local',
+      'Meenakshi R.',
+      ['teacher'],
+    );
+    const parentCookie = await cookieFor(
+      PARENT_ID,
+      'parent@chuttimaster.local',
+      'Kavitha K.',
+      ['parent'],
+    );
+
+    const startRes = await examStartPost(
+      new NextRequest('http://localhost:3000/api/v1/exams/exam-c10-maths-weekly/start', {
+        method: 'POST',
+        headers: { cookie: c10Cookie },
+      }),
+      { params: Promise.resolve({ id: 'exam-c10-maths-weekly' }) },
+    );
+    const startJson = (await startRes.json()) as { data: { submissionId: string } };
+
+    await examSubmitPost(
+      new NextRequest('http://localhost:3000/api/v1/exams/exam-c10-maths-weekly/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: c10Cookie },
+        body: JSON.stringify({
+          submissionId: startJson.data.submissionId,
+          answers: {
+            'c10-math-1': 'q^p',
+            'c10-math-2': '39',
+            'c10-math-3': '0',
+            'c10-math-4': '2πrh',
+            'c10-math-5': 'A line parallel to one side divides the other two sides proportionally.',
+          },
+        }),
+      }),
+      { params: Promise.resolve({ id: 'exam-c10-maths-weekly' }) },
+    );
+
+    const queueRes = await teacherQueueGet(
+      new NextRequest('http://localhost:3000/api/v1/teacher/queue', {
+        headers: { cookie: teacherCookie },
+      }),
+    );
+    const queueJson = (await queueRes.json()) as {
+      data: { gradingReviews: Array<{ id: string; submissionId: string }> };
+    };
+    const review = queueJson.data.gradingReviews.find(
+      (r) => r.submissionId === startJson.data.submissionId,
+    );
+    expect(review).toBeDefined();
+
+    const gradeRes = await teacherGradingPost(
+      new NextRequest(`http://localhost:3000/api/v1/teacher/grading/${review!.id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: teacherCookie },
+        body: JSON.stringify({
+          finalScore: 8,
+          teacherNotes: 'Clear Thales Theorem statement!',
+        }),
+      }),
+      { params: Promise.resolve({ reviewId: review!.id }) },
+    );
+    expect(gradeRes.status).toBe(200);
+
+    const histRes = await examSubmissionsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams/submissions', {
+        headers: { cookie: c10Cookie },
+      }),
+    );
+    expect(histRes.status).toBe(200);
+    const histJson = (await histRes.json()) as {
+      data: {
+        submissions: Array<{
+          submissionId: string;
+          status: string;
+          finalScore?: number;
+          teacherNotes?: string;
+        }>;
+      };
+    };
+    const item = histJson.data.submissions.find(
+      (s) => s.submissionId === startJson.data.submissionId,
+    );
+    expect(item?.status).toBe('graded');
+    expect(item?.finalScore).toBe(8);
+    expect(item?.teacherNotes).toBe('Clear Thales Theorem statement!');
+
+    // Cross-student access must be blocked (403)
+    const crossStudentRes = await examSubmissionsGet(
+      new NextRequest(
+        `http://localhost:3000/api/v1/exams/submissions?studentId=${CLASS_10_STUDENT_ID}`,
+        { headers: { cookie: c8Cookie } },
+      ),
+    );
+    expect(crossStudentRes.status).toBe(403);
+
+    // Verified parent can view linked child's exam submissions and parent report recentExams
+    const c8StartRes = await examStartPost(
+      new NextRequest('http://localhost:3000/api/v1/exams/exam-daily-8/start', {
+        method: 'POST',
+        headers: { cookie: c8Cookie },
+      }),
+      { params: Promise.resolve({ id: 'exam-daily-8' }) },
+    );
+    const c8StartJson = (await c8StartRes.json()) as { data: { submissionId: string } };
+    await examSubmitPost(
+      new NextRequest('http://localhost:3000/api/v1/exams/exam-daily-8/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', cookie: c8Cookie },
+        body: JSON.stringify({
+          submissionId: c8StartJson.data.submissionId,
+          answers: { 'dq-1': '11', 'dq-2': 'carbon dioxide', 'dq-3': 'a^2 + 2ab + b^2' },
+        }),
+      }),
+      { params: Promise.resolve({ id: 'exam-daily-8' }) },
+    );
+
+    const parentChildSubsRes = await examSubmissionsGet(
+      new NextRequest(
+        `http://localhost:3000/api/v1/exams/submissions?studentId=${CLASS_8_STUDENT_ID}`,
+        { headers: { cookie: parentCookie } },
+      ),
+    );
+    expect(parentChildSubsRes.status).toBe(200);
+
+    const parentRepRes = await parentReportGet(
+      new NextRequest(
+        `http://localhost:3000/api/v1/reports/parent?studentId=${CLASS_8_STUDENT_ID}&period=weekly`,
+        { headers: { cookie: parentCookie } },
+      ),
+    );
+    expect(parentRepRes.status).toBe(200);
+    const parentRepJson = (await parentRepRes.json()) as {
+      data: { report: { recentExams?: Array<{ submissionId: string; scoreLabel: string }> } };
+    };
+    expect(
+      parentRepJson.data.report.recentExams?.some(
+        (ex) => ex.submissionId === c8StartJson.data.submissionId && ex.scoreLabel === '4 / 4',
+      ),
+    ).toBe(true);
   });
 });
