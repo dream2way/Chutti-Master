@@ -6,7 +6,7 @@ import {
   getPersistentTtsAudio,
   savePersistentTtsAudio,
 } from '@/modules/curriculum/knowledge-bank';
-import { buildTutorSystemPrompt } from './prompt-builder';
+import { buildTutorSystemPrompt, type TutorResponseStyle } from './prompt-builder';
 
 export interface GeminiTutorCompletion {
   replyText: string;
@@ -20,7 +20,12 @@ export interface GeminiTutorCompletion {
 const textRateLimitedUntil = new Map<string, number>();
 
 function cleanDisplayFormatting(text: string): string {
-  return text
+  // Convert short **key answer** spans to ==key answer== when no ==...== markers are present
+  const normalizedHighlights = text.includes('==')
+    ? text
+    : text.replace(/\*\*([^*\n]{1,90})\*\*/g, '==$1==');
+
+  return normalizedHighlights
     .replace(/^#{1,6}\s*/gm, '')
     .replace(/^---+\s*$/gm, '')
     .replace(/^\*\s+/gm, '• ')
@@ -129,6 +134,8 @@ export async function generateGeminiTutorResponse(params: {
   preferredLanguage: 'Tamil + English' | 'Tamil' | 'English';
   slowLearningMode: boolean;
   chunks: CurriculumChunkRecord[];
+  responseStyle?: TutorResponseStyle;
+  previousAnswer?: string;
 }): Promise<GeminiTutorCompletion | null> {
   if (!isGeminiConfigured()) {
     return null;
@@ -137,13 +144,23 @@ export async function generateGeminiTutorResponse(params: {
   const env = getServerEnv();
   const primaryModel = env.geminiModel || 'gemini-3.8-flash';
   const tutorModels = Array.from(
-    new Set([
-      primaryModel,
-      'gemini-3.8-flash',
-      'gemini-3.5-flash',
-      'gemini-3.1-flash-lite',
-      'gemini-3-flash-preview',
-    ]),
+    new Set(
+      params.responseStyle === 'answer_first'
+        ? [
+            'gemini-3.1-flash-lite',
+            'gemini-3-flash-preview',
+            primaryModel,
+            'gemini-3.5-flash',
+            'gemini-3.8-flash',
+          ]
+        : [
+            primaryModel,
+            'gemini-3.8-flash',
+            'gemini-3.5-flash',
+            'gemini-3.1-flash-lite',
+            'gemini-3-flash-preview',
+          ],
+    ),
   );
   const systemPrompt = buildTutorSystemPrompt(params);
 
@@ -156,12 +173,16 @@ export async function generateGeminiTutorResponse(params: {
     }
 
     const genConfig: Record<string, unknown> = {
-      temperature: 0.35,
-      maxOutputTokens: 2048,
+      temperature: params.responseStyle === 'answer_first' ? 0.2 : 0.35,
+      maxOutputTokens: params.responseStyle === 'answer_first' ? 420 : 2048,
     };
     if (!modelName.includes('flash-lite') && !modelName.includes('preview')) {
       genConfig.thinkingConfig = { thinkingBudget: 0 };
     }
+
+    const controller = new AbortController();
+    const timeoutMs = modelName.includes('flash-lite') ? 9000 : 11000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const attemptRes = await fetch(
@@ -169,6 +190,7 @@ export async function generateGeminiTutorResponse(params: {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             systemInstruction: {
               parts: [{ text: systemPrompt }],
@@ -189,11 +211,18 @@ export async function generateGeminiTutorResponse(params: {
         textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
         continue;
       }
-      if (attemptRes.ok || ![404, 500, 502, 503].includes(attemptRes.status)) {
+      if ([500, 502, 503].includes(attemptRes.status)) {
+        textRateLimitedUntil.set(modelName, Date.now() + 2 * 60 * 1000);
+        continue;
+      }
+      if (attemptRes.ok || attemptRes.status !== 404) {
         break;
       }
     } catch {
+      textRateLimitedUntil.set(modelName, Date.now() + 2 * 60 * 1000);
       continue;
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -375,7 +404,7 @@ const ttsRateLimitedUntil = new Map<string, number>();
 const ttsAudioCache = new Map<string, { audioBuffer: Buffer; mimeType: string; modelUsed: string }>();
 
 function trimSpeechInput(text: string, maxChars = 1500): string {
-  const normalized = text.replace(/\s+/g, ' ').trim();
+  const normalized = text.replace(/==/g, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   if (normalized.length <= maxChars) return normalized;
   const sliced = normalized.slice(0, maxChars);
   const lastStop = Math.max(sliced.lastIndexOf('.'), sliced.lastIndexOf('!'), sliced.lastIndexOf('?'));
@@ -463,6 +492,10 @@ export async function generateGeminiTtsAudio(params: {
 
       if (response.status === 429) {
         ttsRateLimitedUntil.set(modelName, Date.now() + 15 * 60 * 1000);
+        continue;
+      }
+      if ([500, 502, 503].includes(response.status)) {
+        ttsRateLimitedUntil.set(modelName, Date.now() + 2 * 60 * 1000);
         continue;
       }
 

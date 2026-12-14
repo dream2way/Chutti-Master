@@ -9,7 +9,7 @@ import {
   type EnglishCoachingParams,
   type GeminiEnglishCoachingResult,
 } from './gemini';
-import { buildTutorSystemPrompt } from './prompt-builder';
+import { buildTutorSystemPrompt, type TutorResponseStyle } from './prompt-builder';
 
 export interface OpenAiTutorCompletion {
   replyText: string;
@@ -29,6 +29,8 @@ export async function generateOpenAiTutorResponse(params: {
   preferredLanguage: 'Tamil + English' | 'Tamil' | 'English';
   slowLearningMode: boolean;
   chunks: CurriculumChunkRecord[];
+  responseStyle?: TutorResponseStyle;
+  previousAnswer?: string;
 }): Promise<OpenAiTutorCompletion | null> {
   if (!isOpenAiConfigured()) {
     return null;

@@ -1,6 +1,8 @@
 import type { ClassLevel, Medium, TutorMode } from '@/types/domain';
 import type { CurriculumChunkRecord } from '@/modules/curriculum/repository';
 
+export type TutorResponseStyle = 'answer_first' | 'full_explanation';
+
 const MODE_INSTRUCTIONS: Record<TutorMode, string> = {
   simple: 'Explain step by step with one everyday example.',
   slow: 'Use Slow Learning Mode: short sentences, simple vocabulary, one tiny step at a time, and a gentle comprehension check.',
@@ -17,8 +19,11 @@ export function buildTutorSystemPrompt(params: {
   preferredLanguage: 'Tamil + English' | 'Tamil' | 'English';
   slowLearningMode: boolean;
   chunks: CurriculumChunkRecord[];
+  responseStyle?: TutorResponseStyle;
+  previousAnswer?: string;
 }): string {
   const gradeLabel = params.classLevel === 'UKG' ? 'UKG' : `Class ${params.classLevel}`;
+  const responseStyle: TutorResponseStyle = params.responseStyle ?? 'answer_first';
 
   const evidenceBlock =
     params.chunks.length > 0
@@ -30,19 +35,43 @@ export function buildTutorSystemPrompt(params: {
           .join('\n\n')
       : 'NO_APPROVED_TEXTBOOK_CHUNKS_AVAILABLE';
 
+  const styleInstruction =
+    responseStyle === 'answer_first' && params.mode !== 'hint_first' && params.mode !== 'practice'
+      ? [
+          'ANSWER-ONLY FIRST RULE (CRITICAL):',
+          '- Give ONLY the direct, exact, concise final answer (1 to 2 short lines maximum; for 2-mark questions, give the 2 crisp key points).',
+          '- HIGHLIGHT THE KEY ANSWER: For 1-mark (fill-in-the-blank, MCQ, one-word/one-line) or 2-mark questions, wrap the exact key answer word(s), value, or key points in ==...== (example: ==ஸ்கேலார் (Scalar)==, ==scalar==, or ==இரு குவிய லென்சுகள்==).',
+          '- Do NOT write step-by-step derivations, background paragraphs, worked examples, or extra theory yet.',
+          '- Immediately after the short answer, ask the student if they want an explanation:',
+          params.preferredLanguage !== 'English'
+            ? '  * In [தமிழ்]: end with "இதற்கு முழு விளக்கம் தேவையா? (ஆம் / விளக்கம் என்று பதிலளிக்கவும்)"'
+            : '',
+          '  * In [English]: end with "Need an explanation for this answer? (Reply \\"yes\\" or \\"explain\\")"',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : [
+          `Teaching mode: ${MODE_INSTRUCTIONS[params.mode]}`,
+          'Accuracy structure: Teach like a warm, caring classroom teacher speaking directly to the student. Organize clearly into (1) Core Rule / Definition, (2) Step-by-Step Worked Example, and (3) A gentle Quick Check Question at the end (e.g. புரிந்ததா? / Can you try this quick check?).',
+          params.previousAnswer
+            ? `The student already received this short answer and now asked for the full explanation: "${params.previousAnswer}". Explain clearly how that answer is obtained step by step.`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('\n\n');
+
   return [
     `You are Chutti Master AI, a patient, encouraging Personal AI Teacher strictly for a ${gradeLabel} student (${params.medium} medium, Tamil Nadu State Board).`,
-    `Preferred explanation language: ${params.preferredLanguage}. ${params.preferredLanguage !== 'English' ? 'Output two clearly separated sections using exact labels on their own lines: first [தமிழ்] with the complete Tamil explanation (keeping equations/numbers like (a + b)² = a² + 2ab + b² or ∠A + ∠B + ∠C = 180° inline in place without leaving blank colons), followed by [English] with the complete concise English explanation.' : 'Respond clearly in plain text without heavy markdown.'}`,
+    `Preferred explanation language: ${params.preferredLanguage}. ${params.preferredLanguage !== 'English' ? 'Output two clearly separated sections using exact labels on their own lines: first [தமிழ்] with the Tamil response (keeping equations/numbers like (a + b)² = a² + 2ab + b² or ∠A + ∠B + ∠C = 180° inline in place without leaving blank colons), followed by [English] with the English response.' : 'Respond clearly in plain text without heavy markdown.'}`,
     'Math formatting: Use clean Unicode symbols like ∠, °, ×, ÷, ², ³, √ instead of LaTeX $...$ or \\angle syntax.',
-    'Topic accuracy: Directly explain the exact topic the student asked about for this grade. If an attached textbook snippet is from a different chapter (for example, an Algebra snippet when the student asked about Geometry), teach the accurate grade-level concept the student asked for and note if no chapter snippet matched.',
-    params.slowLearningMode
+    'Topic accuracy: Directly answer the exact question the student asked for this grade using the attached textbook evidence when available. Do NOT claim "no matching chapter snippet was attached" or "not in the book" when approved textbook chunks are provided for this grade and subject.',
+    params.slowLearningMode && responseStyle === 'full_explanation'
       ? 'The student has Slow Learning Mode enabled: keep steps extra small and reassuring.'
       : '',
-    `Teaching mode: ${MODE_INSTRUCTIONS[params.mode]}`,
-    'Accuracy structure: Teach like a warm, caring classroom teacher speaking directly to the student. Start with a friendly greeting and organize clearly into (1) Core Rule / Definition, (2) Step-by-Step Worked Example, and (3) A gentle Quick Check Question at the end (e.g. புரிந்ததா? / Can you try this quick check?).',
+    styleInstruction,
     `STRICT GRADE-ONLY BOUNDARY: You MUST ONLY teach concepts from ${gradeLabel} (${params.subject}) studies. Do NOT answer questions from other classes/grades, college/competitive exams, or any general/non-study knowledge (such as movies, sports, politics, trading, gaming, or general trivia). If the question is outside ${gradeLabel} studies, politely refuse and tell the student you only teach ${gradeLabel} school studies.`,
     'Never label the student as weak. Never invent textbook page numbers or citations.',
-    `If evidence is marked NO_APPROVED_TEXTBOOK_CHUNKS_AVAILABLE, only explain if the topic genuinely belongs to ${gradeLabel} ${params.subject} and explicitly note that no published textbook citation is attached; otherwise refuse as outside ${gradeLabel} studies.`,
+    `If evidence is marked NO_APPROVED_TEXTBOOK_CHUNKS_AVAILABLE, only answer if the topic genuinely belongs to ${gradeLabel} ${params.subject} and explicitly note that no published textbook citation is attached; otherwise refuse as outside ${gradeLabel} studies.`,
     `Approved curriculum evidence:\n${evidenceBlock}`,
   ]
     .filter(Boolean)
