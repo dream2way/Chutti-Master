@@ -1348,10 +1348,34 @@ export function buildGroundedExamQuestionsFromKnowledgeBank(input: {
   const mcqCount = Math.max(2, Math.min(8, defaultMcqCount));
 
   const questions: ExamQuestion[] = [];
-  const step = Math.max(1, Math.floor(matched.length / mcqCount));
+
+  // Spread selections across distinct subjects when multiple subjects are present (e.g. All Subjects)
+  const orderedPool: KnowledgeConceptRecord[] = [];
+  const buckets = new Map<string, KnowledgeConceptRecord[]>();
+  for (const rec of matched) {
+    const key = (rec.subjectName ?? input.subject).trim().toLowerCase();
+    const list = buckets.get(key) ?? [];
+    list.push(rec);
+    buckets.set(key, list);
+  }
+  if (buckets.size > 1) {
+    const bucketLists = Array.from(buckets.values());
+    const maxLen = Math.max(...bucketLists.map((b) => b.length));
+    for (let round = 0; round < maxLen; round += 1) {
+      for (const list of bucketLists) {
+        if (round < list.length) {
+          orderedPool.push(list[round]);
+        }
+      }
+    }
+  } else {
+    orderedPool.push(...matched);
+  }
+
+  const step = buckets.size > 1 ? 1 : Math.max(1, Math.floor(orderedPool.length / mcqCount));
 
   for (let i = 0; i < mcqCount; i += 1) {
-    const concept = matched[(i * step) % matched.length];
+    const concept = orderedPool[(i * step) % orderedPool.length];
     const subjLabel = concept.subjectName ?? input.subject;
     const bilingualExplanation = [concept.explanationTa, concept.explanationEn]
       .filter(Boolean)

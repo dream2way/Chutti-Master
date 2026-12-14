@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, ChevronDown, ChevronUp, Clock3, Play, RotateCcw, Save, Sparkles, XCircle } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, Clock3, Lock, Play, RotateCcw, Save, Sparkles, XCircle } from 'lucide-react';
+import type { UserRole } from '@/types/domain';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +19,7 @@ interface ExamSummary {
   classLevel?: string;
   subject: string;
   durationMinutes: number;
+  practiceOwnerId?: string;
   questionCount: number;
   totalMarks: number;
 }
@@ -173,15 +175,20 @@ interface EligibleSubjectForQuiz {
 }
 
 export default function PracticeExamsPage() {
+  const [authLoading, setAuthLoading] = useState(true);
+  const [isStudentAuthenticated, setIsStudentAuthenticated] = useState(false);
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState<ActiveAttempt | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const answersRef = useRef<Record<string, string>>({});
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [autosaveStatus, setAutosaveStatus] = useState<string | null>(null);
   const [result, setResult] = useState<SubmissionSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const submittingRef = useRef(false);
+  const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selectedSubject, setSelectedSubject] = useState<string>('All');
   const [selectedKind, setSelectedKind] = useState<string>('all');
   const [history, setHistory] = useState<ExamHistoryEntry[]>([]);
@@ -196,17 +203,49 @@ export default function PracticeExamsPage() {
   const autoStartedExamRef = useRef(false);
   const skipNextAutosaveRef = useRef(true);
 
-  async function loadExams() {
-    setLoading(true);
+  function updateAnswer(questionId: string, value: string) {
+    const next = { ...answersRef.current, [questionId]: value };
+    answersRef.current = next;
+    setAnswers(next);
+  }
+
+  async function loadExams(silent = false) {
+    if (!silent) {
+      setLoading(true);
+    }
     try {
+      const sessionRes = await fetch('/api/v1/auth/session', { cache: 'no-store' });
+      const sessionJson = (await sessionRes.json()) as {
+        ok?: boolean;
+        data?: {
+          authenticated: boolean;
+          user: { fullName: string; roles: UserRole[] } | null;
+        };
+      };
+      const user = sessionJson.data?.user;
+      if (!sessionJson.data?.authenticated || !user || !user.roles.includes('student')) {
+        setIsStudentAuthenticated(false);
+        setAuthLoading(false);
+        setLoading(false);
+        return;
+      }
+      setIsStudentAuthenticated(true);
+      setAuthLoading(false);
+
       const [examsRes, histRes, eligRes] = await Promise.all([
         fetch('/api/v1/exams', { cache: 'no-store' }),
         fetch('/api/v1/exams/submissions', { cache: 'no-store' }),
         fetch('/api/v1/curriculum/eligible', { cache: 'no-store' }),
       ]);
-      const json = (await examsRes.json()) as { ok: boolean; data?: { exams: ExamSummary[] } };
+      const json = (await examsRes.json()) as {
+        ok: boolean;
+        data?: { exams: ExamSummary[] };
+        error?: { message?: string };
+      };
       if (examsRes.ok && json.ok && json.data) {
         setExams(json.data.exams);
+      } else {
+        setError(json.error?.message || 'Unable to load available exams.');
       }
       if (histRes.ok) {
         const histJson = (await histRes.json()) as {
@@ -233,6 +272,7 @@ export default function PracticeExamsPage() {
     } catch {
       setError('Unable to load available exams.');
     } finally {
+      setAuthLoading(false);
       setLoading(false);
     }
   }
@@ -242,7 +282,7 @@ export default function PracticeExamsPage() {
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || loading) return;
+    if (typeof window === 'undefined' || loading || !isStudentAuthenticated) return;
     const params = new URLSearchParams(window.location.search);
     const reqSubject = params.get('subject');
     const reqExamId = params.get('examId');
@@ -255,7 +295,7 @@ export default function PracticeExamsPage() {
       void startExam(reqExamId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading]);
+  }, [loading, isStudentAuthenticated]);
 
   useEffect(() => {
     if (!attempt || result) return;
@@ -278,10 +318,19 @@ export default function PracticeExamsPage() {
       skipNextAutosaveRef.current = false;
       return;
     }
-    const timer = setTimeout(() => {
+    if (autosaveTimerRef.current) {
+      clearTimeout(autosaveTimerRef.current);
+    }
+    autosaveTimerRef.current = setTimeout(() => {
+      autosaveTimerRef.current = null;
       void handleAutosave(true);
     }, 1200);
-    return () => clearTimeout(timer);
+    return () => {
+      if (autosaveTimerRef.current) {
+        clearTimeout(autosaveTimerRef.current);
+        autosaveTimerRef.current = null;
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, attempt, result]);
 
@@ -310,6 +359,7 @@ export default function PracticeExamsPage() {
       const restoredAnswers = json.data.answers ?? {};
       const restoredCount = Object.values(restoredAnswers).filter((v) => v.trim().length > 0).length;
       skipNextAutosaveRef.current = true;
+      answersRef.current = restoredAnswers;
       setAttempt({
         submissionId: json.data.submissionId,
         exam: json.data.exam,
@@ -330,7 +380,7 @@ export default function PracticeExamsPage() {
   }
 
   async function handleAutosave(silent = false) {
-    if (!attempt || result) return;
+    if (!attempt || result || submittingRef.current) return;
     if (!silent) {
       setAutosaveStatus('Saving your quiz answers...');
     }
@@ -338,7 +388,7 @@ export default function PracticeExamsPage() {
       const res = await fetch(`/api/v1/exams/${attempt.exam.id}/autosave`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ submissionId: attempt.submissionId, answers }),
+        body: JSON.stringify({ submissionId: attempt.submissionId, answers: answersRef.current }),
       });
       const json = (await res.json()) as {
         ok: boolean;
@@ -357,15 +407,35 @@ export default function PracticeExamsPage() {
     }
   }
 
+  async function handleExitPreview() {
+    if (autosaveTimerRef.current) {
+      clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
+    if (attempt && !result && Object.keys(answersRef.current).length > 0) {
+      await handleAutosave(true);
+    }
+    setAttempt(null);
+    setResult(null);
+    answersRef.current = {};
+    setAnswers({});
+    void loadExams(true);
+  }
+
   async function handleSubmit() {
-    if (!attempt) return;
+    if (!attempt || submittingRef.current || result) return;
+    submittingRef.current = true;
+    if (autosaveTimerRef.current) {
+      clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
     setBusy(true);
     setError(null);
     try {
       const res = await fetch(`/api/v1/exams/${attempt.exam.id}/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ submissionId: attempt.submissionId, answers }),
+        body: JSON.stringify({ submissionId: attempt.submissionId, answers: answersRef.current }),
       });
       const json = (await res.json()) as {
         ok: boolean;
@@ -374,13 +444,19 @@ export default function PracticeExamsPage() {
       };
       if (!res.ok || !json.ok || !json.data) {
         setError(json.error?.message || 'Unable to submit exam.');
+        if (res.status === 409) {
+          setAttempt(null);
+          void loadExams(true);
+        }
       } else {
         setResult(json.data);
-        void loadExams();
+        setInProgress((prev) => prev.filter((p) => p.submissionId !== attempt.submissionId));
+        void loadExams(true);
       }
     } catch {
       setError('Network error while submitting exam.');
     } finally {
+      submittingRef.current = false;
       setBusy(false);
     }
   }
@@ -415,7 +491,7 @@ export default function PracticeExamsPage() {
         setError(json.error?.message || 'Unable to create custom practice quiz.');
         return;
       }
-      await loadExams();
+      await loadExams(true);
       await startExam(json.data.exam.id);
     } catch {
       setError('Network error while generating custom practice quiz.');
@@ -440,6 +516,47 @@ export default function PracticeExamsPage() {
       (selectedSubject === 'All' || exam.subject === selectedSubject) &&
       (selectedKind === 'all' || exam.examKind === selectedKind),
   );
+
+  if (authLoading) {
+    return (
+      <div className="py-10">
+        <Panel title="Checking student session">
+          <p className="text-sm text-[var(--muted)]">
+            Verifying your student login and loading your enrolled grade exams...
+          </p>
+        </Panel>
+      </div>
+    );
+  }
+
+  if (!isStudentAuthenticated) {
+    return (
+      <div className="mx-auto max-w-xl py-8">
+        <Panel title="Student Login Required for Practice &amp; Exams">
+          <div className="space-y-4">
+            <div className="flex items-start gap-3 rounded-2xl border border-[var(--line)] bg-[var(--blue-soft)] p-4">
+              <Lock className="mt-0.5 shrink-0 text-[var(--blue)]" size={20} aria-hidden="true" />
+              <div className="text-sm leading-relaxed">
+                <p className="font-bold text-[var(--text)]">
+                  Practice &amp; Exams unlock after student sign-in.
+                </p>
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Sign in with your student account to access grade-locked quizzes, automatic answer
+                  saving, and stored quiz review history.
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/login?next=/student/exams"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--blue)] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:opacity-95"
+            >
+              Sign in as Student
+            </Link>
+          </div>
+        </Panel>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -594,24 +711,24 @@ export default function PracticeExamsPage() {
                           type="radio"
                           name={`q-${q.id}`}
                           checked={answers[q.id] === opt}
-                          onChange={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
+                          onChange={() => updateAnswer(q.id, opt)}
                         />
                         <span>{opt}</span>
                       </label>
                     ))}
                   </div>
-                ) : q.questionType === 'fill_blank' ? (
+                ) : q.questionType === 'fill_blank' || q.questionType === 'match' ? (
                   <TextField
                     label="Your answer"
                     value={answers[q.id] ?? ''}
-                    onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                    onChange={(e) => updateAnswer(q.id, e.target.value)}
                   />
                 ) : (
                   <TextareaField
                     label="Written answer (reviewed by teacher)"
                     rows={3}
                     value={answers[q.id] ?? ''}
-                    onChange={(e) => setAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
+                    onChange={(e) => updateAnswer(q.id, e.target.value)}
                   />
                 )}
               </div>
@@ -619,7 +736,7 @@ export default function PracticeExamsPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap justify-between gap-3">
-            <Button variant="secondary" onClick={() => setAttempt(null)}>
+            <Button variant="secondary" onClick={() => void handleExitPreview()}>
               Exit preview
             </Button>
             <Button onClick={() => void handleSubmit()} disabled={busy}>
@@ -756,13 +873,30 @@ export default function PracticeExamsPage() {
               <Panel>
                 <p className="text-xs text-[var(--muted)]">Loading assessments...</p>
               </Panel>
+            ) : filteredExams.length === 0 ? (
+              <Panel className="sm:col-span-2 lg:col-span-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-[var(--muted)]">
+                    No exams match the selected subject or type filter.
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setSelectedSubject('All');
+                      setSelectedKind('all');
+                    }}
+                  >
+                    Show all exams
+                  </Button>
+                </div>
+              </Panel>
             ) : (
               filteredExams.map((exam) => {
                 const activeForExam = inProgress.find((p) => p.examId === exam.id);
+                const latestAttempt = history.find((h) => h.examId === exam.id);
                 const completedForExam =
-                  exam.examKind !== 'daily_quiz'
-                    ? history.find((h) => h.examId === exam.id)
-                    : undefined;
+                  exam.examKind !== 'daily_quiz' ? latestAttempt : undefined;
                 return (
                   <Panel key={exam.id} className="flex flex-col justify-between">
                     <div>
@@ -771,6 +905,9 @@ export default function PracticeExamsPage() {
                           <Badge tone="info">{exam.examKind.replace('_', ' ')}</Badge>
                           {exam.classLevel ? (
                             <Badge tone="neutral">Class {exam.classLevel}</Badge>
+                          ) : null}
+                          {exam.practiceOwnerId ? (
+                            <Badge tone="warning">Custom Practice</Badge>
                           ) : null}
                         </div>
                         <span className="text-xs font-semibold text-[var(--muted)]">
@@ -793,8 +930,9 @@ export default function PracticeExamsPage() {
                             ?.scrollIntoView({ behavior: 'smooth' });
                         }}
                       >
-                        Completed ({completedForExam.finalScore ?? completedForExam.objectiveScore}/
-                        {completedForExam.totalMaxScore}) · View review
+                        {completedForExam.status === 'expired'
+                          ? 'Expired · View attempt'
+                          : `Completed (${completedForExam.finalScore ?? completedForExam.objectiveScore}/${completedForExam.totalMaxScore}) · View review`}
                       </Button>
                     ) : (
                       <Button
@@ -803,7 +941,11 @@ export default function PracticeExamsPage() {
                         disabled={busy}
                       >
                         <Play size={14} aria-hidden="true" />{' '}
-                        {activeForExam ? 'Resume timed attempt' : 'Start timed attempt'}
+                        {activeForExam
+                          ? 'Resume timed attempt'
+                          : latestAttempt
+                            ? `Retake (Last: ${latestAttempt.finalScore ?? latestAttempt.objectiveScore}/${latestAttempt.totalMaxScore})`
+                            : 'Start timed attempt'}
                       </Button>
                     )}
                   </Panel>

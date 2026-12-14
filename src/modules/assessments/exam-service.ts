@@ -322,7 +322,7 @@ async function loadAllExamPapers(studentOwnerId?: string): Promise<ExamPaper[]> 
           supabaseRestFetch<
             Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>>
           >(
-            `reports?select=id,payload&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentOwnerId)}&order=created_at.desc&limit=100`,
+            `reports?select=id,payload&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentOwnerId)}&order=created_at.desc&limit=500`,
             { method: 'GET', useServiceRole: true },
           ),
         );
@@ -431,6 +431,14 @@ export async function listExamsForViewer(session: SessionPayload, requestId: str
   }));
 }
 
+function normalizeObjectiveAnswer(value: string, questionType: QuestionType): string {
+  const collapsed = value.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (questionType === 'fill_blank' || questionType === 'match') {
+    return collapsed.replace(/[.,;!?]+$/, '');
+  }
+  return collapsed;
+}
+
 function evaluateSubmissionQuestions(
   questions: ExamQuestion[],
   answers: Record<string, string>,
@@ -469,7 +477,9 @@ function evaluateSubmissionQuestions(
       continue;
     }
 
-    const correct = given.toLowerCase() === q.answerKey.trim().toLowerCase();
+    const correct =
+      normalizeObjectiveAnswer(given, q.questionType) ===
+      normalizeObjectiveAnswer(q.answerKey, q.questionType);
     if (correct) {
       objectiveScore += q.marks;
     } else {
@@ -1039,6 +1049,16 @@ export async function startExamSubmission(
     };
   }
 
+  for (const stale of existingAttempts) {
+    if (stale.status === 'in_progress' && stale.expiresAt <= nowMs) {
+      stale.status = 'expired';
+      if (isSupabaseAdminConfigured()) {
+        await patchStudentSubmissionReport(stale.id, stale).catch(() => undefined);
+      }
+      syncRelationalSubmissionBestEffort(paper, stale);
+    }
+  }
+
   if (paper.examKind !== 'daily_quiz' && existingAttempts.length > 0) {
     throw new ConflictError('You have already attempted or completed this exam.');
   }
@@ -1203,16 +1223,9 @@ export async function submitExamAttempt(
   if (!withinGrace) {
     submission.status = 'expired';
     if (fromDb) {
-      await supabaseRestFetch(
-        `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
-        {
-          method: 'PATCH',
-          useServiceRole: true,
-          prefer: 'return=minimal',
-          body: { payload: { kind: 'exam_submission', submission } },
-        },
-      ).catch(() => undefined);
+      await patchStudentSubmissionReport(submissionId, submission).catch(() => undefined);
     }
+    syncRelationalSubmissionBestEffort(paper, submission);
     throw new ConflictError('Exam time expired on the server before submission.');
   }
 
@@ -1666,9 +1679,12 @@ export async function listStudentExamSubmissions(
     }
   }
 
+  const nowMs = Date.now();
   const items: Array<{ sortMs: number; item: StudentExamHistoryItem }> = [];
   for (const sub of submissions) {
-    if (sub.status === 'in_progress') continue;
+    if (sub.status === 'in_progress' && sub.expiresAt > nowMs) continue;
+    const effectiveStatus: ExamSubmission['status'] =
+      sub.status === 'in_progress' && sub.expiresAt <= nowMs ? 'expired' : sub.status;
     const paper = paperMap.get(sub.examId);
     const review = reviewBySubmission.get(sub.id);
     const sortMs = sub.submittedAt ?? sub.startedAt;
@@ -1687,7 +1703,7 @@ export async function listStudentExamSubmissions(
         examTitle: paper?.title ?? review?.examTitle ?? sub.examId,
         examKind: paper?.examKind,
         subject: paper?.subject ?? review?.subject ?? 'General',
-        status: review?.status === 'approved' ? 'graded' : sub.status,
+        status: review?.status === 'approved' ? 'graded' : effectiveStatus,
         objectiveScore: sub.objectiveScore,
         maxObjectiveScore: sub.maxObjectiveScore,
         totalMaxScore: sub.totalMaxScore,

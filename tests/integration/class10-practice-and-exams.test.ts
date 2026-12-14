@@ -3,7 +3,12 @@ import { NextRequest } from 'next/server';
 import { SESSION_COOKIE_NAME, signSessionToken } from '@/lib/auth/session';
 import { resetRateLimitBuckets } from '@/lib/security/rate-limit';
 import { CLASS_10_EXAMS, buildGroundedExamQuestionsFromKnowledgeBank } from '@/modules/assessments/class10-exams';
-import { resetLocalExamState } from '@/modules/assessments/exam-service';
+import {
+  listStudentExamSubmissions,
+  resetLocalExamState,
+  startExamSubmission,
+  submitExamAttempt,
+} from '@/modules/assessments/exam-service';
 import { resetLocalCurriculumState } from '@/modules/curriculum/repository';
 import { resetLocalProfileState } from '@/modules/users/profile-service';
 import { GET as examsGet } from '@/app/api/v1/exams/route';
@@ -381,5 +386,66 @@ describe('Class 10 Exam Expansion & Student Practice Quiz API', () => {
     expect(stored).toBeDefined();
     expect(stored!.answers[firstQ.id]).toBe(firstAns);
     expect(stored!.questionResults).toHaveLength(4);
+  });
+
+  it('samples across all 5 subjects for mixed practice quizzes, surfaces expired attempts, and normalizes fill_blank answers', async () => {
+    const mixed5 = buildGroundedExamQuestionsFromKnowledgeBank({
+      classLevel: '10',
+      subject: 'All Subjects',
+      examKind: 'daily_quiz',
+      examId: 'test-mixed-5',
+      questionCount: 5,
+      includeDescriptive: false,
+    });
+    expect(mixed5).not.toBeNull();
+    expect(mixed5!).toHaveLength(5);
+    const promptsJoined = mixed5!.map((q) => q.prompt).join(' ');
+    expect(promptsJoined).toContain('Mathematics');
+    expect(promptsJoined).toContain('Science');
+    expect(promptsJoined).toContain('Social Science');
+    expect(promptsJoined).toContain('English');
+    expect(promptsJoined).toContain('Tamil');
+
+    // Normalized fill_blank grading ("carbon   dioxide." matches "carbon dioxide")
+    const c8Session = {
+      userId: CLASS_8_STUDENT_ID,
+      email: 'student@chuttimaster.local',
+      fullName: 'Ananya K.',
+      roles: ['student'] as UserRole[],
+      provider: 'local_dev' as const,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    };
+    const startedC8 = await startExamSubmission(c8Session, 'exam-daily-8', 'req-norm-1');
+    const c8Sub = await submitExamAttempt(
+      c8Session,
+      'exam-daily-8',
+      startedC8.submissionId,
+      { 'dq-1': '11', 'dq-2': '  Carbon   Dioxide. ', 'dq-3': 'a^2 + 2ab + b^2' },
+      'req-norm-2',
+    );
+    expect(c8Sub.objectiveScore).toBe(4);
+
+    // Expired weekly test is marked expired and surfaced in submissions history (no ghost state)
+    const c10Session = {
+      userId: CLASS_10_STUDENT_ID,
+      email: 'tamil10.student@chuttimaster.local',
+      fullName: 'Kaviyarasan S.',
+      roles: ['student'] as UserRole[],
+      provider: 'local_dev' as const,
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    };
+    const pastStartMs = Date.now() - 60 * 60 * 1000;
+    const weeklyStarted = await startExamSubmission(
+      c10Session,
+      'exam-c10-maths-weekly',
+      'req-exp-1',
+      pastStartMs,
+    );
+    const historyAfterExpiry = await listStudentExamSubmissions(CLASS_10_STUDENT_ID);
+    const expiredItem = historyAfterExpiry.find((h) => h.submissionId === weeklyStarted.submissionId);
+    expect(expiredItem).toBeDefined();
+    expect(expiredItem!.status).toBe('expired');
   });
 });
