@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Clock3, Play, RotateCcw, Save } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Clock3, Play, RotateCcw, Save, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Card';
 import { Alert } from '@/components/ui/Feedback';
-import { TextareaField, TextField } from '@/components/ui/Input';
+import { SelectField, TextareaField, TextField } from '@/components/ui/Input';
 import { ProgressBar } from '@/components/ui/Progress';
 
 interface ExamSummary {
@@ -74,6 +74,12 @@ interface ExamHistoryEntry {
   submittedAt?: string;
 }
 
+interface EligibleSubjectForQuiz {
+  id: string;
+  name: string;
+  chapters: Array<{ id: string; number: number; title: string }>;
+}
+
 export default function PracticeExamsPage() {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -88,12 +94,20 @@ export default function PracticeExamsPage() {
   const [selectedKind, setSelectedKind] = useState<string>('all');
   const [history, setHistory] = useState<ExamHistoryEntry[]>([]);
 
+  const [eligibleSubjects, setEligibleSubjects] = useState<EligibleSubjectForQuiz[]>([]);
+  const [practiceSubject, setPracticeSubject] = useState('');
+  const [practiceChapter, setPracticeChapter] = useState('');
+  const [practiceCount, setPracticeCount] = useState('4');
+  const [practiceBusy, setPracticeBusy] = useState(false);
+  const autoStartedExamRef = useRef(false);
+
   async function loadExams() {
     setLoading(true);
     try {
-      const [examsRes, histRes] = await Promise.all([
+      const [examsRes, histRes, eligRes] = await Promise.all([
         fetch('/api/v1/exams', { cache: 'no-store' }),
         fetch('/api/v1/exams/submissions', { cache: 'no-store' }),
+        fetch('/api/v1/curriculum/eligible', { cache: 'no-store' }),
       ]);
       const json = (await examsRes.json()) as { ok: boolean; data?: { exams: ExamSummary[] } };
       if (examsRes.ok && json.ok && json.data) {
@@ -108,6 +122,19 @@ export default function PracticeExamsPage() {
           setHistory(histJson.data.submissions);
         }
       }
+      if (eligRes.ok) {
+        const eligJson = (await eligRes.json()) as {
+          ok: boolean;
+          data?: { subjects: EligibleSubjectForQuiz[] };
+        };
+        if (eligJson.ok && Array.isArray(eligJson.data?.subjects)) {
+          const list = eligJson.data.subjects;
+          setEligibleSubjects(list);
+          if (list[0]) {
+            setPracticeSubject((prev) => prev || list[0].name);
+          }
+        }
+      }
     } catch {
       setError('Unable to load available exams.');
     } finally {
@@ -118,6 +145,22 @@ export default function PracticeExamsPage() {
   useEffect(() => {
     void loadExams();
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || loading) return;
+    const params = new URLSearchParams(window.location.search);
+    const reqSubject = params.get('subject');
+    const reqExamId = params.get('examId');
+    if (reqSubject) {
+      setSelectedSubject(reqSubject);
+      setPracticeSubject(reqSubject);
+    }
+    if (reqExamId && !autoStartedExamRef.current && !attempt) {
+      autoStartedExamRef.current = true;
+      void startExam(reqExamId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
   useEffect(() => {
     if (!attempt || result) return;
@@ -221,6 +264,45 @@ export default function PracticeExamsPage() {
     }
   }
 
+  async function handleGeneratePracticeQuiz() {
+    if (!practiceSubject) return;
+    setError(null);
+    setPracticeBusy(true);
+    try {
+      const payload: {
+        subject: string;
+        chapterNumber?: number;
+        questionCount: number;
+      } = {
+        subject: practiceSubject,
+        questionCount: Number(practiceCount) || 4,
+      };
+      if (practiceChapter) {
+        payload.chapterNumber = Number(practiceChapter);
+      }
+      const res = await fetch('/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { exam: ExamSummary };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setError(json.error?.message || 'Unable to create custom practice quiz.');
+        return;
+      }
+      await loadExams();
+      await startExam(json.data.exam.id);
+    } catch {
+      setError('Network error while generating custom practice quiz.');
+    } finally {
+      setPracticeBusy(false);
+    }
+  }
+
   const minutesLeft = Math.floor(remainingSeconds / 60);
   const secondsPart = String(remainingSeconds % 60).padStart(2, '0');
   const subjectOptions = ['All', ...Array.from(new Set(exams.map((e) => e.subject)))];
@@ -228,8 +310,10 @@ export default function PracticeExamsPage() {
     { id: 'all', label: 'All Types' },
     { id: 'daily_quiz', label: 'Daily Quiz' },
     { id: 'weekly_test', label: 'Weekly Test' },
+    { id: 'monthly_test', label: 'Monthly Test' },
     { id: 'model_exam', label: 'Model Exam' },
   ];
+  const activePracticeSubjectObj = eligibleSubjects.find((s) => s.name === practiceSubject);
   const filteredExams = exams.filter(
     (exam) =>
       (selectedSubject === 'All' || exam.subject === selectedSubject) &&
@@ -416,6 +500,58 @@ export default function PracticeExamsPage() {
         </Panel>
       ) : (
         <div>
+          {eligibleSubjects.length > 0 ? (
+            <Panel
+              title="Instant Chapter &amp; Subject Practice Quiz"
+              className="mb-5"
+              actionNode={<Badge tone="info">Auto-graded · Grade-locked</Badge>}
+            >
+              <div className="grid gap-3 sm:grid-cols-4 sm:items-end">
+                <SelectField
+                  label="Eligible Subject"
+                  value={practiceSubject}
+                  onChange={(e) => {
+                    setPracticeSubject(e.target.value);
+                    setPracticeChapter('');
+                  }}
+                >
+                  {eligibleSubjects.map((s) => (
+                    <option key={s.id} value={s.name}>
+                      {s.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label="Chapter / Unit (optional)"
+                  value={practiceChapter}
+                  onChange={(e) => setPracticeChapter(e.target.value)}
+                >
+                  <option value="">All chapters (Mixed revision)</option>
+                  {(activePracticeSubjectObj?.chapters ?? []).map((ch) => (
+                    <option key={ch.id} value={String(ch.number)}>
+                      Ch. {ch.number}: {ch.title}
+                    </option>
+                  ))}
+                </SelectField>
+                <SelectField
+                  label="Questions"
+                  value={practiceCount}
+                  onChange={(e) => setPracticeCount(e.target.value)}
+                >
+                  <option value="4">4 questions (~8 min)</option>
+                  <option value="6">6 questions (~12 min)</option>
+                </SelectField>
+                <Button
+                  onClick={() => void handleGeneratePracticeQuiz()}
+                  disabled={practiceBusy || busy || !practiceSubject}
+                >
+                  <Sparkles size={14} aria-hidden="true" />
+                  {practiceBusy ? 'Building quiz...' : 'Start Practice Quiz'}
+                </Button>
+              </div>
+            </Panel>
+          ) : null}
+
           {!loading && exams.length > 0 ? (
             <div className="mb-5 space-y-2.5">
               <div className="flex flex-wrap items-center gap-2">

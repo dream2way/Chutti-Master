@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, BookOpenText, CalendarPlus, Check, ChevronRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, BookOpenText, CalendarPlus, Check, ChevronRight, ClipboardCheck, Volume2, VolumeX } from 'lucide-react';
 import type { Medium } from '@/types/domain';
 import {
   CLASS_8_SUBJECTS,
@@ -40,6 +41,7 @@ interface LessonConceptCard {
 }
 
 export default function LearningPage() {
+  const router = useRouter();
   const [subjects, setSubjects] = useState<SubjectDetail[]>(CLASS_8_SUBJECTS);
   const [scopeNotice, setScopeNotice] = useState('TN State Board · Class 8 · 2026–27');
   const [mediumFilter, setMediumFilter] = useState<'all' | Medium>('all');
@@ -55,6 +57,10 @@ export default function LearningPage() {
   const [speakingSlug, setSpeakingSlug] = useState<string | null>(null);
   const [addedTaskSlugs, setAddedTaskSlugs] = useState<Set<string>>(new Set());
   const [addingTaskSlug, setAddingTaskSlug] = useState<string | null>(null);
+  const [unitFilter, setUnitFilter] = useState('');
+  const [quickCheckInputs, setQuickCheckInputs] = useState<Record<string, string>>({});
+  const [revealedQuickChecks, setRevealedQuickChecks] = useState<Set<string>>(new Set());
+  const [launchingQuiz, setLaunchingQuiz] = useState(false);
   const [readerError, setReaderError] = useState<string | null>(null);
   const [pageError, setPageError] = useState<string | null>(null);
 
@@ -207,11 +213,44 @@ export default function LearningPage() {
     }
   }
 
+  async function handlePracticeChapterQuiz() {
+    if (!selectedSubject || !activeChapter || launchingQuiz) return;
+    setLaunchingQuiz(true);
+    setReaderError(null);
+    try {
+      const res = await fetch('/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subject: selectedSubject.name,
+          chapterNumber: activeChapter.number,
+          questionCount: 4,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        data?: { exam?: { id: string } };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.data?.exam?.id) {
+        setReaderError(json.error?.message || 'Unable to launch chapter practice quiz.');
+        return;
+      }
+      closeModal();
+      router.push(`/student/exams?subject=${encodeURIComponent(selectedSubject.name)}&examId=${encodeURIComponent(json.data.exam.id)}`);
+    } catch {
+      setReaderError('Network error while launching chapter practice quiz.');
+    } finally {
+      setLaunchingQuiz(false);
+    }
+  }
+
   function closeModal() {
     stopReaderAudio();
     setSelectedSubject(null);
     setActiveChapter(null);
     setConcepts([]);
+    setUnitFilter('');
     setReaderError(null);
   }
 
@@ -370,6 +409,16 @@ export default function LearningPage() {
             <Button variant="secondary" onClick={closeModal}>
               Close
             </Button>
+            {selectedSubject && activeChapter ? (
+              <Button
+                variant="secondary"
+                disabled={launchingQuiz}
+                onClick={() => void handlePracticeChapterQuiz()}
+              >
+                <ClipboardCheck size={14} aria-hidden="true" />
+                {launchingQuiz ? 'Starting quiz...' : 'Practice Chapter Quiz'}
+              </Button>
+            ) : null}
             <Link
               href={
                 selectedSubject
@@ -434,9 +483,30 @@ export default function LearningPage() {
               </p>
             ) : (
               <div className="space-y-4">
-                {concepts.map((concept) => {
+                {concepts.length > 3 ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="search"
+                      aria-label="Filter units in this section"
+                      placeholder="Filter units or keywords in this chapter..."
+                      value={unitFilter}
+                      onChange={(e) => setUnitFilter(e.target.value)}
+                      className="cm-input text-xs"
+                    />
+                  </div>
+                ) : null}
+                {concepts
+                  .filter((c) => {
+                    const q = unitFilter.trim().toLowerCase();
+                    if (!q) return true;
+                    return `${c.conceptTitleTa} ${c.conceptTitleEn} ${c.chapterTitleTa} ${c.chapterTitleEn} ${c.keywords.join(' ')}`
+                      .toLowerCase()
+                      .includes(q);
+                  })
+                  .map((concept) => {
                   const isSpeakingThis = speakingSlug === concept.conceptSlug;
                   const isAdded = addedTaskSlugs.has(concept.conceptSlug);
+                  const isRevealed = revealedQuickChecks.has(concept.conceptSlug);
                   return (
                     <article
                       key={concept.conceptSlug}
@@ -526,13 +596,60 @@ export default function LearningPage() {
                       ) : null}
 
                       {(concept.quickCheckTa || concept.quickCheckEn) ? (
-                        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 space-y-1">
+                        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 space-y-2">
                           <div className="font-bold text-[var(--text)]">Quick Check</div>
                           {lessonLang !== 'english' && concept.quickCheckTa ? (
                             <p lang="ta" className="text-[var(--text)]">{concept.quickCheckTa}</p>
                           ) : null}
                           {lessonLang !== 'tamil' && concept.quickCheckEn ? (
                             <p className="text-[var(--muted)]">{concept.quickCheckEn}</p>
+                          ) : null}
+                          <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+                            <input
+                              type="text"
+                              aria-label={`Quick check answer for ${concept.conceptTitleEn}`}
+                              placeholder="Type your short answer to test recall..."
+                              value={quickCheckInputs[concept.conceptSlug] ?? ''}
+                              onChange={(e) =>
+                                setQuickCheckInputs((prev) => ({
+                                  ...prev,
+                                  [concept.conceptSlug]: e.target.value,
+                                }))
+                              }
+                              className="cm-input flex-1 text-xs"
+                            />
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() =>
+                                setRevealedQuickChecks((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(concept.conceptSlug)) {
+                                    next.delete(concept.conceptSlug);
+                                  } else {
+                                    next.add(concept.conceptSlug);
+                                  }
+                                  return next;
+                                })
+                              }
+                            >
+                              {isRevealed ? 'Hide Answer' : 'Check Answer'}
+                            </Button>
+                          </div>
+                          {isRevealed ? (
+                            <div className="rounded-lg bg-[var(--blue-soft)] p-2.5 text-xs space-y-1">
+                              <div className="font-bold text-[var(--blue)]">Grounded Textbook Answer</div>
+                              {lessonLang !== 'english' && (concept.workedExampleTa || concept.explanationTa) ? (
+                                <p lang="ta" className="text-[var(--text)]">
+                                  {(concept.workedExampleTa || concept.explanationTa).slice(0, 340)}
+                                </p>
+                              ) : null}
+                              {lessonLang !== 'tamil' && (concept.workedExampleEn || concept.explanationEn) ? (
+                                <p className="text-[var(--muted)]">
+                                  {(concept.workedExampleEn || concept.explanationEn).slice(0, 340)}
+                                </p>
+                              ) : null}
+                            </div>
                           ) : null}
                         </div>
                       ) : null}
