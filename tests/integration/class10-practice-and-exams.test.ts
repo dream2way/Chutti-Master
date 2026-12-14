@@ -1,0 +1,251 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { NextRequest } from 'next/server';
+import { SESSION_COOKIE_NAME, signSessionToken } from '@/lib/auth/session';
+import { resetRateLimitBuckets } from '@/lib/security/rate-limit';
+import { CLASS_10_EXAMS, buildGroundedExamQuestionsFromKnowledgeBank } from '@/modules/assessments/class10-exams';
+import { resetLocalExamState } from '@/modules/assessments/exam-service';
+import { resetLocalCurriculumState } from '@/modules/curriculum/repository';
+import { resetLocalProfileState } from '@/modules/users/profile-service';
+import { GET as examsGet } from '@/app/api/v1/exams/route';
+import { POST as practicePost } from '@/app/api/v1/exams/practice/route';
+import { POST as examStartPost } from '@/app/api/v1/exams/[id]/start/route';
+import { POST as examSubmitPost } from '@/app/api/v1/exams/[id]/submit/route';
+import { GET as teacherQueueGet } from '@/app/api/v1/teacher/queue/route';
+import type { UserRole } from '@/types/domain';
+
+const CLASS_8_STUDENT_ID = '00000000-0000-4000-8000-000000000001';
+const CLASS_10_STUDENT_ID = '00000000-0000-4000-8000-000000000010';
+const OTHER_CLASS_10_STUDENT_ID = '00000000-0000-4000-8000-000000000011';
+const TEACHER_ID = '00000000-0000-4000-8000-000000000003';
+
+async function cookieFor(userId: string, email: string, fullName: string, roles: UserRole[]) {
+  const token = await signSessionToken({
+    userId,
+    email,
+    fullName,
+    roles,
+    provider: 'local_dev',
+  });
+  return `${SESSION_COOKIE_NAME}=${token}`;
+}
+
+describe('Class 10 Exam Expansion & Student Practice Quiz API', () => {
+  beforeEach(() => {
+    resetRateLimitBuckets();
+    resetLocalProfileState();
+    resetLocalCurriculumState();
+    resetLocalExamState();
+  });
+
+  it('publishes expanded Class 10 assessments across all 5 subjects and exam kinds with grade isolation', async () => {
+    expect(CLASS_10_EXAMS.length).toBe(17);
+    const kinds = new Set(CLASS_10_EXAMS.map((e) => e.examKind));
+    expect(kinds).toEqual(new Set(['daily_quiz', 'weekly_test', 'monthly_test', 'model_exam']));
+
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Kaviyarasan S.',
+      ['student'],
+    );
+    const c8Cookie = await cookieFor(
+      CLASS_8_STUDENT_ID,
+      'student@chuttimaster.local',
+      'Ananya K.',
+      ['student'],
+    );
+
+    const c10Res = await examsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams', { headers: { Cookie: c10Cookie } }),
+    );
+    expect(c10Res.status).toBe(200);
+    const c10Json = (await c10Res.json()) as {
+      data: { exams: Array<{ id: string; classLevel: string; examKind: string; subject: string }> };
+    };
+    expect(c10Json.data.exams.length).toBe(17);
+    expect(c10Json.data.exams.every((e) => e.classLevel === '10')).toBe(true);
+
+    const c8Res = await examsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams', { headers: { Cookie: c8Cookie } }),
+    );
+    expect(c8Res.status).toBe(200);
+    const c8Json = (await c8Res.json()) as {
+      data: { exams: Array<{ id: string; classLevel: string }> };
+    };
+    expect(c8Json.data.exams.every((e) => e.classLevel === '8')).toBe(true);
+  });
+
+  it('builds grounded chapter-filtered objective questions from the Class 10 Knowledge Bank', () => {
+    const mathCh1 = buildGroundedExamQuestionsFromKnowledgeBank({
+      classLevel: '10',
+      subject: 'Mathematics',
+      examKind: 'daily_quiz',
+      examId: 'test-c10-m1',
+      chapterNumber: 1,
+      questionCount: 4,
+      includeDescriptive: false,
+    });
+    expect(mathCh1).not.toBeNull();
+    expect(mathCh1!.length).toBe(4);
+    expect(mathCh1!.every((q) => q.questionType === 'mcq')).toBe(true);
+    expect(mathCh1!.every((q) => q.chapterTitle.includes('Relations and Functions'))).toBe(true);
+
+    const socialSec1 = buildGroundedExamQuestionsFromKnowledgeBank({
+      classLevel: '10',
+      subject: 'Social Science',
+      examKind: 'daily_quiz',
+      examId: 'test-c10-so1',
+      chapterNumber: 1,
+      questionCount: 4,
+      includeDescriptive: false,
+    });
+    expect(socialSec1).not.toBeNull();
+    expect(socialSec1!.length).toBe(4);
+    expect(socialSec1!.some((q) => q.chapterTitle.includes('World War') || q.chapterTitle.includes('History'))).toBe(
+      true,
+    );
+  });
+
+  it('generates private grade-locked student practice quizzes, auto-grades them, and blocks cross-student access', async () => {
+    const unauth = await practicePost(
+      new NextRequest('http://localhost:3000/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject: 'Mathematics', questionCount: 4 }),
+      }),
+    );
+    expect(unauth.status).toBe(401);
+
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Kaviyarasan S.',
+      ['student'],
+    );
+    const otherC10Cookie = await cookieFor(
+      OTHER_CLASS_10_STUDENT_ID,
+      'other10.student@chuttimaster.local',
+      'Divya R.',
+      ['student'],
+    );
+    const c8Cookie = await cookieFor(
+      CLASS_8_STUDENT_ID,
+      'student@chuttimaster.local',
+      'Ananya K.',
+      ['student'],
+    );
+    const teacherCookie = await cookieFor(
+      TEACHER_ID,
+      'teacher@chuttimaster.local',
+      'Meenakshi R.',
+      ['teacher'],
+    );
+
+    // Rejects ineligible subject for Class 10
+    const badSubject = await practicePost(
+      new NextRequest('http://localhost:3000/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({ subject: 'Accountancy', questionCount: 4 }),
+      }),
+    );
+    expect(badSubject.status).toBe(403);
+
+    // Generates a Class 10 Science Chapter 1 practice quiz
+    const createRes = await practicePost(
+      new NextRequest('http://localhost:3000/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({ subject: 'Science', chapterNumber: 1, questionCount: 4 }),
+      }),
+    );
+    expect(createRes.status).toBe(201);
+    const createJson = (await createRes.json()) as {
+      data: { exam: { id: string; classLevel: string; subject: string; questionCount: number } };
+    };
+    expect(createJson.data.exam.classLevel).toBe('10');
+    expect(createJson.data.exam.subject).toBe('Science');
+    expect(createJson.data.exam.questionCount).toBe(4);
+    const quizId = createJson.data.exam.id;
+
+    // Teacher queue does NOT include student self-practice quizzes
+    const queueRes = await teacherQueueGet(
+      new NextRequest('http://localhost:3000/api/v1/teacher/queue', {
+        headers: { Cookie: teacherCookie },
+      }),
+    );
+    expect(queueRes.status).toBe(200);
+    const queueJson = (await queueRes.json()) as {
+      data: { pendingExamApprovals: Array<{ id: string }> };
+    };
+    expect(queueJson.data.pendingExamApprovals.some((e) => e.id === quizId)).toBe(false);
+
+    // Another student cannot see or start this private practice quiz
+    const otherListRes = await examsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams', { headers: { Cookie: otherC10Cookie } }),
+    );
+    const otherListJson = (await otherListRes.json()) as {
+      data: { exams: Array<{ id: string }> };
+    };
+    expect(otherListJson.data.exams.some((e) => e.id === quizId)).toBe(false);
+
+    const forbiddenStart = await examStartPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/start`, {
+        method: 'POST',
+        headers: { Cookie: otherC10Cookie },
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(forbiddenStart.status).toBe(403);
+
+    // Owner starts and submits the practice quiz -> graded immediately without teacher review
+    const startRes = await examStartPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/start`, {
+        method: 'POST',
+        headers: { Cookie: c10Cookie },
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(startRes.status).toBe(201);
+    const startJson = (await startRes.json()) as {
+      data: {
+        submissionId: string;
+        exam: { questions: Array<{ id: string; options?: string[] }> };
+      };
+    };
+
+    const answers: Record<string, string> = {};
+    for (const q of startJson.data.exam.questions) {
+      answers[q.id] = q.options?.[0] ?? 'answer';
+    }
+    const submitRes = await examSubmitPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({ submissionId: startJson.data.submissionId, answers }),
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(submitRes.status).toBe(200);
+    const submitJson = (await submitRes.json()) as {
+      data: { status: string; pendingTeacherReview: boolean };
+    };
+    expect(submitJson.data.status).toBe('graded');
+    expect(submitJson.data.pendingTeacherReview).toBe(false);
+
+    // Class 8 student can also generate a Class 8 practice quiz scoped strictly to Class 8
+    const c8CreateRes = await practicePost(
+      new NextRequest('http://localhost:3000/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c8Cookie },
+        body: JSON.stringify({ subject: 'Mathematics', chapterNumber: 3, questionCount: 4 }),
+      }),
+    );
+    expect(c8CreateRes.status).toBe(201);
+    const c8CreateJson = (await c8CreateRes.json()) as {
+      data: { exam: { classLevel: string; title: string } };
+    };
+    expect(c8CreateJson.data.exam.classLevel).toBe('8');
+    expect(c8CreateJson.data.exam.title).toContain('Class 8');
+  });
+});
