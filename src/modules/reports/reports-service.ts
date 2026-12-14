@@ -12,8 +12,12 @@ import {
 } from '@/lib/database/supabase';
 import { ForbiddenError, NotFoundError } from '@/lib/security/api-response';
 import { listStudentExamSubmissions } from '@/modules/assessments/exam-service';
+import { getStudentProgressSnapshot } from '@/modules/learning/progress-service';
 import { INITIAL_STUDY_TASKS } from '@/modules/users/student';
-import { getStudentProfileForViewer } from '@/modules/users/profile-service';
+import {
+  getEligibleSubjectsForProfile,
+  getStudentProfileForViewer,
+} from '@/modules/users/profile-service';
 
 interface SupabaseStudyPlanRow {
   id: string;
@@ -362,6 +366,86 @@ export async function getParentChildReport(
   }
 
   return report;
+}
+
+function clampStudyTaskTitle(title: string): string {
+  const clean = title.trim().replace(/\s+/g, ' ');
+  return clean.length <= 116 ? clean : `${clean.slice(0, 113).trimEnd()}...`;
+}
+
+export async function generateSmartStudyPlan(
+  session: SessionPayload,
+  requestId: string,
+): Promise<{
+  addedTasks: StudyTask[];
+  allTasks: StudyTask[];
+  focusSummary: string;
+}> {
+  const [{ profile }, progress, existingTasks] = await Promise.all([
+    getStudentProfileForViewer(session.userId, session, requestId),
+    getStudentProgressSnapshot(session.userId, session, requestId),
+    listStudentStudyTasks(session),
+  ]);
+  const eligible = getEligibleSubjectsForProfile(profile);
+  const gradeLabel = profile.classLevel === 'UKG' ? 'UKG' : `Class ${profile.classLevel}`;
+
+  const existingPendingTitles = new Set(
+    existingTasks.filter((t) => !t.completed).map((t) => t.title.trim().toLowerCase()),
+  );
+  const completedChapterIds = new Set(progress.completedChapterIds);
+
+  const candidates: Array<{ title: string; subject: string; durationMinutes: number }> = [];
+  const usedSubjects = new Set<string>();
+
+  for (const item of progress.supportTopics) {
+    if (candidates.length >= 3) break;
+    const title = clampStudyTaskTitle(`Revise ${item.topic} (guided practice)`);
+    if (!existingPendingTitles.has(title.toLowerCase())) {
+      candidates.push({ title, subject: item.subjectName, durationMinutes: 20 });
+      usedSubjects.add(item.subjectName);
+    }
+  }
+
+  for (const sub of eligible.subjects) {
+    if (candidates.length >= 3) break;
+    if (usedSubjects.has(sub.name)) continue;
+    const nextChapter = sub.chapters.find(
+      (ch) => !ch.completed && !completedChapterIds.has(ch.id),
+    );
+    if (nextChapter) {
+      const title = clampStudyTaskTitle(`Study Ch. ${nextChapter.number}: ${nextChapter.title}`);
+      if (!existingPendingTitles.has(title.toLowerCase())) {
+        candidates.push({ title, subject: sub.name, durationMinutes: 25 });
+        usedSubjects.add(sub.name);
+      }
+    }
+  }
+
+  for (const sub of eligible.subjects) {
+    if (candidates.length >= 3) break;
+    const title = clampStudyTaskTitle(`Quick revision quiz: ${sub.name}`);
+    if (!existingPendingTitles.has(title.toLowerCase())) {
+      candidates.push({ title, subject: sub.name, durationMinutes: 15 });
+    }
+  }
+
+  const addedTasks: StudyTask[] = [];
+  for (const candidate of candidates.slice(0, 3)) {
+    const created = await addStudentStudyTask(session, candidate);
+    addedTasks.push(created);
+  }
+
+  const allTasks = await listStudentStudyTasks(session);
+  const focusSummary =
+    addedTasks.length > 0
+      ? `Added ${addedTasks.length} personalized ${gradeLabel} revision tasks based on your syllabus progress.`
+      : `Your ${gradeLabel} study plan already includes today's top recommended revision topics.`;
+
+  return {
+    addedTasks,
+    allTasks,
+    focusSummary,
+  };
 }
 
 export function resetLocalReportsState(): void {

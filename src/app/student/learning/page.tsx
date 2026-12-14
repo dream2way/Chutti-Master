@@ -1,21 +1,43 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { ArrowLeft, BookOpenText, CalendarPlus, Check, ChevronRight, Volume2, VolumeX } from 'lucide-react';
 import type { Medium } from '@/types/domain';
 import {
   CLASS_8_SUBJECTS,
   filterSubjectsByMedium,
+  type ChapterItem,
   type SubjectDetail,
 } from '@/modules/curriculum/data';
+import { playAudioSpeechWithFallback, stopBrowserSpeech } from '@/lib/voice/browser-speech';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Card';
 import { ModalDialog } from '@/components/ui/Dialog';
-import { EmptyState } from '@/components/ui/Feedback';
+import { Alert, EmptyState } from '@/components/ui/Feedback';
 import { ProgressBar } from '@/components/ui/Progress';
+
+interface LessonConceptCard {
+  conceptSlug: string;
+  chapterNumber: number;
+  chapterTitleTa: string;
+  chapterTitleEn: string;
+  conceptTitleTa: string;
+  conceptTitleEn: string;
+  keywords: string[];
+  explanationTa: string;
+  explanationEn: string;
+  workedExampleTa?: string | null;
+  workedExampleEn?: string | null;
+  quickCheckTa?: string | null;
+  quickCheckEn?: string | null;
+  pageStart: number;
+  pageEnd: number;
+  subjectName: string;
+  textbookTitle: string;
+}
 
 export default function LearningPage() {
   const [subjects, setSubjects] = useState<SubjectDetail[]>(CLASS_8_SUBJECTS);
@@ -24,6 +46,19 @@ export default function LearningPage() {
   const [selectedSubject, setSelectedSubject] = useState<SubjectDetail | null>(null);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
   const [savingChapterId, setSavingChapterId] = useState<string | null>(null);
+
+  const [activeChapter, setActiveChapter] = useState<ChapterItem | null>(null);
+  const [concepts, setConcepts] = useState<LessonConceptCard[]>([]);
+  const [conceptsLoading, setConceptsLoading] = useState(false);
+  const [lessonLang, setLessonLang] = useState<'bilingual' | 'tamil' | 'english'>('bilingual');
+  const [speakingSlug, setSpeakingSlug] = useState<string | null>(null);
+  const [addedTaskSlugs, setAddedTaskSlugs] = useState<Set<string>>(new Set());
+  const [readerError, setReaderError] = useState<string | null>(null);
+
+  const stopReaderAudio = useCallback(() => {
+    stopBrowserSpeech();
+    setSpeakingSlug(null);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -56,8 +91,9 @@ export default function LearningPage() {
       .catch(() => undefined);
     return () => {
       active = false;
+      stopReaderAudio();
     };
-  }, []);
+  }, [stopReaderAudio]);
 
   async function toggleChapterCompleted(chapterId: string, currentlyCompleted: boolean) {
     setSavingChapterId(chapterId);
@@ -79,14 +115,112 @@ export default function LearningPage() {
     }
   }
 
-  const visibleSubjects = filterSubjectsByMedium(subjects, mediumFilter);
+  async function loadChapterConcepts(subjectName: string, chapter: ChapterItem) {
+    stopReaderAudio();
+    setActiveChapter(chapter);
+    setConceptsLoading(true);
+    setReaderError(null);
+    try {
+      const url = `/api/v1/curriculum/concepts?subject=${encodeURIComponent(subjectName)}&chapter=${chapter.number}`;
+      const res = await fetch(url, { cache: 'no-store' });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        data?: { concepts: LessonConceptCard[] };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setReaderError(json.error?.message || 'Unable to load lesson notes right now.');
+        setConcepts([]);
+      } else {
+        setConcepts(json.data.concepts);
+      }
+    } catch {
+      setReaderError('Network error while loading textbook concept notes.');
+      setConcepts([]);
+    } finally {
+      setConceptsLoading(false);
+    }
+  }
+
+  async function handleSpeakConcept(concept: LessonConceptCard) {
+    if (speakingSlug === concept.conceptSlug) {
+      stopReaderAudio();
+      return;
+    }
+
+    const segments: Array<{ text?: string; lang: 'en-IN' | 'ta-IN' }> = [];
+    if (lessonLang !== 'english' && concept.explanationTa) {
+      segments.push({
+        text: `${concept.conceptTitleTa}. ${concept.explanationTa}`,
+        lang: 'ta-IN',
+      });
+    }
+    if (lessonLang !== 'tamil' && concept.explanationEn) {
+      segments.push({
+        text: `${concept.conceptTitleEn}. ${concept.explanationEn}`,
+        lang: 'en-IN',
+      });
+    }
+
+    setSpeakingSlug(concept.conceptSlug);
+    await playAudioSpeechWithFallback(segments, {
+      onStart: () => setSpeakingSlug(concept.conceptSlug),
+      onEnd: () => setSpeakingSlug(null),
+    });
+  }
+
+  async function handleAddConceptToPlan(concept: LessonConceptCard, subjectName: string) {
+    const rawTitle = `Revise ${concept.conceptTitleEn || concept.conceptTitleTa}`.trim();
+    const safeTitle = rawTitle.length <= 116 ? rawTitle : `${rawTitle.slice(0, 113).trimEnd()}...`;
+    try {
+      const res = await fetch('/api/v1/study-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: safeTitle,
+          subject: subjectName,
+          durationMinutes: 20,
+        }),
+      });
+      if (res.ok) {
+        setAddedTaskSlugs((prev) => new Set(prev).add(concept.conceptSlug));
+      }
+    } catch {
+      // Non-fatal UI action
+    }
+  }
+
+  function closeModal() {
+    stopReaderAudio();
+    setSelectedSubject(null);
+    setActiveChapter(null);
+    setConcepts([]);
+    setReaderError(null);
+  }
+
+  const subjectsWithLiveProgress = subjects.map((subject) => {
+    const total = Math.max(subject.chaptersTotal, subject.chapters.length, 1);
+    const liveCompleted = subject.chapters.filter(
+      (ch) => ch.completed || completedIds.has(ch.id),
+    ).length;
+    const chaptersCompleted = Math.min(total, Math.max(subject.chaptersCompleted, liveCompleted));
+    const progressPercent = Math.min(100, Math.round((chaptersCompleted / total) * 100));
+    return {
+      ...subject,
+      chaptersTotal: total,
+      chaptersCompleted,
+      progressPercent,
+    };
+  });
+
+  const visibleSubjects = filterSubjectsByMedium(subjectsWithLiveProgress, mediumFilter);
 
   return (
     <div>
       <PageHeader
         eyebrow="YOUR CURRICULUM"
         title="My Learning"
-        description="Lessons matched to your board, class, medium, and academic year."
+        description="Lessons matched to your board, class, medium, and academic year — with grounded bilingual textbook notes."
         action={<Badge tone="info">{scopeNotice}</Badge>}
       />
 
@@ -157,7 +291,11 @@ export default function LearningPage() {
               <Button
                 variant="secondary"
                 className="mt-4 w-full"
-                onClick={() => setSelectedSubject(subject)}
+                onClick={() => {
+                  setActiveChapter(null);
+                  setConcepts([]);
+                  setSelectedSubject(subject);
+                }}
               >
                 Open subject <ChevronRight size={14} aria-hidden="true" />
               </Button>
@@ -172,21 +310,21 @@ export default function LearningPage() {
             <div className="text-xl" aria-hidden="true">📚</div>
             <div className="mt-2 text-sm font-bold">1. Learn</div>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              Read and understand each chapter with step-by-step explanations.
+              Read bilingual chapter notes with audio explanations and textbook page citations.
             </p>
           </div>
           <div className="rounded-xl bg-[var(--blue-soft)] p-4">
             <div className="text-xl" aria-hidden="true">✍️</div>
             <div className="mt-2 text-sm font-bold">2. Practice</div>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              Try Easy → Medium → Advanced questions with hint-first guidance.
+              Try worked examples, quick checks, and hint-first AI Teacher support.
             </p>
           </div>
           <div className="rounded-xl bg-[var(--blue-soft)] p-4">
             <div className="text-xl" aria-hidden="true">🏆</div>
             <div className="mt-2 text-sm font-bold">3. Master</div>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              Revise concepts that need support and track your personal growth.
+              Mark completed chapters, queue revision tasks, and track personal growth.
             </p>
           </div>
         </div>
@@ -194,17 +332,23 @@ export default function LearningPage() {
 
       <ModalDialog
         open={selectedSubject !== null}
-        onClose={() => setSelectedSubject(null)}
-        title={selectedSubject ? `${selectedSubject.icon} ${selectedSubject.name} — Chapters` : 'Subject'}
+        onClose={closeModal}
+        title={
+          selectedSubject
+            ? activeChapter
+              ? `${selectedSubject.icon} ${selectedSubject.name} — Ch. ${activeChapter.number}`
+              : `${selectedSubject.icon} ${selectedSubject.name} — Chapters`
+            : 'Subject'
+        }
         footer={
           <>
-            <Button variant="secondary" onClick={() => setSelectedSubject(null)}>
+            <Button variant="secondary" onClick={closeModal}>
               Close
             </Button>
             <Link
               href={
                 selectedSubject
-                  ? `/student/ai-teacher?subject=${encodeURIComponent(selectedSubject.name)}`
+                  ? `/student/ai-teacher?subject=${encodeURIComponent(selectedSubject.name)}${activeChapter ? `&chapter=${encodeURIComponent(activeChapter.title)}` : ''}`
                   : '/student/ai-teacher'
               }
               className="inline-flex min-h-11 items-center rounded-xl bg-[var(--blue)] px-4 py-2 text-sm font-semibold text-white"
@@ -214,7 +358,166 @@ export default function LearningPage() {
           </>
         }
       >
-        {selectedSubject ? (
+        {selectedSubject && activeChapter ? (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  stopReaderAudio();
+                  setActiveChapter(null);
+                  setConcepts([]);
+                }}
+              >
+                <ArrowLeft size={13} aria-hidden="true" /> Back to all chapters
+              </Button>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lesson language">
+                {(
+                  [
+                    { id: 'bilingual', label: 'Tamil + English' },
+                    { id: 'tamil', label: 'தமிழ்' },
+                    { id: 'english', label: 'English' },
+                  ] as const
+                ).map((opt) => (
+                  <Button
+                    key={opt.id}
+                    size="sm"
+                    variant={lessonLang === opt.id ? 'primary' : 'ghost'}
+                    onClick={() => {
+                      stopReaderAudio();
+                      setLessonLang(opt.id);
+                    }}
+                  >
+                    {opt.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {readerError ? (
+              <Alert tone="danger" title="Could not load notes">
+                {readerError}
+              </Alert>
+            ) : conceptsLoading ? (
+              <p className="text-xs text-[var(--muted)]">
+                Loading grounded textbook notes for Chapter {activeChapter.number}...
+              </p>
+            ) : concepts.length === 0 ? (
+              <p className="text-xs text-[var(--muted)]">
+                No bundled concept notes found yet for this chapter. Use Ask AI Teacher below for interactive step-by-step explanations.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {concepts.map((concept) => {
+                  const isSpeakingThis = speakingSlug === concept.conceptSlug;
+                  const isAdded = addedTaskSlugs.has(concept.conceptSlug);
+                  return (
+                    <article
+                      key={concept.conceptSlug}
+                      className="space-y-2.5 rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-4 text-xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge tone="info">
+                          {concept.textbookTitle} · pp. {concept.pageStart}–{concept.pageEnd}
+                        </Badge>
+                        <div className="flex flex-wrap gap-1.5">
+                          <Button
+                            size="sm"
+                            variant={isSpeakingThis ? 'danger' : 'secondary'}
+                            onClick={() => void handleSpeakConcept(concept)}
+                          >
+                            {isSpeakingThis ? (
+                              <>
+                                <VolumeX size={12} aria-hidden="true" /> Stop audio
+                              </>
+                            ) : (
+                              <>
+                                <Volume2 size={12} aria-hidden="true" /> Listen
+                              </>
+                            )}
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={isAdded}
+                            onClick={() => void handleAddConceptToPlan(concept, selectedSubject.name)}
+                          >
+                            {isAdded ? (
+                              <>
+                                <Check size={12} aria-hidden="true" /> In Plan
+                              </>
+                            ) : (
+                              <>
+                                <CalendarPlus size={12} aria-hidden="true" /> Add to Plan
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+
+                      {lessonLang !== 'english' && concept.conceptTitleTa ? (
+                        <h3 lang="ta" className="text-sm font-bold text-[var(--blue)]">
+                          {concept.conceptTitleTa}
+                        </h3>
+                      ) : null}
+                      {lessonLang !== 'tamil' && concept.conceptTitleEn ? (
+                        <h3 className="text-sm font-bold text-[var(--text)]">
+                          {concept.conceptTitleEn}
+                        </h3>
+                      ) : null}
+
+                      {concept.keywords.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {concept.keywords.slice(0, 6).map((kw) => (
+                            <Badge key={kw} tone="neutral">
+                              {kw}
+                            </Badge>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      {lessonLang !== 'english' && concept.explanationTa ? (
+                        <p lang="ta" className="leading-relaxed text-[var(--text)]">
+                          {concept.explanationTa}
+                        </p>
+                      ) : null}
+                      {lessonLang !== 'tamil' && concept.explanationEn ? (
+                        <p className="leading-relaxed text-[var(--muted)]">
+                          {concept.explanationEn}
+                        </p>
+                      ) : null}
+
+                      {(concept.workedExampleTa || concept.workedExampleEn) ? (
+                        <div className="rounded-xl bg-[var(--blue-soft)] p-3 space-y-1">
+                          <div className="font-bold text-[var(--blue)]">Worked Example</div>
+                          {lessonLang !== 'english' && concept.workedExampleTa ? (
+                            <p lang="ta" className="text-[var(--text)]">{concept.workedExampleTa}</p>
+                          ) : null}
+                          {lessonLang !== 'tamil' && concept.workedExampleEn ? (
+                            <p className="text-[var(--muted)]">{concept.workedExampleEn}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {(concept.quickCheckTa || concept.quickCheckEn) ? (
+                        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 space-y-1">
+                          <div className="font-bold text-[var(--text)]">Quick Check</div>
+                          {lessonLang !== 'english' && concept.quickCheckTa ? (
+                            <p lang="ta" className="text-[var(--text)]">{concept.quickCheckTa}</p>
+                          ) : null}
+                          {lessonLang !== 'tamil' && concept.quickCheckEn ? (
+                            <p className="text-[var(--muted)]">{concept.quickCheckEn}</p>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : selectedSubject ? (
           <ul className="divide-y divide-[var(--line)]">
             {selectedSubject.chapters.map((ch) => {
               const isCompleted = ch.completed || completedIds.has(ch.id);
@@ -224,7 +527,7 @@ export default function LearningPage() {
                     <span className="font-bold">
                       Chapter {ch.number}: {ch.title}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {isCompleted ? (
                         <Badge tone="success">Completed</Badge>
                       ) : ch.needsSupport ? (
@@ -232,6 +535,13 @@ export default function LearningPage() {
                       ) : (
                         <Badge tone="neutral">In progress</Badge>
                       )}
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => void loadChapterConcepts(selectedSubject.name, ch)}
+                      >
+                        <BookOpenText size={13} aria-hidden="true" /> Read Notes
+                      </Button>
                       <Button
                         size="sm"
                         variant="ghost"

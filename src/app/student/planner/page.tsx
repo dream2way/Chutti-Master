@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Sparkles, Trash2 } from 'lucide-react';
 import type { StudyTask } from '@/types/domain';
 import { studyTaskSchema } from '@/lib/validation/schemas';
 import { CLASS_8_SUBJECTS } from '@/modules/curriculum/data';
@@ -10,26 +10,47 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Card';
-import { EmptyState } from '@/components/ui/Feedback';
+import { Alert, EmptyState } from '@/components/ui/Feedback';
 import { SelectField, TextField } from '@/components/ui/Input';
 
 export default function StudyPlannerPage() {
   const [tasks, setTasks] = useState<StudyTask[]>(INITIAL_STUDY_TASKS);
+  const [eligibleSubjects, setEligibleSubjects] = useState<Array<{ id: string; name: string }>>(
+    CLASS_8_SUBJECTS.map((s) => ({ id: s.id, name: s.name })),
+  );
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('Mathematics');
   const [durationMinutes, setDurationMinutes] = useState(20);
   const [filter, setFilter] = useState<'all' | 'pending' | 'done'>('all');
   const [error, setError] = useState<string | null>(null);
+  const [smartNotice, setSmartNotice] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
     let active = true;
-    fetch('/api/v1/study-plans', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: { ok?: boolean; data?: { tasks: StudyTask[] } } | null) => {
-        if (active && json?.ok && json.data) {
-          setTasks(json.data.tasks);
-        }
-      })
+    Promise.all([
+      fetch('/api/v1/study-plans', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+      fetch('/api/v1/curriculum/eligible', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(
+        ([planJson, currJson]: [
+          { ok?: boolean; data?: { tasks: StudyTask[] } } | null,
+          { ok?: boolean; data?: { subjects: Array<{ id: string; name: string }> } } | null,
+        ]) => {
+          if (!active) return;
+          if (planJson?.ok && planJson.data) {
+            setTasks(planJson.data.tasks);
+          }
+          if (currJson?.ok && Array.isArray(currJson.data?.subjects) && currJson.data.subjects.length > 0) {
+            setEligibleSubjects(currJson.data.subjects.map((s) => ({ id: s.id, name: s.name })));
+            setSubject((prev) =>
+              currJson.data!.subjects.some((s) => s.name === prev)
+                ? prev
+                : currJson.data!.subjects[0].name,
+            );
+          }
+        },
+      )
       .catch(() => undefined);
     return () => {
       active = false;
@@ -67,6 +88,30 @@ export default function StudyPlannerPage() {
     }
   }
 
+  async function handleGenerateSmartPlan() {
+    setGenerating(true);
+    setError(null);
+    setSmartNotice(null);
+    try {
+      const res = await fetch('/api/v1/study-plans/generate', { method: 'POST' });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        data?: { allTasks: StudyTask[]; focusSummary: string };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setError(json.error?.message || 'Unable to generate a smart study plan right now.');
+      } else {
+        setTasks(json.data.allTasks);
+        setSmartNotice(json.data.focusSummary);
+      }
+    } catch {
+      setError('Network error while generating your smart study plan.');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
   async function toggleTask(id: string) {
     const res = await fetch(`/api/v1/study-plans/${id}`, { method: 'PATCH' });
     if (res.ok) {
@@ -90,13 +135,32 @@ export default function StudyPlannerPage() {
       <PageHeader
         eyebrow="PLAN A LITTLE, ACHIEVE A LOT"
         title="Study Planner"
-        description="Build a balanced daily study routine with manageable 15–30 minute sessions."
+        description="Build a balanced daily study routine with manageable 15–30 minute sessions matched to your enrolled syllabus."
         action={
-          <Badge tone="success">
-            {completedCount} of {tasks.length} done today
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={generating}
+              onClick={() => void handleGenerateSmartPlan()}
+            >
+              <Sparkles size={14} aria-hidden="true" />
+              {generating ? 'Planning...' : 'Generate Smart Plan'}
+            </Button>
+            <Badge tone="success">
+              {completedCount} of {tasks.length} done today
+            </Badge>
+          </div>
         }
       />
+
+      {smartNotice ? (
+        <div className="mb-5">
+          <Alert tone="success" title="Smart study schedule ready">
+            {smartNotice}
+          </Alert>
+        </div>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -121,7 +185,7 @@ export default function StudyPlannerPage() {
               <EmptyState
                 icon="🗓️"
                 title="No tasks in this view"
-                description="Add a focused 15–25 minute study task using the form."
+                description="Add a focused 15–25 minute study task using the form or generate a smart plan."
               />
             ) : (
               <ul className="divide-y divide-[var(--line)]">
@@ -179,7 +243,7 @@ export default function StudyPlannerPage() {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
               >
-                {CLASS_8_SUBJECTS.map((s) => (
+                {eligibleSubjects.map((s) => (
                   <option key={s.id} value={s.name}>
                     {s.name}
                   </option>

@@ -165,7 +165,7 @@ export default function ProgressPage() {
                     </div>
                   </div>
                   <Link
-                    href="/student/ai-teacher"
+                    href={`/student/ai-teacher?subject=${encodeURIComponent(item.subjectName)}&chapter=${encodeURIComponent(item.topic)}`}
                     className="inline-flex min-h-9 shrink-0 items-center justify-center rounded-lg bg-[var(--blue-soft)] px-3 text-xs font-bold text-[var(--blue)]"
                   >
                     Practise with AI
