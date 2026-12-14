@@ -37,7 +37,7 @@ describe('Class 10 TN State Board Practice Quizzes, Weekly Tests & Model Exams',
     resetLocalExamState();
   });
 
-  it('enforces grade isolation so Class 10 students see all 7 Class 10 exams and Class 8 students see only Class 8 exams', async () => {
+  it('enforces grade isolation so Class 10 students see all 17 Class 10 exams and Class 8 students see only Class 8 exams', async () => {
     const c10Cookie = await cookieFor(
       CLASS_10_STUDENT_ID,
       'tamil10.student@chuttimaster.local',
@@ -58,7 +58,7 @@ describe('Class 10 TN State Board Practice Quizzes, Weekly Tests & Model Exams',
     const c10Json = (await c10Res.json()) as {
       data: { exams: Array<{ id: string; classLevel: string; subject: string }> };
     };
-    expect(c10Json.data.exams).toHaveLength(7);
+    expect(c10Json.data.exams).toHaveLength(17);
     expect(c10Json.data.exams.every((e) => e.classLevel === '10' && e.id.startsWith('exam-c10-'))).toBe(
       true,
     );

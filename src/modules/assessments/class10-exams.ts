@@ -1,6 +1,6 @@
 import type { ClassLevel } from '@/types/domain';
 import {
-  getAllBundledClass10Records,
+  getBundledRecordsForClassLevel,
   type KnowledgeConceptRecord,
 } from '@/modules/curriculum/knowledge-bank';
 import type { ExamKind, ExamPaper, ExamQuestion } from './exam-service';
@@ -544,6 +544,709 @@ export const CLASS_10_EXAMS: ExamPaper[] = [
       },
     ],
   },
+  {
+    id: 'exam-c10-maths-daily',
+    examKind: 'daily_quiz',
+    title: 'Class 10 Mathematics Daily Quiz (Bilingual)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Mathematics',
+    durationMinutes: 5,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-md-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Relations and Functions (உறவுகளும் சார்புகளும்)',
+        learningObjective: 'Identify ordered pair equality condition',
+        prompt: 'If (x + 2, 4) = (5, 2x + y), what is the value of x? ((x + 2, 4) = (5, 2x + y) எனில் x மதிப்பு என்ன?)',
+        options: ['2', '3', '4', '5'],
+        answerKey: '3',
+        marks: 1,
+        explanation: 'Equating first coordinates gives x + 2 = 5, so x = 3.',
+      },
+      {
+        id: 'c10-md-2',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Numbers and Sequences (எண்களும் தொடர்வரிசைகளும்)',
+        learningObjective: 'Apply Euclid’s division lemma',
+        prompt: 'By Euclid’s division lemma a = bq + r, which condition holds for remainder r? (யூக்ளிடின் வகுத்தல் துணைத் தேற்றத்தில் மீதி r-ன் நிபந்தனை யாது?)',
+        options: ['0 < r < b', '0 ≤ r < b', '0 ≤ r ≤ b', 'r > b'],
+        answerKey: '0 ≤ r < b',
+        marks: 1,
+        explanation: 'Remainder r is always non-negative and strictly less than the divisor b (0 ≤ r < b).',
+      },
+      {
+        id: 'c10-md-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Trigonometry (முக்கோணவியல்)',
+        learningObjective: 'Recall fundamental trigonometric identity',
+        prompt: 'What is the value of sec²θ − tan²θ? (sec²θ − tan²θ மதிப்பு யாது?)',
+        options: ['0', '1', '-1', '2'],
+        answerKey: '1',
+        marks: 1,
+        explanation: 'Using 1 + tan²θ = sec²θ, we get sec²θ − tan²θ = 1.',
+      },
+      {
+        id: 'c10-md-4',
+        questionType: 'fill_blank',
+        difficulty: 'medium',
+        chapterTitle: 'Statistics and Probability (புள்ளியியலும் நிகழ்தகவும்)',
+        learningObjective: 'Recall range of probability of any event',
+        prompt: 'The probability of a sure event is ________.',
+        answerKey: '1',
+        marks: 1,
+        explanation: 'The probability of an impossible event is 0 and a sure event is 1.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-science-daily',
+    examKind: 'daily_quiz',
+    title: 'Class 10 Science Daily Quiz (Physics, Chemistry & Bio)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Science',
+    durationMinutes: 5,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-sd-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Thermal Physics (வெப்ப இயற்பியல்)',
+        learningObjective: 'Identify SI unit of temperature',
+        prompt: 'What is the SI unit of temperature? (வெப்பநிலையின் SI அலகு யாது?)',
+        options: ['Celsius', 'Fahrenheit', 'Kelvin', 'Joule'],
+        answerKey: 'Kelvin',
+        marks: 1,
+        explanation: 'Kelvin (K) is the SI base unit of temperature.',
+      },
+      {
+        id: 'c10-sd-2',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Types of Chemical Reactions (வேதிவினைகளின் வகைகள்)',
+        learningObjective: 'Identify neutral pH value',
+        prompt: 'What is the pH value of pure neutral water at 25°C? (தூய நடுநிலை நீரின் pH மதிப்பு என்ன?)',
+        options: ['0', '5', '7', '14'],
+        answerKey: '7',
+        marks: 1,
+        explanation: 'Neutral solutions have pH = 7; acidic < 7; basic > 7.',
+      },
+      {
+        id: 'c10-sd-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Plant Anatomy and Physiology (தாவர உள்ளமைப்பியல்)',
+        learningObjective: 'Identify site of light-dependent reaction in chloroplasts',
+        prompt: 'Where does the light-dependent reaction of photosynthesis occur? (ஒளிச்சேர்க்கையின் ஒளி வினை எங்கு நடைபெறுகிறது?)',
+        options: ['Stroma', 'Thylakoid / Grana', 'Mitochondria', 'Golgi body'],
+        answerKey: 'Thylakoid / Grana',
+        marks: 1,
+        explanation: 'Light reactions occur in the thylakoid membranes (grana) of the chloroplast.',
+      },
+      {
+        id: 'c10-sd-4',
+        questionType: 'fill_blank',
+        difficulty: 'easy',
+        chapterTitle: 'Atoms and Molecules (அணுக்களும் மூலக்கூறுகளும்)',
+        learningObjective: 'Recall Avogadro number exponent',
+        prompt: 'One mole of any substance contains 6.023 × 10^________ particles.',
+        answerKey: '23',
+        marks: 1,
+        explanation: 'Avogadro number is 6.023 × 10²³ particles per mole.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-social-daily',
+    examKind: 'daily_quiz',
+    title: 'Class 10 Social Science Daily Quiz (History, Geo, Civics & Econ)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Social Science',
+    durationMinutes: 5,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-sod-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'History 5: Social and Religious Reform Movements (சமூக, சமய சீர்திருத்த இயக்கங்கள்)',
+        learningObjective: 'Identify founder of Brahmo Samaj',
+        prompt: 'Who founded the Brahmo Samaj in 1828? (1828-ல் பிரம்ம சமாஜத்தை நிறுவியவர் யார்?)',
+        options: ['Raja Ram Mohan Roy', 'Swami Vivekananda', 'Dayananda Saraswati', 'Jyotiba Phule'],
+        answerKey: 'Raja Ram Mohan Roy',
+        marks: 1,
+        explanation: 'Raja Ram Mohan Roy founded the Brahmo Samaj in Calcutta in 1828.',
+      },
+      {
+        id: 'c10-sod-2',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Geography 1: India - Location, Relief and Drainage',
+        learningObjective: 'Identify highest peak in India / Himalayas',
+        prompt: 'Which river is known as the "Sorrow of Bihar"? ("பீகாரின் துயரம்" என அழைக்கப்படும் ஆறு எது?)',
+        options: ['Ganga', 'Kosi', 'Godavari', 'Cauvery'],
+        answerKey: 'Kosi',
+        marks: 1,
+        explanation: 'The Kosi river frequently changes course and causes floods in Bihar.',
+      },
+      {
+        id: 'c10-sod-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Civics 2: Central Government (நடுவண் அரசு)',
+        learningObjective: 'Identify constitutional head of the Indian Union',
+        prompt: 'Who is the Constitutional Head of the Union Executive in India? (இந்திய நடுவண் அரசின் அரசியலமைப்புத் தலைவர் யார்?)',
+        options: ['Prime Minister', 'President of India', 'Chief Justice', 'Speaker of Lok Sabha'],
+        answerKey: 'President of India',
+        marks: 1,
+        explanation: 'Under Article 53, the executive power of the Union vests in the President of India.',
+      },
+      {
+        id: 'c10-sod-4',
+        questionType: 'fill_blank',
+        difficulty: 'easy',
+        chapterTitle: 'Economics 4: Government and Taxes (அரசாங்கமும் வரிகளும்)',
+        learningObjective: 'Identify GST launch year in India',
+        prompt: 'Goods and Services Tax (GST) came into effect across India in the year ________.',
+        answerKey: '2017',
+        marks: 1,
+        explanation: 'GST was implemented in India on 1 July 2017.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-english-daily',
+    examKind: 'daily_quiz',
+    title: 'Class 10 English Daily Quiz (Prose, Poetry & Grammar)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'english',
+    subject: 'English',
+    durationMinutes: 5,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-ed-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Unit 2: The Night the Ghost Got In & The Grumble Family',
+        learningObjective: 'Identify author of The Night the Ghost Got In',
+        prompt: 'Who wrote the humorous prose story "The Night the Ghost Got In"?',
+        options: ['James Grover Thurber', 'Satyajit Ray', 'Rudyard Kipling', 'Robert Frost'],
+        answerKey: 'James Grover Thurber',
+        marks: 1,
+        explanation: 'James Grover Thurber wrote "The Night the Ghost Got In" in Class 10 Unit 2.',
+      },
+      {
+        id: 'c10-ed-2',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Unit 3: Empowered Women Navigating the World & I am Every Woman',
+        learningObjective: 'Recall name of the Indian Navy all-women sailing vessel',
+        prompt: 'What was the name of the sailing vessel used in Navika Sagar Parikrama?',
+        options: ['INSV Tarini', 'INS Vikrant', 'INSV Mhadei', 'INS Arihant'],
+        answerKey: 'INSV Tarini',
+        marks: 1,
+        explanation: 'Six women naval officers circumnavigated the globe aboard INSV Tarini.',
+      },
+      {
+        id: 'c10-ed-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Unit 5: Tech Bloomers & The Secret of the Machines',
+        learningObjective: 'Identify poet of The Secret of the Machines',
+        prompt: 'Who is the poet of "The Secret of the Machines"?',
+        options: ['Rudyard Kipling', 'William Blake', 'John Keats', 'Lucy Maud Montgomery'],
+        answerKey: 'Rudyard Kipling',
+        marks: 1,
+        explanation: 'Rudyard Kipling wrote "The Secret of the Machines" in Unit 5.',
+      },
+      {
+        id: 'c10-ed-4',
+        questionType: 'fill_blank',
+        difficulty: 'easy',
+        chapterTitle: 'Unit 7: The Dying Detective',
+        learningObjective: 'Identify creator of Sherlock Holmes',
+        prompt: 'The detective story "The Dying Detective" was written by Sir Arthur Conan ________.',
+        answerKey: 'Doyle',
+        marks: 1,
+        explanation: 'Sir Arthur Conan Doyle created Sherlock Holmes and wrote "The Dying Detective".',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-tamil-daily',
+    examKind: 'daily_quiz',
+    title: 'Class 10 Tamil Daily Quiz (செய்யுள், உரைநடை & இலக்கணம்)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Tamil',
+    durationMinutes: 5,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-td-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'இயல் 2: இயற்கை, சுற்றுச்சூழல் — காற்றே வா',
+        learningObjective: 'Identify author of காற்றே வா',
+        prompt: '"காற்றே வா" என்ற வசன கவிதையை இயற்றியவர் யார்?',
+        options: ['மகாகவி பாரதியார்', 'பாரதிதாசன்', 'நாமக்கல் கவிஞர்', 'வாணிதாசன்'],
+        answerKey: 'மகாகவி பாரதியார்',
+        marks: 1,
+        explanation: 'பாரதியாரின் வசன கவிதைப் பகுதியில் காற்றே வா பாடல் இடம்பெற்றுள்ளது.',
+      },
+      {
+        id: 'c10-td-2',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'இயல் 4: கல்வி — திருவிளையாடற் புராணம்',
+        learningObjective: 'Identify author of Thiruvilaiyadal Puranam',
+        prompt: 'திருவிளையாடற் புராணத்தை இயற்றியவர் யார்?',
+        options: ['பரஞ்சோதி முனிவர்', 'கம்பர்', 'சேக்கிழார்', 'புகழேந்திப் புலவர்'],
+        answerKey: 'பரஞ்சோதி முனிவர்',
+        marks: 1,
+        explanation: 'திருவிளையாடற் புராணம் பரஞ்சோதி முனிவரால் இயற்றப்பட்டது.',
+      },
+      {
+        id: 'c10-td-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'இயல் 5: கலை, அழகியல் — கம்பராமாயணம்',
+        learningObjective: 'Identify literary work known as இராமாவதாரம்',
+        prompt: 'கம்பர் தாம் இயற்றிய நூலுக்கு இட்ட பெயர் என்ன?',
+        options: ['இராமாவதாரம்', 'கம்பராமாயணம்', 'சீவக சிந்தாமணி', 'பெரியபுராணம்'],
+        answerKey: 'இராமாவதாரம்',
+        marks: 1,
+        explanation: 'கம்பர் தாம் இயற்றிய காப்பியத்திற்கு "இராமாவதாரம்" எனப் பெயரிட்டார்.',
+      },
+      {
+        id: 'c10-td-4',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'இயல் 7: அறம், சிந்தனை — தேம்பாவணி',
+        learningObjective: 'Identify author of Thembavani',
+        prompt: 'தேம்பாவணி காப்பியத்தை இயற்றியவர் யார்?',
+        options: ['வீரமாமுனிவர்', 'எச்.ஏ. கிருட்டிணப்பிள்ளை', 'உமறுப்புலவர்', 'குணங்குடி மஸ்தான்'],
+        answerKey: 'வீரமாமுனிவர்',
+        marks: 1,
+        explanation: 'தேம்பாவணி வீரமாமுனிவரால் இயற்றப்பட்டது.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-stem-monthly',
+    examKind: 'monthly_test',
+    title: 'Class 10 Monthly Assessment: Mathematics & Science',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Mathematics & Science',
+    durationMinutes: 30,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-stmon-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Algebra (இயற்கணிதம்)',
+        learningObjective: 'Find sum of roots of quadratic equation ax² + bx + c = 0',
+        prompt: 'For ax² + bx + c = 0 (a ≠ 0), what is the sum of its roots α + β? (இருபடிச் சமன்பாட்டின் மூலங்களின் கூடுதல் α + β என்ன?)',
+        options: ['b/a', '-b/a', 'c/a', '-c/a'],
+        answerKey: '-b/a',
+        marks: 2,
+        explanation: 'Sum of roots α + β = -b/a and product of roots αβ = c/a.',
+      },
+      {
+        id: 'c10-stmon-2',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Mensuration (அளவியல்)',
+        learningObjective: 'Compare volume of cylinder and cone with same base and height',
+        prompt: 'The ratio of the volume of a cylinder to that of a cone having the same radius and height is:',
+        options: ['1 : 3', '3 : 1', '2 : 3', '3 : 2'],
+        answerKey: '3 : 1',
+        marks: 2,
+        explanation: 'Volume of cylinder = πr²h; volume of cone = (1/3)πr²h, so ratio is 3 : 1.',
+      },
+      {
+        id: 'c10-stmon-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Electricity (மின்னோட்டவியல்)',
+        learningObjective: 'Identify SI unit of electrical resistivity',
+        prompt: 'What is the SI unit of electrical resistivity? (மின்தடை எண்ணின் SI அலகு யாது?)',
+        options: ['Ohm', 'Ohm metre (Ω m)', 'Volt / Ampere', 'Watt'],
+        answerKey: 'Ohm metre (Ω m)',
+        marks: 2,
+        explanation: 'Resistivity ρ = R·A/L, so its SI unit is Ω m.',
+      },
+      {
+        id: 'c10-stmon-4',
+        questionType: 'fill_blank',
+        difficulty: 'medium',
+        chapterTitle: 'Carbon and its Compounds (கார்பனும் அதன் சேர்மங்களும்)',
+        learningObjective: 'Identify general formula of alkanes',
+        prompt: 'The general molecular formula of alkanes is CnH________.',
+        answerKey: '2n+2',
+        marks: 1,
+        explanation: 'Alkanes are saturated hydrocarbons with general formula CnH2n+2.',
+      },
+      {
+        id: 'c10-stmon-5',
+        questionType: 'short_answer',
+        difficulty: 'medium',
+        chapterTitle: 'Nervous System (நரம்பு மண்டலம்)',
+        learningObjective: 'Define reflex arc',
+        prompt: 'What is a reflex action? Give one everyday example. (அனிச்சை செயல் என்றால் என்ன? ஓர் எடுத்துக்காட்டு தருக.)',
+        answerKey: 'An automatic rapid involuntary response to a stimulus such as withdrawing hand from a hot object',
+        marks: 3,
+        explanation: 'A reflex action is a rapid, automatic response mediated by the spinal cord without conscious brain delay.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-humanities-monthly',
+    examKind: 'monthly_test',
+    title: 'Class 10 Monthly Assessment: Social Science, Tamil & English',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Social Science',
+    durationMinutes: 30,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-hmon-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'History 6: Early Revolts against British Rule in Tamil Nadu',
+        learningObjective: 'Identify early Poligar leader in Tamil Nadu',
+        prompt: 'Who was the first ruler in Tamil Nadu to oppose the British East India Company? (தமிழகத்தில் ஆங்கிலேயரை முதலில் எதிர்த்த பாளையக்காரர் யார்?)',
+        options: ['Puli Thevar (பூலித்தேவர்)', 'Veerapandiya Kattabomman', 'Dheeran Chinnamalai', 'Velunachiyar'],
+        answerKey: 'Puli Thevar (பூலித்தேவர்)',
+        marks: 2,
+        explanation: 'Puli Thevar of Nerkattumseval led the earliest Poligar resistance in 1755.',
+      },
+      {
+        id: 'c10-hmon-2',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Geography 7: Human Geography of Tamil Nadu',
+        learningObjective: 'Identify major river delta of Tamil Nadu',
+        prompt: 'Which delta is known as the "Granary of South India"? ("தென்னிந்தியாவின் நெற்களஞ்சியம்" என அழைக்கப்படும் பகுதி எது?)',
+        options: ['Vaigai Delta', 'Cauvery Delta (காவிரி டெல்டா)', 'Palar Basin', 'Tamiraparani Basin'],
+        answerKey: 'Cauvery Delta (காவிரி டெல்டா)',
+        marks: 2,
+        explanation: 'The Cauvery delta (Thanjavur region) is called the Granary of South India.',
+      },
+      {
+        id: 'c10-hmon-3',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Civics 3: State Government (மாநில அரசு)',
+        learningObjective: 'Identify constitutional head of a State',
+        prompt: 'Who appoints the Chief Minister of a State in India? (மாநில முதலமைச்சரை நியமிப்பவர் யார்?)',
+        options: ['President', 'Governor (ஆளுநர்)', 'High Court Chief Justice', 'Speaker'],
+        answerKey: 'Governor (ஆளுநர்)',
+        marks: 2,
+        explanation: 'The Governor appoints the leader of the majority party in the Legislative Assembly as Chief Minister.',
+      },
+      {
+        id: 'c10-hmon-4',
+        questionType: 'short_answer',
+        difficulty: 'medium',
+        chapterTitle: 'Economics 3: Food Security and Nutrition',
+        learningObjective: 'List the three dimensions of food security',
+        prompt: 'List the three main pillars/components of food security. (உணவுப் பாதுகாப்பின் மூன்று முக்கிய கூறுகளை எழுதுக.)',
+        answerKey: 'Availability, accessibility, and affordability of food',
+        marks: 3,
+        explanation: 'Food security means physical availability, economic accessibility, and affordability of nutritious food.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-social-model',
+    examKind: 'model_exam',
+    title: 'Class 10 Social Science Model Exam (TN Board Pattern)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Social Science',
+    durationMinutes: 40,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-socmod-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'History 3: World War II (இரண்டாம் உலகப்போர்)',
+        learningObjective: 'Recall establishment year of United Nations Organisation',
+        prompt: 'When was the United Nations Charter signed / UNO founded? (ஐக்கிய நாடுகள் சபை எந்த ஆண்டு நிறுவப்பட்டது?)',
+        options: ['1919', '1939', '1945', '1950'],
+        answerKey: '1945',
+        marks: 1,
+        explanation: 'The United Nations Organisation was founded in October 1945 after World War II.',
+      },
+      {
+        id: 'c10-socmod-2',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Geography 2: Climate and Natural Vegetation of India',
+        learningObjective: 'Identify monsoon bringing maximum rainfall to Tamil Nadu',
+        prompt: 'Which monsoon brings maximum rainfall to Tamil Nadu? (தமிழ்நாட்டிற்கு அதிக மழைப்பொழிவைத் தரும் பருவக்காற்று எது?)',
+        options: ['South-West Monsoon', 'North-East Monsoon (வடகிழக்குப் பருவக்காற்று)', 'Western Disturbances', 'Trade Winds'],
+        answerKey: 'North-East Monsoon (வடகிழக்குப் பருவக்காற்று)',
+        marks: 1,
+        explanation: 'Tamil Nadu receives about 48% of its annual rainfall during the North-East Monsoon (Oct–Dec).',
+      },
+      {
+        id: 'c10-socmod-3',
+        questionType: 'match',
+        difficulty: 'medium',
+        chapterTitle: 'Civics 4: India’s Foreign Policy',
+        learningObjective: 'Match Panchsheel principles with India-China 1954 agreement',
+        prompt: 'Match "Panchsheel" (Five Principles of Peaceful Coexistence) with the year it was signed:',
+        options: ['1947', '1954', '1962', '1971'],
+        answerKey: '1954',
+        marks: 2,
+        explanation: 'Panchsheel was signed between India and China in April 1954.',
+      },
+      {
+        id: 'c10-socmod-4',
+        questionType: 'fill_blank',
+        difficulty: 'medium',
+        chapterTitle: 'Economics 2: Globalization and Trade',
+        learningObjective: 'Identify WTO headquarters city',
+        prompt: 'The headquarters of the World Trade Organization (WTO) is located in ________.',
+        answerKey: 'Geneva',
+        marks: 1,
+        explanation: 'WTO is headquartered in Geneva, Switzerland.',
+      },
+      {
+        id: 'c10-socmod-5',
+        questionType: 'short_answer',
+        difficulty: 'medium',
+        chapterTitle: 'History 10: Social Transformation in Tamil Nadu',
+        learningObjective: 'Explain contributions of Justice Party or Self-Respect Movement',
+        prompt: 'Write any two major social reforms introduced in Tamil Nadu during the 20th century.',
+        answerKey: 'Communal GO reservation, women suffrage, abolition of Devadasi system, and Self-Respect Movement',
+        marks: 3,
+        explanation: 'Early 20th-century Tamil Nadu reforms advanced social justice, education access, and women’s rights.',
+      },
+      {
+        id: 'c10-socmod-6',
+        questionType: 'long_answer',
+        difficulty: 'advanced',
+        chapterTitle: 'History 8: Nationalism: Gandhian Phase',
+        learningObjective: 'Analyze Dandi March and Civil Disobedience Movement',
+        prompt: 'Explain the significance of the Salt Satyagraha (Dandi March) and Vedaranyam March in India’s freedom struggle.',
+        answerKey: 'Gandhi led the Dandi March in 1930 and Rajaji led the Vedaranyam Salt March in Tamil Nadu to break unjust British salt laws',
+        marks: 5,
+        explanation: 'In 1930, Mahatma Gandhi walked to Dandi while C. Rajagopalachari led the Vedaranyam March in Tamil Nadu, mobilizing mass civil disobedience.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-english-model',
+    examKind: 'model_exam',
+    title: 'Class 10 English Model Exam (TN Board Pattern)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'english',
+    subject: 'English',
+    durationMinutes: 40,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-engmod-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'Unit 1: His First Flight, Life & The Tempest',
+        learningObjective: 'Recall protagonist of The Tempest',
+        prompt: 'In Shakespeare’s "The Tempest", who is Prospero’s daughter?',
+        options: ['Miranda', 'Ariel', 'Portia', 'Cordelia'],
+        answerKey: 'Miranda',
+        marks: 1,
+        explanation: 'Miranda is Prospero’s daughter in "The Tempest" (Unit 1 supplementary).',
+      },
+      {
+        id: 'c10-engmod-2',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'Unit 4: The Attic & The Ant and the Cricket',
+        learningObjective: 'Identify moral of The Ant and the Cricket',
+        prompt: 'What key lesson does the poem "The Ant and the Cricket" teach?',
+        options: [
+          'Hard work and planning for the future',
+          'Travelling across oceans',
+          'Ignoring winter preparations',
+          'Borrowing without saving',
+        ],
+        answerKey: 'Hard work and planning for the future',
+        marks: 1,
+        explanation: 'The fable highlights diligence and saving ahead for difficult seasons.',
+      },
+      {
+        id: 'c10-engmod-3',
+        questionType: 'fill_blank',
+        difficulty: 'medium',
+        chapterTitle: 'Unit 2: Grammar — Articles and Prepositions',
+        learningObjective: 'Use correct preposition of time/place',
+        prompt: 'Fill in the blank: The young seagull was afraid ________ flying over the vast sea.',
+        answerKey: 'of',
+        marks: 1,
+        explanation: 'The adjective "afraid" collocates with the preposition "of".',
+      },
+      {
+        id: 'c10-engmod-4',
+        questionType: 'match',
+        difficulty: 'medium',
+        chapterTitle: 'Unit 6: No Men Are Foreign',
+        learningObjective: 'Match poetic device used in No Men Are Foreign',
+        prompt: 'Match the line "Remember, no men are strange, no countries foreign" with its poet:',
+        options: ['James Kirkup', 'Henry Van Dyke', 'Robert Frost', 'John Masefield'],
+        answerKey: 'James Kirkup',
+        marks: 2,
+        explanation: 'James Kirkup wrote "No Men Are Foreign" emphasizing universal brotherhood.',
+      },
+      {
+        id: 'c10-engmod-5',
+        questionType: 'short_answer',
+        difficulty: 'medium',
+        chapterTitle: 'Unit 1: His First Flight',
+        learningObjective: 'Explain how the young seagull overcame fear',
+        prompt: 'How did the mother seagull motivate the young seagull to make his first flight?',
+        answerKey: 'She flew near him holding a piece of fish and halted just out of reach so hunger forced him to dive and fly',
+        marks: 3,
+        explanation: 'Driven by hunger when his mother paused with a fish, the young seagull dived and discovered his wings could hold him.',
+      },
+      {
+        id: 'c10-engmod-6',
+        questionType: 'long_answer',
+        difficulty: 'advanced',
+        chapterTitle: 'Unit 3: Empowered Women Navigating the World',
+        learningObjective: 'Summarize values shown by the INSV Tarini crew',
+        prompt: 'Write a paragraph on teamwork, resilience, and preparation shown by the all-women crew of INSV Tarini.',
+        answerKey: 'Rigorous three-year training, calm teamwork during storms, and self-reliance enabled the six naval officers to complete Navika Sagar Parikrama',
+        marks: 5,
+        explanation: 'The crew trained extensively in navigation, meteorology, and repair, proving teamwork and determination during extreme sea conditions.',
+      },
+    ],
+  },
+  {
+    id: 'exam-c10-tamil-model',
+    examKind: 'model_exam',
+    title: 'Class 10 Tamil Model Exam (TN பொதுத்தேர்வு மாதிரி)',
+    boardCode: 'TN_STATE',
+    classLevel: '10',
+    medium: 'tamil',
+    subject: 'Tamil',
+    durationMinutes: 40,
+    status: 'published',
+    aiGenerated: false,
+    approvedBy: DEMO_TEACHER_APPROVER_ID,
+    questions: [
+      {
+        id: 'c10-tammod-1',
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: 'இயல் 1: மொழி, மனிதம் — தமிழ்ச்சொல் வளம்',
+        learningObjective: 'Identify author of தமிழ்ச்சொல் வளம்',
+        prompt: '"தமிழ்ச்சொல் வளம்" என்னும் கட்டுரையை எழுதிய மொழிஞாயிறு யார்?',
+        options: ['தேவநேயப் பாவாணர்', 'திரு.வி.க.', 'மறைமலையடிகள்', 'உ.வே.சா.'],
+        answerKey: 'தேவநேயப் பாவாணர்',
+        marks: 1,
+        explanation: 'மொழிஞாயிறு தேவநேயப் பாவாணர் தமிழ்ச்சொல் வளம் கட்டுரையை எழுதினார்.',
+      },
+      {
+        id: 'c10-tammod-2',
+        questionType: 'mcq',
+        difficulty: 'medium',
+        chapterTitle: 'இயல் 2: இயற்கை — பரிபாடல்',
+        learningObjective: 'Identify Sangam text known for musical verses',
+        prompt: 'எட்டுத்தொகை நூல்களுள் பண்ணோடு பாடப்பட்ட நூல் எது?',
+        options: ['பரிபாடல்', 'குறுந்தொகை', 'நற்றிணை', 'புறநானூறு'],
+        answerKey: 'பரிபாடல்',
+        marks: 1,
+        explanation: 'எட்டுத்தொகையில் பரிபாடல் இசையோடு பாடப்பட்ட நூலாகும்.',
+      },
+      {
+        id: 'c10-tammod-3',
+        questionType: 'match',
+        difficulty: 'medium',
+        chapterTitle: 'இயல் 3: பண்பாடு — காசிக்காண்டம்',
+        learningObjective: 'Identify author of Kasikandam',
+        prompt: 'விருந்தோம்பல் அறத்தைக் கூறும் "காசிக்காண்டம்" நூலின் ஆசிரியர் யார்?',
+        options: ['அதிவீரராம பாண்டியர்', 'குமரகுருபரர்', 'ஒளவையார்', 'திருவள்ளுவர்'],
+        answerKey: 'அதிவீரராம பாண்டியர்',
+        marks: 2,
+        explanation: 'காசிக்காண்டத்தை அதிவீரராம பாண்டியர் இயற்றினார்.',
+      },
+      {
+        id: 'c10-tammod-4',
+        questionType: 'fill_blank',
+        difficulty: 'medium',
+        chapterTitle: 'இயல் 6: நாகரிகம் — சிலப்பதிகாரம்',
+        learningObjective: 'Recall author of Silappathikaram',
+        prompt: 'முத்தமிழ்க் காப்பியமான சிலப்பதிகாரத்தை இயற்றியவர் ________.',
+        answerKey: 'இளங்கோவடிகள்',
+        marks: 1,
+        explanation: 'சிலப்பதிகாரம் இளங்கோவடிகளால் இயற்றப்பட்டது.',
+      },
+      {
+        id: 'c10-tammod-5',
+        questionType: 'short_answer',
+        difficulty: 'medium',
+        chapterTitle: 'இயல் 3: பண்பாடு — விருந்து போற்றுதும்',
+        learningObjective: 'Explain significance of hospitality in Tamil culture',
+        prompt: 'பழந்தமிழரின் விருந்தோம்பல் பண்பு குறித்து இரு கருத்துகளை எழுதுக.',
+        answerKey: 'முகமலர்ச்சியுடன் வரவேற்றல், இல்லாத போதும் விதை நெல்லைக் கொடுத்து விருந்தோம்பல்',
+        marks: 3,
+        explanation: 'தமிழர் இல்லறத்தின் அடிப்படை அறமாக விருந்தோம்பலைப் போற்றினர்.',
+      },
+      {
+        id: 'c10-tammod-6',
+        questionType: 'long_answer',
+        difficulty: 'advanced',
+        chapterTitle: 'இயல் 4: கல்வி — மொழிபெயர்ப்புக் கல்வி',
+        learningObjective: 'Explain benefits of translation in education',
+        prompt: 'மொழிபெயர்ப்புக் கல்வியின் இன்றியமையாமையையும் பயன்களையும் தொகுத்து எழுதுக.',
+        answerKey: 'அறிவியல் தொழில்நுட்ப வளர்ச்சி, உலக இலக்கியப் பரிமாற்றம், தமிழ் வளம் பெருகுதல்',
+        marks: 5,
+        explanation: 'மொழிபெயர்ப்பு பல்வேறு மொழிகளின் அறிவுச் செல்வத்தைத் தமிழில் கொண்டு வர உதவுகிறது.',
+      },
+    ],
+  },
 ];
 
 function matchesRequestedSubject(recordSubject: string | undefined, requestedSubject: string): boolean {
@@ -559,18 +1262,17 @@ function matchesRequestedSubject(recordSubject: string | undefined, requestedSub
   return rec === req || rec.includes(req);
 }
 
-function buildDistinctChapterDistractors(
-  target: KnowledgeConceptRecord,
-  pool: KnowledgeConceptRecord[],
+function buildDistinctOptionDistractors(
+  targetLabel: string,
+  candidates: string[],
 ): string[] {
-  const targetLabel = `${target.chapterTitleEn}`;
-  const seen = new Set<string>([targetLabel.toLowerCase()]);
+  const seen = new Set<string>([targetLabel.trim().toLowerCase()]);
   const distractors: string[] = [];
 
-  for (const candidate of pool) {
-    const label = `${candidate.chapterTitleEn}`;
+  for (const raw of candidates) {
+    const label = raw.trim();
     const key = label.toLowerCase();
-    if (seen.has(key)) continue;
+    if (!label || seen.has(key)) continue;
     seen.add(key);
     distractors.push(label);
     if (distractors.length === 3) break;
@@ -579,56 +1281,134 @@ function buildDistinctChapterDistractors(
   return distractors;
 }
 
+function filterByChapterSelection(
+  records: KnowledgeConceptRecord[],
+  classLevel: ClassLevel,
+  subject: string,
+  chapterNumber?: number,
+): KnowledgeConceptRecord[] {
+  if (!chapterNumber || chapterNumber < 1) return records;
+
+  if (classLevel === '10' && subject.trim().toLowerCase() === 'social science' && chapterNumber <= 4) {
+    const rangeBySection: Record<number, [number, number]> = {
+      1: [1, 10],
+      2: [11, 17],
+      3: [18, 22],
+      4: [23, 27],
+    };
+    const range = rangeBySection[chapterNumber];
+    if (range) {
+      const sectionMatches = records.filter(
+        (r) => r.chapterNumber >= range[0] && r.chapterNumber <= range[1],
+      );
+      if (sectionMatches.length > 0) return sectionMatches;
+    }
+  }
+
+  const exact = records.filter((r) => r.chapterNumber === chapterNumber);
+  return exact.length > 0 ? exact : records;
+}
+
 /**
- * Deterministically builds real, syllabus-grounded Class 10 questions from the
- * 90 enriched Knowledge Bank concepts when a teacher generates an exam draft.
+ * Deterministically builds real, syllabus-grounded Class 1 & Class 10 questions from the
+ * enriched Knowledge Bank concepts for both teacher exam drafts and student practice quizzes.
  */
 export function buildGroundedExamQuestionsFromKnowledgeBank(input: {
   classLevel: ClassLevel;
   subject: string;
   examKind: ExamKind;
   examId: string;
+  chapterNumber?: number;
+  questionCount?: number;
+  includeDescriptive?: boolean;
 }): ExamQuestion[] | null {
-  if (input.classLevel !== '10') {
+  if (input.classLevel !== '10' && input.classLevel !== '1') {
     return null;
   }
 
-  const all = getAllBundledClass10Records();
-  const matched = all.filter((c) => matchesRequestedSubject(c.subjectName, input.subject));
-  if (matched.length < 4) {
+  const all = getBundledRecordsForClassLevel(input.classLevel);
+  const subjectPool = all.filter((c) => matchesRequestedSubject(c.subjectName, input.subject));
+  if (subjectPool.length < 4) {
     return null;
   }
 
-  const mcqCount = input.examKind === 'daily_quiz' ? 4 : input.examKind === 'model_exam' ? 4 : 3;
-  const includeShort = input.examKind !== 'daily_quiz';
-  const includeLong = input.examKind === 'model_exam';
+  const matched = filterByChapterSelection(
+    subjectPool,
+    input.classLevel,
+    input.subject,
+    input.chapterNumber,
+  );
+  const includeDescriptive = input.includeDescriptive ?? true;
+  const includeShort = includeDescriptive && input.examKind !== 'daily_quiz';
+  const includeLong = includeDescriptive && input.examKind === 'model_exam';
+
+  const defaultMcqCount =
+    input.questionCount ??
+    (input.examKind === 'daily_quiz' ? 4 : input.examKind === 'model_exam' ? 4 : 3);
+  const mcqCount = Math.max(2, Math.min(8, defaultMcqCount));
 
   const questions: ExamQuestion[] = [];
-  const step = Math.max(1, Math.floor(matched.length / (mcqCount + 2)));
+  const step = Math.max(1, Math.floor(matched.length / mcqCount));
 
   for (let i = 0; i < mcqCount; i += 1) {
     const concept = matched[(i * step) % matched.length];
-    const distractors = buildDistinctChapterDistractors(concept, matched);
-    if (distractors.length < 3) continue;
+    const subjLabel = concept.subjectName ?? input.subject;
+    const bilingualExplanation = [concept.explanationTa, concept.explanationEn]
+      .filter(Boolean)
+      .map((s) => s.slice(0, 140))
+      .join(' | ');
 
-    const kws = (concept.keywords ?? []).slice(0, 3).join(', ') || concept.conceptTitleEn;
-    const options = [concept.chapterTitleEn, ...distractors];
-    // Deterministic rotation so the correct answer is not always index 0
-    const rot = i % options.length;
-    const rotated = [...options.slice(rot), ...options.slice(0, rot)];
+    // Alternate between Concept-to-Bilingual-Title MCQs and Keyword-to-Unit MCQs
+    const useConceptTitleMode = i % 2 === 1 || matched.length < 4;
+    if (useConceptTitleMode) {
+      const targetAnswer = `${concept.conceptTitleEn} (${concept.conceptTitleTa})`;
+      const distractorPool = subjectPool
+        .filter((c) => c.conceptSlug !== concept.conceptSlug)
+        .map((c) => `${c.conceptTitleEn} (${c.conceptTitleTa})`);
+      const distractors = buildDistinctOptionDistractors(targetAnswer, distractorPool);
+      if (distractors.length < 3) continue;
 
-    questions.push({
-      id: `${input.examId}-q${questions.length + 1}`,
-      questionType: 'mcq',
-      difficulty: i === 0 ? 'easy' : 'medium',
-      chapterTitle: `${concept.chapterTitleEn} (${concept.chapterTitleTa})`,
-      learningObjective: `Identify Class 10 ${concept.subjectName ?? input.subject} unit covering ${concept.conceptTitleEn}`,
-      prompt: `Which Class 10 ${concept.subjectName ?? input.subject} unit covers these textbook concepts: ${kws}?`,
-      options: rotated,
-      answerKey: concept.chapterTitleEn,
-      marks: input.examKind === 'daily_quiz' ? 1 : 2,
-      explanation: concept.explanationEn.slice(0, 260),
-    });
+      const options = [targetAnswer, ...distractors];
+      const rot = i % options.length;
+      const rotated = [...options.slice(rot), ...options.slice(0, rot)];
+      const hintPrompt = concept.quickCheckEn || concept.explanationEn.slice(0, 160);
+
+      questions.push({
+        id: `${input.examId}-q${questions.length + 1}`,
+        questionType: 'mcq',
+        difficulty: i === 0 ? 'easy' : 'medium',
+        chapterTitle: `${concept.chapterTitleEn} (${concept.chapterTitleTa})`,
+        learningObjective: concept.conceptTitleEn,
+        prompt: `In Class ${input.classLevel} ${subjLabel}, which concept directly addresses: "${hintPrompt}"?`,
+        options: rotated,
+        answerKey: targetAnswer,
+        marks: input.examKind === 'daily_quiz' ? 1 : 2,
+        explanation: bilingualExplanation || concept.explanationEn.slice(0, 260),
+      });
+    } else {
+      const targetChapter = `${concept.chapterTitleEn}`;
+      const distractorPool = subjectPool.map((c) => c.chapterTitleEn);
+      const distractors = buildDistinctOptionDistractors(targetChapter, distractorPool);
+      if (distractors.length < 3) continue;
+
+      const kws = (concept.keywords ?? []).slice(0, 3).join(', ') || concept.conceptTitleEn;
+      const options = [targetChapter, ...distractors];
+      const rot = i % options.length;
+      const rotated = [...options.slice(rot), ...options.slice(0, rot)];
+
+      questions.push({
+        id: `${input.examId}-q${questions.length + 1}`,
+        questionType: 'mcq',
+        difficulty: i === 0 ? 'easy' : 'medium',
+        chapterTitle: `${concept.chapterTitleEn} (${concept.chapterTitleTa})`,
+        learningObjective: `Identify Class ${input.classLevel} ${subjLabel} unit covering ${concept.conceptTitleEn}`,
+        prompt: `Which Class ${input.classLevel} ${subjLabel} unit covers these textbook concepts: ${kws}?`,
+        options: rotated,
+        answerKey: targetChapter,
+        marks: input.examKind === 'daily_quiz' ? 1 : 2,
+        explanation: bilingualExplanation || concept.explanationEn.slice(0, 260),
+      });
+    }
   }
 
   if (includeShort) {
@@ -644,7 +1424,7 @@ export function buildGroundedExamQuestionsFromKnowledgeBank(input: {
       learningObjective: shortConcept.conceptTitleEn,
       prompt:
         promptText ||
-        `Summarize the core Class 10 concept "${shortConcept.conceptTitleEn}" with one textbook example.`,
+        `Summarize the core Class ${input.classLevel} concept "${shortConcept.conceptTitleEn}" with one textbook example.`,
       answerKey: (shortConcept.workedExampleEn || shortConcept.explanationEn).slice(0, 220),
       marks: 3,
       explanation: shortConcept.explanationEn.slice(0, 260),
@@ -659,7 +1439,7 @@ export function buildGroundedExamQuestionsFromKnowledgeBank(input: {
       difficulty: 'advanced',
       chapterTitle: `${longConcept.chapterTitleEn} (${longConcept.chapterTitleTa})`,
       learningObjective: longConcept.conceptTitleEn,
-      prompt: `Explain "${longConcept.conceptTitleEn}" (${longConcept.conceptTitleTa}) in detail with a worked example from Class 10 ${longConcept.subjectName ?? input.subject}.`,
+      prompt: `Explain "${longConcept.conceptTitleEn}" (${longConcept.conceptTitleTa}) in detail with a worked example from Class ${input.classLevel} ${longConcept.subjectName ?? input.subject}.`,
       answerKey: (longConcept.workedExampleEn || longConcept.explanationEn).slice(0, 280),
       marks: 5,
       explanation: longConcept.explanationEn.slice(0, 320),
