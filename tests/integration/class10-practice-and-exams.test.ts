@@ -9,7 +9,9 @@ import { resetLocalProfileState } from '@/modules/users/profile-service';
 import { GET as examsGet } from '@/app/api/v1/exams/route';
 import { POST as practicePost } from '@/app/api/v1/exams/practice/route';
 import { POST as examStartPost } from '@/app/api/v1/exams/[id]/start/route';
+import { PUT as examAutosavePut } from '@/app/api/v1/exams/[id]/autosave/route';
 import { POST as examSubmitPost } from '@/app/api/v1/exams/[id]/submit/route';
+import { GET as examSubmissionsGet } from '@/app/api/v1/exams/submissions/route';
 import { GET as teacherQueueGet } from '@/app/api/v1/teacher/queue/route';
 import type { UserRole } from '@/types/domain';
 
@@ -247,5 +249,137 @@ describe('Class 10 Exam Expansion & Student Practice Quiz API', () => {
     };
     expect(c8CreateJson.data.exam.classLevel).toBe('8');
     expect(c8CreateJson.data.exam.title).toContain('Class 8');
+  });
+
+  it('stores autosaved quiz answers, resumes in-progress attempts, supports auto/mixed practice quizzes, and persists full question review', async () => {
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Kaviyarasan S.',
+      ['student'],
+    );
+
+    // Generate a mixed practice quiz without specifying a subject
+    const mixedRes = await practicePost(
+      new NextRequest('http://localhost:3000/api/v1/exams/practice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({ questionCount: 4 }),
+      }),
+    );
+    expect(mixedRes.status).toBe(201);
+    const mixedJson = (await mixedRes.json()) as {
+      data: { exam: { id: string; subject: string; questionCount: number } };
+    };
+    expect(mixedJson.data.exam.subject).toBe('All Subjects');
+    expect(mixedJson.data.exam.questionCount).toBe(4);
+    const quizId = mixedJson.data.exam.id;
+
+    // Start attempt and autosave partial answers
+    const startRes = await examStartPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/start`, {
+        method: 'POST',
+        headers: { Cookie: c10Cookie },
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(startRes.status).toBe(201);
+    const startJson = (await startRes.json()) as {
+      data: {
+        submissionId: string;
+        exam: { questions: Array<{ id: string; options?: string[] }> };
+      };
+    };
+    const firstQ = startJson.data.exam.questions[0];
+    const firstAns = firstQ.options?.[0] ?? 'saved-answer';
+
+    const saveRes = await examAutosavePut(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/autosave`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({
+          submissionId: startJson.data.submissionId,
+          answers: { [firstQ.id]: firstAns },
+        }),
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(saveRes.status).toBe(200);
+
+    // Submissions endpoint reports the active in-progress quiz
+    const activeListRes = await examSubmissionsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams/submissions', {
+        headers: { Cookie: c10Cookie },
+      }),
+    );
+    expect(activeListRes.status).toBe(200);
+    const activeListJson = (await activeListRes.json()) as {
+      data: {
+        inProgressAttempts: Array<{ submissionId: string; examId: string; answeredCount: number }>;
+      };
+    };
+    expect(
+      activeListJson.data.inProgressAttempts.some(
+        (a) => a.submissionId === startJson.data.submissionId && a.answeredCount === 1,
+      ),
+    ).toBe(true);
+
+    // Resuming returns the previously autosaved answers
+    const resumeRes = await examStartPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/start`, {
+        method: 'POST',
+        headers: { Cookie: c10Cookie },
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(resumeRes.status).toBe(201);
+    const resumeJson = (await resumeRes.json()) as {
+      data: { submissionId: string; answers: Record<string, string> };
+    };
+    expect(resumeJson.data.submissionId).toBe(startJson.data.submissionId);
+    expect(resumeJson.data.answers[firstQ.id]).toBe(firstAns);
+
+    // Submit and verify stored answers + questionResults in history
+    const submitAnswers: Record<string, string> = {};
+    for (const q of startJson.data.exam.questions) {
+      submitAnswers[q.id] = q.options?.[0] ?? 'answer';
+    }
+    const submitRes = await examSubmitPost(
+      new NextRequest(`http://localhost:3000/api/v1/exams/${quizId}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({ submissionId: startJson.data.submissionId, answers: submitAnswers }),
+      }),
+      { params: Promise.resolve({ id: quizId }) },
+    );
+    expect(submitRes.status).toBe(200);
+    const submitJson = (await submitRes.json()) as {
+      data: { questionResults: Array<{ questionId: string; studentAnswer: string; correctAnswer: string }> };
+    };
+    expect(submitJson.data.questionResults).toHaveLength(4);
+
+    const historyRes = await examSubmissionsGet(
+      new NextRequest('http://localhost:3000/api/v1/exams/submissions', {
+        headers: { Cookie: c10Cookie },
+      }),
+    );
+    expect(historyRes.status).toBe(200);
+    const historyJson = (await historyRes.json()) as {
+      data: {
+        inProgressAttempts: unknown[];
+        submissions: Array<{
+          submissionId: string;
+          answers: Record<string, string>;
+          questionResults: Array<{ questionId: string; studentAnswer: string }>;
+        }>;
+      };
+    };
+    expect(historyJson.data.inProgressAttempts).toHaveLength(0);
+    const stored = historyJson.data.submissions.find(
+      (s) => s.submissionId === startJson.data.submissionId,
+    );
+    expect(stored).toBeDefined();
+    expect(stored!.answers[firstQ.id]).toBe(firstAns);
+    expect(stored!.questionResults).toHaveLength(4);
   });
 });

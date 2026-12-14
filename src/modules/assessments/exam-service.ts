@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import type { ClassLevel, Medium } from '@/types/domain';
 import type { SessionPayload } from '@/lib/auth/session';
 import { isSupabaseAdminConfigured } from '@/config/env';
+import { isAutoSubject } from '@/lib/ai/grade-scope';
 import {
   ensureSupabaseUserProfile,
   resetVerifiedSupabaseProfiles,
@@ -68,6 +69,20 @@ export interface ExamPaper {
   questions: ExamQuestion[];
 }
 
+export interface QuestionReviewItem {
+  questionId: string;
+  questionType: QuestionType;
+  chapterTitle: string;
+  learningObjective: string;
+  prompt: string;
+  studentAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean | null;
+  marksAwarded: number | null;
+  maxMarks: number;
+  explanation: string;
+}
+
 export interface ExamSubmission {
   id: string;
   examId: string;
@@ -81,6 +96,7 @@ export interface ExamSubmission {
   maxObjectiveScore: number;
   totalMaxScore: number;
   finalScore?: number;
+  questionResults?: QuestionReviewItem[];
   mistakes: Array<{
     questionId: string;
     chapterTitle: string;
@@ -415,6 +431,114 @@ export async function listExamsForViewer(session: SessionPayload, requestId: str
   }));
 }
 
+function evaluateSubmissionQuestions(
+  questions: ExamQuestion[],
+  answers: Record<string, string>,
+): {
+  objectiveScore: number;
+  mistakes: ExamSubmission['mistakes'];
+  descriptiveAnswers: GradingReviewItem['descriptiveAnswers'];
+  questionResults: QuestionReviewItem[];
+} {
+  let objectiveScore = 0;
+  const mistakes: ExamSubmission['mistakes'] = [];
+  const descriptiveAnswers: GradingReviewItem['descriptiveAnswers'] = [];
+  const questionResults: QuestionReviewItem[] = [];
+
+  for (const q of questions) {
+    const given = (answers[q.id] ?? '').trim();
+    if (q.questionType === 'short_answer' || q.questionType === 'long_answer') {
+      descriptiveAnswers.push({
+        questionPrompt: q.prompt,
+        studentAnswer: given || '(No written response)',
+        maxMarks: q.marks,
+      });
+      questionResults.push({
+        questionId: q.id,
+        questionType: q.questionType,
+        chapterTitle: q.chapterTitle,
+        learningObjective: q.learningObjective,
+        prompt: q.prompt,
+        studentAnswer: given || '(No written response)',
+        correctAnswer: q.answerKey,
+        isCorrect: null,
+        marksAwarded: null,
+        maxMarks: q.marks,
+        explanation: q.explanation,
+      });
+      continue;
+    }
+
+    const correct = given.toLowerCase() === q.answerKey.trim().toLowerCase();
+    if (correct) {
+      objectiveScore += q.marks;
+    } else {
+      mistakes.push({
+        questionId: q.id,
+        chapterTitle: q.chapterTitle,
+        learningObjective: q.learningObjective,
+        explanation: q.explanation,
+      });
+    }
+    questionResults.push({
+      questionId: q.id,
+      questionType: q.questionType,
+      chapterTitle: q.chapterTitle,
+      learningObjective: q.learningObjective,
+      prompt: q.prompt,
+      studentAnswer: given || '(Skipped)',
+      correctAnswer: q.answerKey,
+      isCorrect: correct,
+      marksAwarded: correct ? q.marks : 0,
+      maxMarks: q.marks,
+      explanation: q.explanation,
+    });
+  }
+
+  return { objectiveScore, mistakes, descriptiveAnswers, questionResults };
+}
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function patchStudentSubmissionReport(
+  submissionId: string,
+  submission: ExamSubmission,
+): Promise<boolean> {
+  const res = await supabaseRestFetch(
+    `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
+    {
+      method: 'PATCH',
+      useServiceRole: true,
+      prefer: 'return=minimal',
+      body: { payload: { kind: 'exam_submission', submission } },
+    },
+  );
+  return res.status >= 200 && res.status < 300;
+}
+
+function syncRelationalSubmissionBestEffort(paper: ExamPaper, submission: ExamSubmission): void {
+  if (!isSupabaseAdminConfigured() || !UUID_REGEX.test(paper.id)) {
+    return;
+  }
+  void supabaseRestFetch('submissions?on_conflict=exam_id,student_user_id', {
+    method: 'POST',
+    useServiceRole: true,
+    prefer: 'resolution=merge-duplicates,return=minimal',
+    body: {
+      id: submission.id,
+      exam_id: paper.id,
+      student_user_id: submission.studentUserId,
+      started_at: new Date(submission.startedAt).toISOString(),
+      expires_at: new Date(submission.expiresAt).toISOString(),
+      submitted_at: submission.submittedAt
+        ? new Date(submission.submittedAt).toISOString()
+        : null,
+      status: submission.status,
+      total_score: submission.finalScore ?? (submission.status === 'graded' ? submission.objectiveScore : null),
+    },
+  }).catch(() => undefined);
+}
+
 export async function generateStudentPracticeQuiz(
   studentSession: SessionPayload,
   input: {
@@ -432,22 +556,26 @@ export async function generateStudentPracticeQuiz(
     requestId,
   );
   const eligible = getEligibleSubjectsForProfile(profile);
-  const matchedSubject = eligible.subjects.find(
-    (s) => s.name.toLowerCase() === input.subject.trim().toLowerCase(),
-  );
-  if (!matchedSubject) {
+  const autoSubject = isAutoSubject(input.subject);
+  const matchedSubject = autoSubject
+    ? null
+    : eligible.subjects.find(
+        (s) => s.name.toLowerCase() === input.subject.trim().toLowerCase(),
+      );
+  if (!autoSubject && !matchedSubject) {
     throw new ForbiddenError(
       `Subject "${input.subject}" is not part of your Class ${profile.classLevel} eligible syllabus.`,
     );
   }
 
+  const resolvedSubjectName = matchedSubject ? matchedSubject.name : 'All Subjects';
   const id = randomUUID();
   const groundedQuestions = buildGroundedExamQuestionsFromKnowledgeBank({
     classLevel: profile.classLevel,
-    subject: matchedSubject.name,
+    subject: resolvedSubjectName,
     examKind: 'daily_quiz',
     examId: id,
-    chapterNumber: input.chapterNumber,
+    chapterNumber: matchedSubject ? input.chapterNumber : undefined,
     questionCount: input.questionCount,
     includeDescriptive: false,
   });
@@ -455,21 +583,27 @@ export async function generateStudentPracticeQuiz(
   const questions: ExamQuestion[] = groundedQuestions ?? [];
 
   if (questions.length === 0) {
+    const candidateSubjects = matchedSubject ? [matchedSubject] : eligible.subjects;
     const chapterPool =
-      input.chapterNumber && matchedSubject.chapters.some((c) => c.number === input.chapterNumber)
+      matchedSubject &&
+      input.chapterNumber &&
+      matchedSubject.chapters.some((c) => c.number === input.chapterNumber)
         ? matchedSubject.chapters.filter((c) => c.number === input.chapterNumber)
-        : matchedSubject.chapters;
+        : candidateSubjects.flatMap((s) => s.chapters);
 
     const { chunks } = await retrievePermittedChunks({
       boardCode: profile.boardCode,
       academicYear: profile.academicYear,
       classLevel: profile.classLevel,
       medium: profile.medium,
-      subject: matchedSubject.name,
-      question: chapterPool.map((c) => `${c.title} ${c.topics.join(' ')}`).join(' ') || matchedSubject.name,
+      subject: resolvedSubjectName,
+      question:
+        chapterPool.map((c) => `${c.title} ${c.topics.join(' ')}`).join(' ') ||
+        resolvedSubjectName,
+      eligibleSubjects: eligible.subjects.map((s) => s.name),
     }).catch(() => ({ chunks: [] }));
 
-    const allChapters = matchedSubject.chapters;
+    const allChapters = candidateSubjects.flatMap((s) => s.chapters);
     const targetCount = Math.min(input.questionCount, Math.max(3, chapterPool.length));
 
     for (let i = 0; i < targetCount; i += 1) {
@@ -502,16 +636,16 @@ export async function generateStudentPracticeQuiz(
           difficulty: i === 0 ? 'easy' : 'medium',
           chapterTitle: ch.title,
           learningObjective: ch.topics[0] ?? ch.title,
-          prompt: `Which Class ${profile.classLevel} ${matchedSubject.name} chapter focuses on: ${ch.topics.join(', ')}?`,
+          prompt: `Which Class ${profile.classLevel} ${matchedSubject ? matchedSubject.name : 'syllabus'} chapter focuses on: ${ch.topics.join(', ')}?`,
           options: rotated,
           answerKey: ch.title,
           marks: 1,
           explanation:
             chunk?.content.slice(0, 220) ||
-            `"${ch.title}" covers ${ch.topics.join(', ')} in Class ${profile.classLevel} ${matchedSubject.name}.`,
+            `"${ch.title}" covers ${ch.topics.join(', ')} in Class ${profile.classLevel}.`,
         });
       } else {
-        const topic = ch?.topics[i % Math.max(ch.topics.length, 1)] ?? matchedSubject.name;
+        const topic = ch?.topics[i % Math.max(ch.topics.length, 1)] ?? resolvedSubjectName;
         const options = [
           topic,
           'Unrelated Historical Date',
@@ -523,30 +657,33 @@ export async function generateStudentPracticeQuiz(
           id: `${id}-q${i + 1}`,
           questionType: 'mcq',
           difficulty: 'easy',
-          chapterTitle: ch?.title ?? matchedSubject.name,
+          chapterTitle: ch?.title ?? resolvedSubjectName,
           learningObjective: topic,
-          prompt: `Which topic is included in Class ${profile.classLevel} ${matchedSubject.name} (${ch?.title ?? 'Unit 1'})?`,
+          prompt: `Which topic is included in Class ${profile.classLevel} ${resolvedSubjectName} (${ch?.title ?? 'Unit 1'})?`,
           options: [...options.slice(rot), ...options.slice(0, rot)],
           answerKey: topic,
           marks: 1,
-          explanation: `${topic} is part of ${ch?.title ?? matchedSubject.name}.`,
+          explanation: `${topic} is part of ${ch?.title ?? resolvedSubjectName}.`,
         });
       }
     }
   }
 
-  const chapterLabel = input.chapterNumber
-    ? `Ch. ${input.chapterNumber} Practice Quiz`
-    : 'Practice Quiz';
+  const chapterLabel =
+    matchedSubject && input.chapterNumber
+      ? `Ch. ${input.chapterNumber} Practice Quiz`
+      : autoSubject
+        ? 'Mixed Practice Quiz (All Subjects)'
+        : 'Practice Quiz';
 
   const paper: ExamPaper = {
     id,
     examKind: 'daily_quiz',
-    title: `Class ${profile.classLevel} ${matchedSubject.name} — ${chapterLabel}`,
+    title: `Class ${profile.classLevel} ${resolvedSubjectName} — ${chapterLabel}`,
     boardCode: profile.boardCode,
     classLevel: profile.classLevel,
     medium: profile.medium,
-    subject: matchedSubject.name,
+    subject: resolvedSubjectName,
     durationMinutes: Math.max(5, questions.length * 2),
     status: 'published',
     aiGenerated: true,
@@ -561,6 +698,7 @@ export async function generateStudentPracticeQuiz(
       const profileReady = await ensureSupabaseUserProfile(studentSession, requestId);
       if (profileReady) {
         const today = new Date().toISOString().slice(0, 10);
+        const totalMarks = paper.questions.reduce((acc, q) => acc + q.marks, 0);
         const reportRes = await supabaseRestFetch('reports', {
           method: 'POST',
           useServiceRole: true,
@@ -576,6 +714,25 @@ export async function generateStudentPracticeQuiz(
         });
         if (reportRes.status >= 200 && reportRes.status < 300) {
           persisted = true;
+          await supabaseRestFetch('exams', {
+            method: 'POST',
+            useServiceRole: true,
+            prefer: 'return=minimal',
+            body: {
+              id,
+              created_by: studentSession.userId,
+              exam_kind: paper.examKind,
+              title: paper.title,
+              board_code: paper.boardCode,
+              class_level: paper.classLevel,
+              medium: paper.medium,
+              subject_name: paper.subject,
+              duration_minutes: paper.durationMinutes,
+              total_marks: totalMarks,
+              status: 'published',
+              approved_by: studentSession.userId,
+            },
+          }).catch(() => undefined);
         }
       }
     } catch {
@@ -594,7 +751,7 @@ export async function generateStudentPracticeQuiz(
     requestId,
     examId: paper.id,
     studentUserId: studentSession.userId,
-    subject: matchedSubject.name,
+    subject: resolvedSubjectName,
     chapterNumber: input.chapterNumber ?? null,
     questionCount: questions.length,
     persisted,
@@ -876,6 +1033,7 @@ export async function startExamSubmission(
         durationMinutes: paper.durationMinutes,
         questions: sanitizeQuestions(paper.questions),
       },
+      answers: activeAttempt.answers ?? {},
       startedAt: new Date(activeAttempt.startedAt).toISOString(),
       expiresAt: new Date(activeAttempt.expiresAt).toISOString(),
     };
@@ -941,6 +1099,7 @@ export async function startExamSubmission(
   if (!persisted) {
     examSubmissions.set(submissionId, submission);
   }
+  syncRelationalSubmissionBestEffort(paper, submission);
 
   logServerEvent('info', 'exams.started', {
     requestId,
@@ -959,6 +1118,7 @@ export async function startExamSubmission(
       durationMinutes: paper.durationMinutes,
       questions: sanitizeQuestions(paper.questions),
     },
+    answers: {},
     startedAt: new Date(submission.startedAt).toISOString(),
     expiresAt: new Date(submission.expiresAt).toISOString(),
   };
@@ -970,7 +1130,7 @@ export async function autosaveExamAnswers(
   submissionId: string,
   answers: Record<string, string>,
   nowMs = Date.now(),
-): Promise<{ saved: boolean; savedAt: string; remainingSeconds: number }> {
+): Promise<{ saved: boolean; savedAt: string; remainingSeconds: number; answeredCount: number }> {
   const loaded = await loadExamSubmission(submissionId);
   if (!loaded || loaded.submission.examId !== examId) {
     throw new NotFoundError('Exam submission not found.');
@@ -985,36 +1145,25 @@ export async function autosaveExamAnswers(
   if (nowMs > submission.expiresAt) {
     submission.status = 'expired';
     if (fromDb) {
-      await supabaseRestFetch(
-        `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
-        {
-          method: 'PATCH',
-          useServiceRole: true,
-          prefer: 'return=minimal',
-          body: { payload: { kind: 'exam_submission', submission } },
-        },
-      ).catch(() => undefined);
+      await patchStudentSubmissionReport(submissionId, submission).catch(() => undefined);
     }
     throw new ConflictError('Server timer expired for this exam.');
   }
 
   submission.answers = { ...submission.answers, ...answers };
   if (fromDb) {
-    await supabaseRestFetch(
-      `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
-      {
-        method: 'PATCH',
-        useServiceRole: true,
-        prefer: 'return=minimal',
-        body: { payload: { kind: 'exam_submission', submission } },
-      },
-    );
+    const savedOk = await patchStudentSubmissionReport(submissionId, submission);
+    if (!savedOk) {
+      throw new ServiceUnavailableError('Unable to save your quiz progress right now.');
+    }
   }
 
+  const answeredCount = Object.values(submission.answers).filter((v) => v.trim().length > 0).length;
   return {
     saved: true,
     savedAt: new Date(nowMs).toISOString(),
     remainingSeconds: Math.max(0, Math.floor((submission.expiresAt - nowMs) / 1000)),
+    answeredCount,
   };
 }
 
@@ -1070,36 +1219,12 @@ export async function submitExamAttempt(
   submission.answers = { ...submission.answers, ...finalAnswers };
   submission.submittedAt = nowMs;
 
-  let objectiveScore = 0;
-  const mistakes: ExamSubmission['mistakes'] = [];
-  const descriptiveAnswers: GradingReviewItem['descriptiveAnswers'] = [];
-
-  for (const q of paper.questions) {
-    const given = (submission.answers[q.id] ?? '').trim();
-    if (q.questionType === 'short_answer' || q.questionType === 'long_answer') {
-      descriptiveAnswers.push({
-        questionPrompt: q.prompt,
-        studentAnswer: given || '(No written response)',
-        maxMarks: q.marks,
-      });
-      continue;
-    }
-
-    const correct = given.toLowerCase() === q.answerKey.trim().toLowerCase();
-    if (correct) {
-      objectiveScore += q.marks;
-    } else {
-      mistakes.push({
-        questionId: q.id,
-        chapterTitle: q.chapterTitle,
-        learningObjective: q.learningObjective,
-        explanation: q.explanation,
-      });
-    }
-  }
+  const { objectiveScore, mistakes, descriptiveAnswers, questionResults } =
+    evaluateSubmissionQuestions(paper.questions, submission.answers);
 
   submission.objectiveScore = objectiveScore;
   submission.mistakes = mistakes;
+  submission.questionResults = questionResults;
   submission.revisionRecommendations =
     mistakes.length > 0
       ? Array.from(
@@ -1177,18 +1302,15 @@ export async function submitExamAttempt(
   }
 
   if (fromDb) {
-    await supabaseRestFetch(
-      `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
-      {
-        method: 'PATCH',
-        useServiceRole: true,
-        prefer: 'return=minimal',
-        body: { payload: { kind: 'exam_submission', submission } },
-      },
-    );
+    const savedOk = await patchStudentSubmissionReport(submissionId, submission);
+    if (!savedOk) {
+      throw new ServiceUnavailableError('Unable to store your quiz submission right now.');
+    }
   }
+  syncRelationalSubmissionBestEffort(paper, submission);
 
   if (isSupabaseAdminConfigured()) {
+    const answeredCount = Object.values(submission.answers).filter((v) => v.trim().length > 0).length;
     await supabaseRestFetch('learning_events', {
       method: 'POST',
       useServiceRole: true,
@@ -1199,9 +1321,15 @@ export async function submitExamAttempt(
         subject_name: paper.subject,
         metadata: {
           examId,
+          examTitle: paper.title,
+          examKind: paper.examKind,
           submissionId,
           objectiveScore,
+          maxObjectiveScore: submission.maxObjectiveScore,
           totalMaxScore: submission.totalMaxScore,
+          answeredCount,
+          questionCount: paper.questions.length,
+          mistakeCount: mistakes.length,
           status: submission.status,
         },
       },
@@ -1224,6 +1352,7 @@ export async function submitExamAttempt(
     totalMaxScore: submission.totalMaxScore,
     pendingTeacherReview,
     mistakes,
+    questionResults,
     revisionRecommendations: submission.revisionRecommendations,
   };
 }
@@ -1422,6 +1551,7 @@ export interface StudentExamHistoryItem {
   submissionId: string;
   examId: string;
   examTitle: string;
+  examKind?: ExamKind;
   subject: string;
   status: ExamSubmission['status'];
   objectiveScore: number;
@@ -1431,12 +1561,28 @@ export interface StudentExamHistoryItem {
   teacherNotes?: string;
   startedAt: string;
   submittedAt?: string;
+  answers: Record<string, string>;
+  questionResults: QuestionReviewItem[];
+  mistakes: ExamSubmission['mistakes'];
   revisionRecommendations: string[];
 }
 
-export async function listStudentExamSubmissions(
+export interface StudentInProgressAttemptItem {
+  submissionId: string;
+  examId: string;
+  examTitle: string;
+  subject: string;
+  examKind?: ExamKind;
+  startedAt: string;
+  expiresAt: string;
+  remainingSeconds: number;
+  answeredCount: number;
+  totalQuestions: number;
+}
+
+async function collectStudentSubmissions(
   studentUserId: string,
-): Promise<StudentExamHistoryItem[]> {
+): Promise<{ paperMap: Map<string, ExamPaper>; submissions: ExamSubmission[] }> {
   const papers = await loadAllExamPapers(studentUserId);
   const paperMap = new Map<string, ExamPaper>(papers.map((p) => [p.id, p]));
 
@@ -1472,6 +1618,46 @@ export async function listStudentExamSubmissions(
     }
   }
 
+  return { paperMap, submissions: Array.from(submissionMap.values()) };
+}
+
+export async function listStudentInProgressAttempts(
+  studentUserId: string,
+  nowMs = Date.now(),
+): Promise<StudentInProgressAttemptItem[]> {
+  const { paperMap, submissions } = await collectStudentSubmissions(studentUserId);
+  const active: StudentInProgressAttemptItem[] = [];
+
+  for (const sub of submissions) {
+    if (sub.status !== 'in_progress' || sub.expiresAt <= nowMs) continue;
+    const paper = paperMap.get(sub.examId);
+    if (!paper) continue;
+    const answeredCount = Object.values(sub.answers ?? {}).filter(
+      (v) => typeof v === 'string' && v.trim().length > 0,
+    ).length;
+    active.push({
+      submissionId: sub.id,
+      examId: sub.examId,
+      examTitle: paper.title,
+      subject: paper.subject,
+      examKind: paper.examKind,
+      startedAt: new Date(sub.startedAt).toISOString(),
+      expiresAt: new Date(sub.expiresAt).toISOString(),
+      remainingSeconds: Math.max(0, Math.floor((sub.expiresAt - nowMs) / 1000)),
+      answeredCount,
+      totalQuestions: paper.questions.length,
+    });
+  }
+
+  active.sort((a, b) => new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime());
+  return active;
+}
+
+export async function listStudentExamSubmissions(
+  studentUserId: string,
+): Promise<StudentExamHistoryItem[]> {
+  const { paperMap, submissions } = await collectStudentSubmissions(studentUserId);
+
   const queue = await getTeacherWorkspaceQueue();
   const reviewBySubmission = new Map<string, GradingReviewItem>();
   for (const rev of queue.gradingReviews) {
@@ -1481,17 +1667,25 @@ export async function listStudentExamSubmissions(
   }
 
   const items: Array<{ sortMs: number; item: StudentExamHistoryItem }> = [];
-  for (const sub of submissionMap.values()) {
+  for (const sub of submissions) {
     if (sub.status === 'in_progress') continue;
     const paper = paperMap.get(sub.examId);
     const review = reviewBySubmission.get(sub.id);
     const sortMs = sub.submittedAt ?? sub.startedAt;
+    const resolvedQuestionResults =
+      sub.questionResults && sub.questionResults.length > 0
+        ? sub.questionResults
+        : paper
+          ? evaluateSubmissionQuestions(paper.questions, sub.answers ?? {}).questionResults
+          : [];
+
     items.push({
       sortMs,
       item: {
         submissionId: sub.id,
         examId: sub.examId,
         examTitle: paper?.title ?? review?.examTitle ?? sub.examId,
+        examKind: paper?.examKind,
         subject: paper?.subject ?? review?.subject ?? 'General',
         status: review?.status === 'approved' ? 'graded' : sub.status,
         objectiveScore: sub.objectiveScore,
@@ -1501,7 +1695,10 @@ export async function listStudentExamSubmissions(
         teacherNotes: review?.status === 'approved' ? review.teacherNotes : undefined,
         startedAt: new Date(sub.startedAt).toISOString(),
         submittedAt: sub.submittedAt ? new Date(sub.submittedAt).toISOString() : undefined,
-        revisionRecommendations: sub.revisionRecommendations,
+        answers: sub.answers ?? {},
+        questionResults: resolvedQuestionResults,
+        mistakes: sub.mistakes ?? [],
+        revisionRecommendations: sub.revisionRecommendations ?? [],
       },
     });
   }

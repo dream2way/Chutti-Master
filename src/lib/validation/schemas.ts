@@ -210,7 +210,7 @@ export const examGenerateSchema = z.object({
 });
 
 export const studentPracticeQuizSchema = z.object({
-  subject: z.string().trim().min(2, 'Select a subject.').max(80),
+  subject: z.string().trim().min(1, 'Select a subject.').max(80).default('auto'),
   chapterNumber: z.number().int().min(1).max(30).optional(),
   questionCount: z.number().int().min(3).max(8).default(4),
 });

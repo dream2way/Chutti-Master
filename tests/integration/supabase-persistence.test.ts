@@ -49,7 +49,10 @@ import {
   approveTeacherGradingReview,
   autosaveExamAnswers,
   generateExamPaperDraft,
+  generateStudentPracticeQuiz,
   getTeacherWorkspaceQueue,
+  listStudentExamSubmissions,
+  listStudentInProgressAttempts,
   resetLocalExamState,
   startExamSubmission,
   submitExamAttempt,
@@ -863,6 +866,38 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
     );
     expect(approvedReview.status).toBe('approved');
     expect(approvedReview.finalScore).toBe(5);
+
+    // 3. Student practice quiz persistence: generate -> start -> autosave -> resume -> submit -> replay from Supabase reports
+    const practiceQuiz = await generateStudentPracticeQuiz(
+      student,
+      { subject: 'auto', questionCount: 4 },
+      'req-prac-1',
+    );
+    const pracStart = await startExamSubmission(student, practiceQuiz.id, 'req-prac-start');
+    const pq1 = pracStart.exam.questions[0];
+    await autosaveExamAnswers(student, practiceQuiz.id, pracStart.submissionId, {
+      [pq1.id]: pq1.options?.[0] ?? 'ans-1',
+    });
+
+    const activeBeforeSubmit = await listStudentInProgressAttempts(student.userId);
+    expect(activeBeforeSubmit.some((a) => a.submissionId === pracStart.submissionId && a.answeredCount === 1)).toBe(true);
+
+    const resumed = await startExamSubmission(student, practiceQuiz.id, 'req-prac-resume');
+    expect(resumed.answers[pq1.id]).toBe(pq1.options?.[0] ?? 'ans-1');
+
+    await submitExamAttempt(
+      student,
+      practiceQuiz.id,
+      pracStart.submissionId,
+      { [pq1.id]: pq1.options?.[0] ?? 'ans-1' },
+      'req-prac-sub',
+    );
+
+    const historyAfterSubmit = await listStudentExamSubmissions(student.userId);
+    const storedPractice = historyAfterSubmit.find((h) => h.submissionId === pracStart.submissionId);
+    expect(storedPractice).toBeDefined();
+    expect(storedPractice!.answers[pq1.id]).toBe(pq1.options?.[0] ?? 'ans-1');
+    expect(storedPractice!.questionResults.length).toBeGreaterThan(0);
   });
 
   it('persists non-UUID chapter progress to learning_events and replays completion + exam badges across restarts', async () => {
