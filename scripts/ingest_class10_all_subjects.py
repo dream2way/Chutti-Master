@@ -12,6 +12,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -25,13 +26,28 @@ import pymupdf
 ROOT_DIR = Path(__file__).resolve().parent.parent
 OUT_JSON_PATH = ROOT_DIR / "src" / "modules" / "curriculum" / "class10-subjects-knowledge.json"
 
+
+def resolve_pdf_dir() -> Path:
+    for idx, arg in enumerate(sys.argv):
+        if arg == "--pdf-dir" and idx + 1 < len(sys.argv):
+            return Path(sys.argv[idx + 1])
+        if arg.startswith("--pdf-dir="):
+            return Path(arg.split("=", 1)[1])
+    env_dir = os.environ.get("PDF_DIR")
+    if env_dir:
+        return Path(env_dir)
+    return Path.home() / "Downloads"
+
+
+PDF_DIR = resolve_pdf_dir()
+
 BOOK_SPECS = [
     {
         "subject": "Science",
         "medium": "tamil",
         "sourceDocumentId": "11111111-1111-4111-8111-111111111020",
         "textbookTitle": "TN State Board Class 10 Science (Tamil Medium)",
-        "pdfPath": Path(r"C:\Users\Admin\Downloads\10th_Science_TM_Text.pdf"),
+        "pdfPath": PDF_DIR / "10th_Science_TM_Text.pdf",
         "sourceTag": "local-ingest://10th_Science_TM_Text.pdf",
         "unitTitles": [
             (1, "இயக்க விதிகள்", "Laws of Motion"),
@@ -64,7 +80,7 @@ BOOK_SPECS = [
         "medium": "tamil",
         "sourceDocumentId": "11111111-1111-4111-8111-111111111030",
         "textbookTitle": "TN State Board Class 10 Social Science (Tamil Medium)",
-        "pdfPath": Path(r"C:\Users\Admin\Downloads\10th_Social Science_TM_Text.pdf"),
+        "pdfPath": PDF_DIR / "10th_Social Science_TM_Text.pdf",
         "sourceTag": "local-ingest://10th_Social_Science_TM_Text.pdf",
         "unitTitles": [
             (1, "வரலாறு 1: முதல் உலகப்போரின் வெடிப்பும் அதன் பின்விளைவுகளும்", "History 1: Outbreak of World War I and Its Aftermath"),
@@ -101,7 +117,7 @@ BOOK_SPECS = [
         "medium": "english",
         "sourceDocumentId": "11111111-1111-4111-8111-111111111040",
         "textbookTitle": "TN State Board Class 10 English",
-        "pdfPath": Path(r"C:\Users\Admin\Downloads\10th_English_Text.pdf"),
+        "pdfPath": PDF_DIR / "10th_English_Text.pdf",
         "sourceTag": "local-ingest://10th_English_Text.pdf",
         "unitTitles": [
             (1, "அலகு 1: His First Flight, Life, The Tempest", "Unit 1: His First Flight, Life & The Tempest"),
@@ -118,7 +134,7 @@ BOOK_SPECS = [
         "medium": "tamil",
         "sourceDocumentId": "11111111-1111-4111-8111-111111111050",
         "textbookTitle": "TN State Board Class 10 Tamil",
-        "pdfPath": Path(r"C:\Users\Admin\Downloads\Class 10 Tamil Full Textbook 2025-2026 Download PDF New01.pdf"),
+        "pdfPath": PDF_DIR / "Class 10 Tamil Full Textbook 2025-2026 Download PDF New01.pdf",
         "sourceTag": "local-ingest://10th_Tamil_Text.pdf",
         "unitTitles": [
             (1, "இயல் 1: மொழி, மனிதம் — அன்னை மொழியே, தமிழ்ச்சொல் வளம், எழுத்து, சொல்", "Unit 1: Language & Humanity (Annai Mozhiye, Solvalam & Grammar)"),

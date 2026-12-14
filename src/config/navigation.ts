@@ -110,6 +110,7 @@ export function inferPortalFromPathname(pathname: string): {
     pathname === '/register' ||
     pathname === '/forgot-password' ||
     pathname === '/reset-password' ||
+    pathname === '/accept-invite' ||
     pathname === '/unauthorized'
   ) {
     const labelMap: Record<string, string> = {
@@ -118,6 +119,7 @@ export function inferPortalFromPathname(pathname: string): {
       '/register': 'Register',
       '/forgot-password': 'Forgot Password',
       '/reset-password': 'Reset Password',
+      '/accept-invite': 'Accept Invitation',
       '/unauthorized': 'Access Restricted',
     };
     return {

@@ -42,14 +42,11 @@ export function TextField({
         className={`cm-input ${error ? 'user-invalid-fallback' : ''} ${className}`}
         {...rest}
       />
-      <div
-        id={errorId}
-        className="cm-field-error"
-        data-force-visible={error ? 'true' : undefined}
-      >
-        <span role="img" aria-label="Error">⚠️</span>{' '}
-        {error ?? `Please check ${label.toLowerCase()}.`}
-      </div>
+      {error ? (
+        <div id={errorId} className="cm-field-error" data-force-visible="true">
+          <span role="img" aria-label="Error">⚠️</span> {error}
+        </div>
+      ) : null}
     </div>
   );
 }

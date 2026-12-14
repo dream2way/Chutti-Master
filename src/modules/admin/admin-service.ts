@@ -54,6 +54,10 @@ let aiConfig: PlatformAiConfig = {
   strictGroundingRequired: true,
 };
 
+export function getPlatformAiConfig(): PlatformAiConfig {
+  return { ...aiConfig };
+}
+
 function seedAdminState(): void {
   if (adminQueue.length > 0) return;
 

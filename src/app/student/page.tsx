@@ -31,6 +31,7 @@ interface DashboardSubject {
 
 export default function StudentDashboardPage() {
   const [studentName, setStudentName] = useState('Student');
+  const [greeting, setGreeting] = useState('Welcome back');
   const [gradeBadge, setGradeBadge] = useState('Tamil Nadu State Board');
   const [subjects, setSubjects] = useState<DashboardSubject[]>(CLASS_8_SUBJECTS);
   const [tasks, setTasks] = useState<StudyTask[]>(INITIAL_STUDY_TASKS);
@@ -39,6 +40,8 @@ export default function StudentDashboardPage() {
   const [streakDays, setStreakDays] = useState(5);
 
   useEffect(() => {
+    const hour = new Date().getHours();
+    setGreeting(hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening');
     let active = true;
     Promise.all([
       fetch('/api/v1/auth/session', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)),
@@ -93,7 +96,7 @@ export default function StudentDashboardPage() {
     <div>
       <PageHeader
         eyebrow="STUDENT WORKSPACE · LET'S LEARN"
-        title={`Good morning, ${studentName}! 👋`}
+        title={`${greeting}, ${studentName}! 👋`}
         description="Every question you ask makes you a stronger learner. Your AI Teacher and lessons stay locked to your enrolled grade."
         action={<Badge tone="info">{gradeBadge}</Badge>}
       />

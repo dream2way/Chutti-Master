@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { resetPasswordSchema } from '@/lib/validation/schemas';
 import { Alert } from '@/components/ui/Feedback';
@@ -15,6 +15,17 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const searchParams = new URLSearchParams(window.location.search);
+    const tokenFromUrl = hashParams.get('access_token') || searchParams.get('access_token');
+    if (tokenFromUrl) {
+      setAccessToken(tokenFromUrl);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

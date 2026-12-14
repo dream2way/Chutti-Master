@@ -309,7 +309,8 @@ export async function askAiTeacher(
       });
 
       if (liveCompletion) {
-        replyText = liveCompletion.replyText;
+        replyText = liveCompletion.replyText || liveCompletion.tamilPart || '';
+        tamilPart = liveCompletion.tamilPart;
         provider = 'openai';
         promptTokens = liveCompletion.promptTokens;
         completionTokens = liveCompletion.completionTokens;

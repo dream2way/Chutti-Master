@@ -306,17 +306,24 @@ export async function getStudentProfileForViewer(
       verifiedParentNames: [],
     };
 
-    const requests: ProfileChangeRequestRecord[] = (reqRes.data ?? []).map((r) => ({
-      id: r.id,
-      studentUserId: r.student_user_id,
-      studentName: fullName,
-      requestedBy: r.requested_by,
-      requestedChanges: r.requested_changes,
-      status: r.status,
-      reviewedBy: r.reviewed_by,
-      reviewedAt: r.reviewed_at,
-      createdAt: r.created_at,
-    }));
+    const requests: ProfileChangeRequestRecord[] = (reqRes.data ?? []).map((r) => {
+      const rawChanges = (r.requested_changes ?? {}) as ProfileChangeRequestRecord['requestedChanges'] & {
+        reason?: string;
+      };
+      const { reason, ...cleanChanges } = rawChanges;
+      return {
+        id: r.id,
+        studentUserId: r.student_user_id,
+        studentName: fullName,
+        requestedBy: r.requested_by,
+        requestedChanges: cleanChanges,
+        reason: typeof reason === 'string' ? reason : undefined,
+        status: r.status,
+        reviewedBy: r.reviewed_by,
+        reviewedAt: r.reviewed_at,
+        createdAt: r.created_at,
+      };
+    });
 
     return {
       profile,
@@ -365,7 +372,7 @@ export async function updateStudentPreferences(
   }
 
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('learning_preferences', {
+    await supabaseRestFetch('learning_preferences?on_conflict=student_user_id', {
       method: 'POST',
       useServiceRole: true,
       prefer: 'resolution=merge-duplicates',
@@ -429,6 +436,17 @@ export async function submitProfileChangeRequest(
   };
 
   if (isSupabaseAdminConfigured()) {
+    if (input.subjectGroup && !input.classLevel) {
+      const currentProfileRes = await supabaseRestFetch<Array<{ class_level: ClassLevel }>>(
+        `student_profiles?select=class_level&user_id=eq.${encodeURIComponent(viewer.userId)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      const currentClass = currentProfileRes.data?.[0]?.class_level ?? '8';
+      if (currentClass !== '11' && currentClass !== '12') {
+        throw new BadRequestError('Subject groups apply only to Classes 11 and 12.');
+      }
+    }
+
     const id = randomUUID();
     await supabaseRestFetch('student_profile_change_requests', {
       method: 'POST',
@@ -585,7 +603,7 @@ export async function linkChildForParent(
       throw new NotFoundError('No student account found with that email address.');
     }
 
-    await supabaseRestFetch('parent_child_links', {
+    await supabaseRestFetch('parent_child_links?on_conflict=parent_user_id,student_user_id', {
       method: 'POST',
       useServiceRole: true,
       prefer: 'resolution=ignore-duplicates',
@@ -666,6 +684,10 @@ export async function reviewProfileChangeRequest(
       throw new ForbiddenError('You are not a verified parent for this student.');
     }
 
+    if (record.status !== 'pending') {
+      throw new BadRequestError('This request has already been reviewed.');
+    }
+
     const now = new Date().toISOString();
     await supabaseRestFetch(
       `student_profile_change_requests?id=eq.${encodeURIComponent(changeRequestId)}`,
@@ -681,19 +703,30 @@ export async function reviewProfileChangeRequest(
     );
 
     if (decision === 'approved') {
-      const updates: Record<string, unknown> = {};
-      if (record.requested_changes.boardCode) updates.board_code = record.requested_changes.boardCode;
-      if (record.requested_changes.academicYear) updates.academic_year = record.requested_changes.academicYear;
-      if (record.requested_changes.classLevel) updates.class_level = record.requested_changes.classLevel;
-      if (record.requested_changes.medium) updates.medium = record.requested_changes.medium;
-      if (record.requested_changes.subjectGroup) updates.subject_group = record.requested_changes.subjectGroup;
+      const existingSpRes = await supabaseRestFetch<
+        Array<{ board_code: EducationBoardCode; academic_year: string; class_level: ClassLevel; medium: Medium }>
+      >(
+        `student_profiles?select=board_code,academic_year,class_level,medium&user_id=eq.${encodeURIComponent(record.student_user_id)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      const existingSp = existingSpRes.data?.[0];
+      const updates: Record<string, unknown> = {
+        user_id: record.student_user_id,
+        board_code: record.requested_changes.boardCode ?? existingSp?.board_code ?? 'TN_STATE',
+        academic_year: record.requested_changes.academicYear ?? existingSp?.academic_year ?? '2026-27',
+        class_level: record.requested_changes.classLevel ?? existingSp?.class_level ?? '8',
+        medium: record.requested_changes.medium ?? existingSp?.medium ?? 'english',
+        ...(record.requested_changes.subjectGroup
+          ? { subject_group: record.requested_changes.subjectGroup }
+          : {}),
+      };
 
-      if (Object.keys(updates).length > 0) {
-        await supabaseRestFetch(
-          `student_profiles?user_id=eq.${encodeURIComponent(record.student_user_id)}`,
-          { method: 'PATCH', useServiceRole: true, body: updates },
-        );
-      }
+      await supabaseRestFetch('student_profiles?on_conflict=user_id', {
+        method: 'POST',
+        useServiceRole: true,
+        prefer: 'resolution=merge-duplicates',
+        body: updates,
+      });
     }
 
     await supabaseRestFetch('audit_logs', {
@@ -923,15 +956,37 @@ export async function updateStudentDateOfBirth(
   }
 
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('student_profiles', {
-      method: 'POST',
-      useServiceRole: true,
-      prefer: 'resolution=merge-duplicates',
-      body: {
-        user_id: studentUserId,
-        date_of_birth: dateOfBirth,
-      },
-    });
+    const existingSpRes = await supabaseRestFetch<
+      Array<{ class_level: ClassLevel; medium: Medium }>
+    >(
+      `student_profiles?select=class_level,medium&user_id=eq.${encodeURIComponent(studentUserId)}&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    );
+    const existingSp = existingSpRes.data?.[0];
+    if (existingSp) {
+      await supabaseRestFetch(
+        `student_profiles?user_id=eq.${encodeURIComponent(studentUserId)}`,
+        {
+          method: 'PATCH',
+          useServiceRole: true,
+          body: { date_of_birth: dateOfBirth },
+        },
+      );
+    } else {
+      await supabaseRestFetch('student_profiles?on_conflict=user_id', {
+        method: 'POST',
+        useServiceRole: true,
+        prefer: 'resolution=merge-duplicates',
+        body: {
+          user_id: studentUserId,
+          date_of_birth: dateOfBirth,
+          board_code: 'TN_STATE',
+          academic_year: '2026-27',
+          class_level: '8',
+          medium: 'english',
+        },
+      });
+    }
     await supabaseRestFetch('audit_logs', {
       method: 'POST',
       useServiceRole: true,

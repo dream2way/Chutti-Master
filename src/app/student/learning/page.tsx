@@ -45,6 +45,7 @@ export default function LearningPage() {
   const [mediumFilter, setMediumFilter] = useState<'all' | Medium>('all');
   const [selectedSubject, setSelectedSubject] = useState<SubjectDetail | null>(null);
   const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
+  const [progressLoaded, setProgressLoaded] = useState(false);
   const [savingChapterId, setSavingChapterId] = useState<string | null>(null);
 
   const [activeChapter, setActiveChapter] = useState<ChapterItem | null>(null);
@@ -85,6 +86,7 @@ export default function LearningPage() {
           }
           if (progJson?.ok && Array.isArray(progJson.data?.completedChapterIds)) {
             setCompletedIds(new Set(progJson.data.completedChapterIds));
+            setProgressLoaded(true);
           }
         },
       )
@@ -109,6 +111,7 @@ export default function LearningPage() {
       };
       if (res.ok && json.ok && json.data) {
         setCompletedIds(new Set(json.data.completedChapterIds));
+        setProgressLoaded(true);
       }
     } finally {
       setSavingChapterId(null);
@@ -200,10 +203,12 @@ export default function LearningPage() {
 
   const subjectsWithLiveProgress = subjects.map((subject) => {
     const total = Math.max(subject.chaptersTotal, subject.chapters.length, 1);
-    const liveCompleted = subject.chapters.filter(
-      (ch) => ch.completed || completedIds.has(ch.id),
+    const liveCompleted = subject.chapters.filter((ch) =>
+      progressLoaded ? completedIds.has(ch.id) : ch.completed || completedIds.has(ch.id),
     ).length;
-    const chaptersCompleted = Math.min(total, Math.max(subject.chaptersCompleted, liveCompleted));
+    const chaptersCompleted = progressLoaded
+      ? Math.min(total, liveCompleted)
+      : Math.min(total, Math.max(subject.chaptersCompleted, liveCompleted));
     const progressPercent = Math.min(100, Math.round((chaptersCompleted / total) * 100));
     return {
       ...subject,
@@ -520,7 +525,9 @@ export default function LearningPage() {
         ) : selectedSubject ? (
           <ul className="divide-y divide-[var(--line)]">
             {selectedSubject.chapters.map((ch) => {
-              const isCompleted = ch.completed || completedIds.has(ch.id);
+              const isCompleted = progressLoaded
+                ? completedIds.has(ch.id)
+                : ch.completed || completedIds.has(ch.id);
               return (
                 <li key={ch.id} className="py-3 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">

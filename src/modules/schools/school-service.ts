@@ -228,7 +228,7 @@ export function resolveUserSchoolId(session: SessionPayload): string {
   return schoolId;
 }
 
-async function resolveSchoolIdForSession(session: SessionPayload): Promise<string> {
+export async function resolveSchoolIdForSession(session: SessionPayload): Promise<string> {
   if (isSupabaseAdminConfigured()) {
     const res = await supabaseRestFetch<Array<{ school_id: string }>>(
       `school_members?select=school_id&user_id=eq.${encodeURIComponent(session.userId)}&active=eq.true&limit=1`,
@@ -257,8 +257,8 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
         `school_members?select=id,user_id,member_role,active&school_id=eq.${encodeURIComponent(schoolId)}`,
         { method: 'GET', useServiceRole: true },
       ),
-      supabaseRestFetch<Array<{ id: string; name: string; class_level: string }>>(
-        `school_classes?select=id,name,class_level&school_id=eq.${encodeURIComponent(schoolId)}`,
+      supabaseRestFetch<Array<{ id: string; class_level: string; section_name: string }>>(
+        `school_classes?select=id,class_level,section_name&school_id=eq.${encodeURIComponent(schoolId)}`,
         { method: 'GET', useServiceRole: true },
       ),
       supabaseRestFetch<
@@ -292,7 +292,7 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
       classReports: (classesRes.data ?? []).map((c) => ({
         id: c.id,
         schoolId,
-        className: c.name,
+        className: `Class ${c.class_level}${c.section_name ? c.section_name : ''}`,
         students: 0,
         teacher: 'Assigned staff',
         avgCompletion: '—',
@@ -593,7 +593,7 @@ export async function registerSchoolTenant(
   return school;
 }
 
-export function manageSchoolMember(
+export async function manageSchoolMember(
   session: SessionPayload,
   input: {
     action: 'verify_teacher' | 'assign_class' | 'add_student';
@@ -603,10 +603,110 @@ export function manageSchoolMember(
     subject?: string;
   },
   requestId: string,
-): SchoolRosterMember {
+): Promise<SchoolRosterMember> {
+  const normalizedEmail = input.memberEmail.trim().toLowerCase();
+
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = await resolveSchoolIdForSession(session);
+    const role: SchoolRosterMember['role'] = input.action === 'add_student' ? 'student' : 'teacher';
+
+    const profileRes = await supabaseRestFetch<Array<{ id: string; full_name: string }>>(
+      `profiles?select=id,full_name&email=eq.${encodeURIComponent(normalizedEmail)}&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    );
+    const matchedProfile = profileRes.data?.[0];
+
+    if (matchedProfile) {
+      const existingMemberRes = await supabaseRestFetch<
+        Array<{ id: string; school_id: string; member_role: string; active: boolean }>
+      >(
+        `school_members?select=id,school_id,member_role,active&user_id=eq.${encodeURIComponent(matchedProfile.id)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      const existingMember = existingMemberRes.data?.[0];
+      if (existingMember && existingMember.school_id !== schoolId) {
+        throw new ForbiddenError('Cannot modify a member belonging to another school tenant.');
+      }
+
+      if (existingMember) {
+        if (input.action === 'verify_teacher') {
+          await supabaseRestFetch(
+            `school_members?id=eq.${encodeURIComponent(existingMember.id)}`,
+            {
+              method: 'PATCH',
+              useServiceRole: true,
+              body: { active: true },
+            },
+          );
+        }
+        return {
+          id: existingMember.id,
+          schoolId,
+          role,
+          name: matchedProfile.full_name || input.memberName.trim(),
+          email: normalizedEmail,
+          verified: input.action === 'verify_teacher' ? true : existingMember.active,
+          assignedClass: input.className,
+          subject: input.subject,
+        };
+      }
+
+      const memberId = randomUUID();
+      await supabaseRestFetch('school_members?on_conflict=school_id,user_id,member_role', {
+        method: 'POST',
+        useServiceRole: true,
+        prefer: 'resolution=merge-duplicates',
+        body: {
+          id: memberId,
+          school_id: schoolId,
+          user_id: matchedProfile.id,
+          member_role: role,
+          active: input.action === 'verify_teacher' || input.action === 'add_student',
+        },
+      });
+      return {
+        id: memberId,
+        schoolId,
+        role,
+        name: matchedProfile.full_name || input.memberName.trim(),
+        email: normalizedEmail,
+        verified: input.action === 'verify_teacher' || input.action === 'add_student',
+        assignedClass: input.className,
+        subject: input.subject,
+      };
+    }
+
+    await supabaseRestFetch('audit_logs', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        actor_user_id: session.userId,
+        action: `school.member.${input.action}`,
+        resource_type: 'school_member',
+        resource_id: schoolId,
+        metadata: {
+          memberName: input.memberName.trim(),
+          memberEmail: normalizedEmail,
+          className: input.className,
+          subject: input.subject,
+        },
+      },
+    }).catch(() => undefined);
+
+    return {
+      id: `mem-${randomUUID().slice(0, 8)}`,
+      schoolId,
+      role,
+      name: input.memberName.trim(),
+      email: normalizedEmail,
+      verified: input.action === 'verify_teacher' || input.action === 'add_student',
+      assignedClass: input.className,
+      subject: input.subject,
+    };
+  }
+
   seedSchools();
   const schoolId = resolveUserSchoolId(session);
-  const normalizedEmail = input.memberEmail.trim().toLowerCase();
   const existing = schoolRoster.find(
     (m) => m.email.toLowerCase() === normalizedEmail,
   );
@@ -682,11 +782,51 @@ export async function getSchoolDetailedReports(session: SessionPayload, requestI
   };
 }
 
-export function updateSchoolSettings(
+export async function updateSchoolSettings(
   session: SessionPayload,
   input: Omit<SchoolSettingsRecord, 'schoolId'>,
   requestId: string,
-): SchoolSettingsRecord {
+): Promise<SchoolSettingsRecord> {
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = await resolveSchoolIdForSession(session);
+    const updated: SchoolSettingsRecord = {
+      schoolId,
+      ...input,
+    };
+    const today = new Date().toISOString().slice(0, 10);
+    await supabaseRestFetch('reports', {
+      method: 'POST',
+      useServiceRole: true,
+      prefer: 'return=minimal',
+      body: {
+        scope: 'school',
+        school_id: schoolId,
+        owner_user_id: session.userId,
+        period_start: today,
+        period_end: today,
+        payload: { kind: 'school_settings', settings: updated },
+      },
+    }).catch(() => undefined);
+    await supabaseRestFetch('audit_logs', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        actor_user_id: session.userId,
+        action: 'school.settings_updated',
+        resource_type: 'school',
+        resource_id: schoolId,
+        metadata: updated,
+      },
+    }).catch(() => undefined);
+    logServerEvent('info', 'school.settings_updated', {
+      requestId,
+      schoolId,
+      actorUserId: session.userId,
+      provider: 'supabase',
+    });
+    return updated;
+  }
+
   seedSchools();
   const schoolId = resolveUserSchoolId(session);
   const updated: SchoolSettingsRecord = {

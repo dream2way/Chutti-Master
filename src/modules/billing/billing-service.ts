@@ -339,6 +339,16 @@ export async function processSignedPaymentWebhook(
   return { processed: true, duplicate: false, orderStatus: order.status };
 }
 
+function inferPlanCodeFromAmount(amountPaise: number): PlanCatalogItem['code'] {
+  const matched = PLAN_CATALOG.find((p) => p.priceInr * 100 === amountPaise);
+  return matched?.code ?? 'student-monthly';
+}
+
+function normalizePlanCode(code: unknown): PlanCatalogItem['code'] {
+  const matched = PLAN_CATALOG.find((p) => p.code === code);
+  return matched?.code ?? 'student-monthly';
+}
+
 export async function getUserBillingSummary(session: SessionPayload) {
   if (isSupabaseAdminConfigured()) {
     const [subRes, invRes] = await Promise.all([
@@ -347,9 +357,10 @@ export async function getUserBillingSummary(session: SessionPayload) {
           id: string;
           status: SubscriptionRecord['status'];
           current_period_start: string;
+          plans?: { code?: string } | null;
         }>
       >(
-        `subscriptions?select=id,status,current_period_start&subscriber_user_id=eq.${encodeURIComponent(session.userId)}&order=created_at.desc&limit=1`,
+        `subscriptions?select=id,status,current_period_start,plans(code)&subscriber_user_id=eq.${encodeURIComponent(session.userId)}&order=created_at.desc&limit=1`,
         { method: 'GET', useServiceRole: true },
       ),
       supabaseRestFetch<
@@ -372,7 +383,7 @@ export async function getUserBillingSummary(session: SessionPayload) {
         ? {
             id: sub.id,
             userId: session.userId,
-            planCode: 'student-monthly' as const,
+            planCode: normalizePlanCode(sub.plans?.code),
             status: sub.status,
             activatedAt: sub.current_period_start,
           }
@@ -421,6 +432,36 @@ export async function manageUserSubscription(
 ): Promise<{ subscription: SubscriptionRecord; refundedOrderId?: string }> {
   if (isSupabaseAdminConfigured()) {
     const nextStatus = input.action === 'renew' ? 'active' : 'cancelled';
+    let refundedOrderId: string | undefined;
+
+    if (input.action === 'refund') {
+      const orderQuery = input.orderId
+        ? `payment_orders?select=id,gateway_order_id,payer_user_id,status&gateway_order_id=eq.${encodeURIComponent(input.orderId)}&limit=1`
+        : `payment_orders?select=id,gateway_order_id,payer_user_id,status&payer_user_id=eq.${encodeURIComponent(session.userId)}&status=eq.paid&order=created_at.desc&limit=1`;
+      const orderRes = await supabaseRestFetch<
+        Array<{ id: string; gateway_order_id: string; payer_user_id: string; status: string }>
+      >(orderQuery, { method: 'GET', useServiceRole: true });
+      const targetOrder = orderRes.data?.[0];
+      if (!targetOrder) {
+        throw new NotFoundError('No paid payment order found to refund.');
+      }
+      if (targetOrder.payer_user_id !== session.userId && !session.roles.includes('super_admin')) {
+        throw new UnauthorizedError('You can refund only your own payment order.');
+      }
+      if (targetOrder.status !== 'paid') {
+        throw new BadRequestError(`Cannot refund an order in "${targetOrder.status}" state.`);
+      }
+      await supabaseRestFetch(
+        `payment_orders?id=eq.${encodeURIComponent(targetOrder.id)}`,
+        {
+          method: 'PATCH',
+          useServiceRole: true,
+          body: { status: 'refunded' },
+        },
+      );
+      refundedOrderId = targetOrder.gateway_order_id;
+    }
+
     await supabaseRestFetch(
       `subscriptions?subscriber_user_id=eq.${encodeURIComponent(session.userId)}`,
       {
@@ -429,25 +470,14 @@ export async function manageUserSubscription(
         body: { status: nextStatus },
       },
     );
-    if (input.action === 'refund' && input.orderId) {
-      await supabaseRestFetch(
-        `payment_orders?gateway_order_id=eq.${encodeURIComponent(input.orderId)}&payer_user_id=eq.${encodeURIComponent(session.userId)}`,
-        {
-          method: 'PATCH',
-          useServiceRole: true,
-          body: { status: 'refunded' },
-        },
-      );
-    }
+
+    const summary = await getUserBillingSummary(session);
     return {
       subscription: {
-        id: 'sub-supabase',
-        userId: session.userId,
-        planCode: 'student-monthly',
+        ...summary.subscription,
         status: nextStatus,
-        activatedAt: new Date().toISOString(),
       },
-      refundedOrderId: input.action === 'refund' ? input.orderId : undefined,
+      refundedOrderId,
     };
   }
 
@@ -537,8 +567,9 @@ export async function listBillingOverviewForAdmin() {
           subscriber_user_id: string;
           status: SubscriptionRecord['status'];
           current_period_start: string;
+          plans?: { code?: string } | null;
         }>
-      >('subscriptions?select=*&order=created_at.desc&limit=25', {
+      >('subscriptions?select=id,subscriber_user_id,status,current_period_start,plans(code)&order=created_at.desc&limit=25', {
         method: 'GET',
         useServiceRole: true,
       }),
@@ -553,7 +584,7 @@ export async function listBillingOverviewForAdmin() {
       orders: (ordersRes.data ?? []).map((o) => ({
         id: o.gateway_order_id,
         payerUserId: o.payer_user_id,
-        planCode: 'student-monthly' as const,
+        planCode: inferPlanCodeFromAmount(o.amount_paise),
         method: (o.gateway.includes('upi') ? 'upi' : 'card') as 'upi' | 'card',
         amountPaise: o.amount_paise,
         currency: 'INR' as const,
@@ -563,7 +594,7 @@ export async function listBillingOverviewForAdmin() {
       subscriptions: (subsRes.data ?? []).map((s) => ({
         id: s.id,
         userId: s.subscriber_user_id,
-        planCode: 'student-monthly' as const,
+        planCode: normalizePlanCode(s.plans?.code),
         status: s.status,
         activatedAt: s.current_period_start,
       })),

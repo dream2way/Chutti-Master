@@ -6,7 +6,22 @@ interface RateLimitBucket {
   resetAt: number;
 }
 
+const MAX_RATE_LIMIT_BUCKETS = 5000;
 const buckets = new Map<string, RateLimitBucket>();
+
+function pruneRateLimitBuckets(now: number): void {
+  if (buckets.size < MAX_RATE_LIMIT_BUCKETS) return;
+  for (const [key, bucket] of buckets) {
+    if (now >= bucket.resetAt) {
+      buckets.delete(key);
+    }
+  }
+  while (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (!oldestKey) break;
+    buckets.delete(oldestKey);
+  }
+}
 
 export interface RateLimitPolicy {
   keyPrefix: string;
@@ -15,12 +30,22 @@ export interface RateLimitPolicy {
 }
 
 export function getClientIdentifier(request: NextRequest): string {
+  const cfIp = request.headers.get('cf-connecting-ip')?.trim();
+  if (cfIp) return cfIp;
+
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  if (realIp) return realIp;
+
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    const firstIp = forwarded.split(',')[0]?.trim();
-    if (firstIp) return firstIp;
+    const ips = forwarded
+      .split(',')
+      .map((entry) => entry.trim())
+      .filter(Boolean);
+    const rightmostIp = ips[ips.length - 1];
+    if (rightmostIp) return rightmostIp;
   }
-  return request.headers.get('x-real-ip')?.trim() || 'local-client';
+  return 'local-client';
 }
 
 export function checkRateLimit(
@@ -32,6 +57,7 @@ export function checkRateLimit(
   const current = buckets.get(key);
 
   if (!current || now >= current.resetAt) {
+    pruneRateLimitBuckets(now);
     buckets.set(key, { count: 1, resetAt: now + policy.windowMs });
     return {
       allowed: true,

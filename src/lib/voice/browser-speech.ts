@@ -314,8 +314,16 @@ export async function speakBrowserSegments(
     return utterance;
   });
 
+  let started = false;
+  const notifyStart = () => {
+    if (!started && epoch === playbackEpoch) {
+      started = true;
+      options?.onStart?.();
+    }
+  };
+
   utterances[0].onstart = () => {
-    if (epoch === playbackEpoch) options?.onStart?.();
+    notifyStart();
   };
   utterances[utterances.length - 1].onend = () => {
     if (epoch === playbackEpoch) options?.onEnd?.();
@@ -324,7 +332,7 @@ export async function speakBrowserSegments(
     if (epoch === playbackEpoch) options?.onEnd?.();
   };
 
-  options?.onStart?.();
+  notifyStart();
   for (const utterance of utterances) {
     synth.speak(utterance);
   }
@@ -477,6 +485,13 @@ export async function playAudioSpeechWithFallback(
       );
 
       let playedAnyServerChunk = false;
+      let startedNotified = false;
+      const notifyStart = () => {
+        if (!startedNotified && epoch === playbackEpoch) {
+          startedNotified = true;
+          options?.onStart?.();
+        }
+      };
 
       for (let i = 0; i < chunkQueue.length; i += 1) {
         const blob = nextBlobPromise ? await nextBlobPromise : null;
@@ -488,7 +503,15 @@ export async function playAudioSpeechWithFallback(
           if (!playedAnyServerChunk) {
             break; // Server TTS unavailable -> fall back to browser Web Speech below
           }
-          continue;
+          // Speak any remaining chunks via browser Web Speech so later text is never silently dropped
+          const remainingRes = await speakBrowserSegments(chunkQueue.slice(i), {
+            ...options,
+            onStart: notifyStart,
+          });
+          return {
+            usedServerTts: true,
+            missingTamilVoice: remainingRes.missingTamilVoice,
+          };
         }
 
         // Pre-fetch next chunk while current chunk plays for gapless continuation
@@ -511,7 +534,7 @@ export async function playAudioSpeechWithFallback(
             };
 
             audio.onplay = () => {
-              if (epoch === playbackEpoch) options?.onStart?.();
+              notifyStart();
             };
             audio.onended = () => finish(epoch === playbackEpoch ? 'ended' : 'stopped');
             audio.onerror = () => finish('error');
@@ -519,7 +542,7 @@ export async function playAudioSpeechWithFallback(
               if (epoch !== playbackEpoch) finish('stopped');
             };
 
-            options?.onStart?.();
+            notifyStart();
             audio.play().catch(() => finish('autoplay_blocked'));
           },
         );

@@ -243,40 +243,107 @@ export async function transitionCatalogueWorkflow(
   requestId: string,
 ): Promise<TextbookCatalogueRow> {
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch(
+    const existingRes = await supabaseRestFetch<
+      Array<{
+        id: string;
+        class_level: ClassLevel;
+        medium: Medium;
+        subject_name: string;
+        edition: string;
+        workflow_status: CurriculumWorkflowStatus;
+        licence_status: LicenceStatus;
+        source_url?: string | null;
+      }>
+    >(`source_documents?select=*&id=eq.${encodeURIComponent(documentId)}&limit=1`, {
+      method: 'GET',
+      useServiceRole: true,
+    });
+    const existing = existingRes.data?.[0];
+    if (!existing) {
+      throw new NotFoundError('Curriculum entry not found.');
+    }
+
+    const nextLicence = input.licenceStatus ?? existing.licence_status;
+    if (input.workflowStatus === 'published' && nextLicence !== 'cleared') {
+      throw new BadRequestError(
+        'Cannot publish curriculum content until licence_status is verified as cleared.',
+      );
+    }
+
+    if (
+      existing.workflow_status !== input.workflowStatus &&
+      !VALID_TRANSITIONS[existing.workflow_status].includes(input.workflowStatus)
+    ) {
+      throw new BadRequestError(
+        `Invalid workflow transition from ${existing.workflow_status} to ${input.workflowStatus}.`,
+      );
+    }
+
+    const docRes = await supabaseRestFetch(
       `source_documents?id=eq.${encodeURIComponent(documentId)}`,
       {
         method: 'PATCH',
         useServiceRole: true,
         body: {
           workflow_status: input.workflowStatus,
-          ...(input.licenceStatus ? { licence_status: input.licenceStatus } : {}),
+          licence_status: nextLicence,
         },
       },
     );
-    if (input.workflowStatus === 'published') {
-      await supabaseRestFetch(
-        `curriculum_chunks?source_document_id=eq.${encodeURIComponent(documentId)}`,
-        {
-          method: 'PATCH',
-          useServiceRole: true,
-          body: {
-            workflow_status: 'published',
-            licence_status: 'cleared',
-          },
-        },
-      );
+    if (docRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to update curriculum workflow status in Supabase.');
     }
+
+    const chunkPatchRes = await supabaseRestFetch(
+      `curriculum_chunks?source_document_id=eq.${encodeURIComponent(documentId)}`,
+      {
+        method: 'PATCH',
+        useServiceRole: true,
+        body: {
+          workflow_status: input.workflowStatus,
+          licence_status: nextLicence,
+        },
+      },
+    );
+    if (chunkPatchRes.status >= 400) {
+      logServerEvent('warn', 'curriculum.chunks_sync_failed', {
+        requestId,
+        documentId,
+        status: chunkPatchRes.status,
+      });
+    }
+
     await supabaseRestFetch('curriculum_approvals', {
       method: 'POST',
       useServiceRole: true,
       body: {
         source_document_id: documentId,
         reviewer_user_id: reviewerUserId,
-        status: input.workflowStatus,
-        notes: input.decisionNotes ?? null,
+        from_status: existing.workflow_status,
+        to_status: input.workflowStatus,
+        decision_notes: input.decisionNotes ?? null,
       },
+    }).catch(() => undefined);
+
+    logServerEvent('info', 'curriculum.workflow_transitioned', {
+      requestId,
+      documentId,
+      reviewerUserId,
+      workflowStatus: input.workflowStatus,
+      licenceStatus: nextLicence,
+      provider: 'supabase',
     });
+
+    return {
+      id: existing.id,
+      classLevel: existing.class_level,
+      mediumLabel: existing.medium === 'tamil' ? 'Tamil' : 'English',
+      subject: existing.subject_name,
+      editionYear: existing.edition,
+      workflowStatus: input.workflowStatus,
+      licenceStatus: nextLicence,
+      sourceNote: input.decisionNotes || existing.source_url || 'Status updated',
+    };
   }
 
   assertLocalModeAllowed();
@@ -415,7 +482,7 @@ export async function uploadAndProcessCurriculumPdf(
   };
 
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('source_documents', {
+    const docInsertRes = await supabaseRestFetch('source_documents', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -431,8 +498,12 @@ export async function uploadAndProcessCurriculumPdf(
         workflow_status: 'review_required',
       },
     });
-    for (const page of pages) {
-      await supabaseRestFetch('curriculum_chunks', {
+    if (docInsertRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to persist curriculum source document in Supabase.');
+    }
+    for (let idx = 0; idx < pages.length; idx += 1) {
+      const page = pages[idx];
+      const chunkRes = await supabaseRestFetch('curriculum_chunks', {
         method: 'POST',
         useServiceRole: true,
         body: {
@@ -443,11 +514,15 @@ export async function uploadAndProcessCurriculumPdf(
           medium: input.medium,
           subject_name: input.subject,
           page_number: page.pageNumber,
+          chunk_index: idx + 1,
           content: page.text,
           licence_status: 'pending_verification',
           workflow_status: 'review_required',
         },
       });
+      if (chunkRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to persist extracted curriculum chunks in Supabase.');
+      }
     }
   } else {
     assertLocalModeAllowed();
@@ -507,6 +582,100 @@ export async function createNewTextbookEdition(
   reviewerUserId: string,
   requestId: string,
 ): Promise<{ previousRow: TextbookCatalogueRow; newEditionRow: TextbookCatalogueRow }> {
+  if (isSupabaseAdminConfigured()) {
+    const prevRes = await supabaseRestFetch<
+      Array<{
+        id: string;
+        board_code: string;
+        class_level: ClassLevel;
+        medium: Medium;
+        subject_name: string;
+        edition: string;
+        workflow_status: CurriculumWorkflowStatus;
+        licence_status: LicenceStatus;
+        source_url?: string | null;
+      }>
+    >(`source_documents?select=*&id=eq.${encodeURIComponent(documentId)}&limit=1`, {
+      method: 'GET',
+      useServiceRole: true,
+    });
+    const prev = prevRes.data?.[0];
+    if (!prev) {
+      throw new NotFoundError('Original curriculum entry not found.');
+    }
+    if (prev.edition === input.editionYear) {
+      throw new BadRequestError('New edition year must differ from the existing edition.');
+    }
+
+    let prevWorkflowStatus = prev.workflow_status;
+    if (input.archivePrevious && prev.workflow_status === 'published') {
+      prevWorkflowStatus = 'archived';
+      await supabaseRestFetch(`source_documents?id=eq.${encodeURIComponent(prev.id)}`, {
+        method: 'PATCH',
+        useServiceRole: true,
+        body: { workflow_status: 'archived' },
+      });
+      await supabaseRestFetch(`curriculum_chunks?source_document_id=eq.${encodeURIComponent(prev.id)}`, {
+        method: 'PATCH',
+        useServiceRole: true,
+        body: { workflow_status: 'archived' },
+      });
+    }
+
+    const newId = randomUUID();
+    const insertRes = await supabaseRestFetch('source_documents', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        id: newId,
+        board_code: prev.board_code || 'TN_STATE',
+        academic_year: input.editionYear,
+        class_level: prev.class_level,
+        medium: prev.medium,
+        subject_name: prev.subject_name,
+        edition: input.editionYear,
+        source_url: prev.source_url ?? null,
+        licence_status: 'pending_verification',
+        workflow_status: 'draft',
+      },
+    });
+    if (insertRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to create new textbook edition in Supabase.');
+    }
+
+    logServerEvent('info', 'curriculum.edition_created', {
+      requestId,
+      previousDocumentId: prev.id,
+      newDocumentId: newId,
+      editionYear: input.editionYear,
+      reviewerUserId,
+      provider: 'supabase',
+    });
+
+    return {
+      previousRow: {
+        id: prev.id,
+        classLevel: prev.class_level,
+        mediumLabel: prev.medium === 'tamil' ? 'Tamil' : 'English',
+        subject: prev.subject_name,
+        editionYear: prev.edition,
+        workflowStatus: prevWorkflowStatus,
+        licenceStatus: prev.licence_status,
+        sourceNote: prev.source_url || 'Previous edition preserved',
+      },
+      newEditionRow: {
+        id: newId,
+        classLevel: prev.class_level,
+        mediumLabel: prev.medium === 'tamil' ? 'Tamil' : 'English',
+        subject: prev.subject_name,
+        editionYear: input.editionYear,
+        workflowStatus: 'draft',
+        licenceStatus: 'pending_verification',
+        sourceNote: `New edition (${input.editionYear}) branched from ${prev.edition}; old edition preserved.`,
+      },
+    };
+  }
+
   assertLocalModeAllowed();
   seedLocalCurriculum();
 
@@ -560,7 +729,9 @@ export async function retrievePermittedChunks(params: {
 }): Promise<{ chunks: CurriculumChunkRecord[]; citations: SourceCitation[] }> {
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
   let candidates: CurriculumChunkRecord[] = [];
-  const queryEmbedding = await generateEmbedding(`${params.subject} ${params.question}`);
+  const queryText = `${params.subject} ${params.question}`;
+  const queryEmbedding = await generateEmbedding(queryText);
+  const localQueryEmbedding = computeDeterministicEmbedding(queryText);
 
   if (isSupabaseAdminConfigured()) {
     const res = await supabaseRestFetch<
@@ -634,9 +805,11 @@ export async function retrievePermittedChunks(params: {
     .map((chunk) => {
       const vec =
         chunk.embedding ?? computeDeterministicEmbedding(`${chunk.chapterTitle} ${chunk.content}`);
+      const activeQueryVec =
+        vec.length === queryEmbedding.length ? queryEmbedding : localQueryEmbedding;
       return {
         chunk,
-        similarity: cosineSimilarity(queryEmbedding, vec),
+        similarity: cosineSimilarity(activeQueryVec, vec),
       };
     })
     .sort((a, b) => b.similarity - a.similarity)

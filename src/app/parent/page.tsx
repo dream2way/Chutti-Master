@@ -57,6 +57,12 @@ export default function ParentPortalPage() {
   const [reportPeriod, setReportPeriod] = useState<'weekly' | 'monthly'>('weekly');
   const [childReport, setChildReport] = useState<ChildReport | null>(null);
   const [whatsappConsented, setWhatsappConsented] = useState(false);
+  const [notifPrefs, setNotifPrefs] = useState({
+    inAppEnabled: true,
+    emailEnabled: true,
+    whatsappConsented: false,
+    pushEnabled: false,
+  });
   const [planName, setPlanName] = useState('Free Starter Plan');
   const [subscriptionStatus, setSubscriptionStatus] = useState<'active' | 'cancelled' | 'expired'>('active');
   const [reviewTarget, setReviewTarget] = useState<ProfileChangeRequestRecord | null>(null);
@@ -105,10 +111,24 @@ export default function ParentPortalPage() {
       if (notifRes.ok) {
         const notifJson = (await notifRes.json()) as {
           ok: boolean;
-          data?: { preferences: { whatsappConsented: boolean } };
+          data?: {
+            preferences: {
+              inAppEnabled?: boolean;
+              emailEnabled?: boolean;
+              whatsappConsented: boolean;
+              pushEnabled?: boolean;
+            };
+          };
         };
         if (notifJson.ok && notifJson.data) {
-          setWhatsappConsented(notifJson.data.preferences.whatsappConsented);
+          const prefs = {
+            inAppEnabled: notifJson.data.preferences.inAppEnabled ?? true,
+            emailEnabled: notifJson.data.preferences.emailEnabled ?? true,
+            whatsappConsented: notifJson.data.preferences.whatsappConsented,
+            pushEnabled: notifJson.data.preferences.pushEnabled ?? false,
+          };
+          setNotifPrefs(prefs);
+          setWhatsappConsented(prefs.whatsappConsented);
         }
       }
     } catch {
@@ -147,17 +167,17 @@ export default function ParentPortalPage() {
   const totalPending = children.reduce((acc, c) => acc + c.pendingRequests.length, 0);
 
   async function toggleWhatsAppConsent(nextVal: boolean) {
+    const nextPrefs = {
+      ...notifPrefs,
+      whatsappConsented: nextVal,
+    };
     const res = await fetch('/api/v1/notifications/preferences', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        inAppEnabled: true,
-        emailEnabled: true,
-        whatsappConsented: nextVal,
-        pushEnabled: false,
-      }),
+      body: JSON.stringify(nextPrefs),
     });
     if (res.ok) {
+      setNotifPrefs(nextPrefs);
       setWhatsappConsented(nextVal);
       setBanner({
         tone: 'success',

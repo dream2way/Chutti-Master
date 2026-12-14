@@ -82,7 +82,8 @@ INSERT INTO public.plans (code, name, audience, billing_interval, price_inr, act
 VALUES
   ('free-starter', 'Free Starter Plan', 'free', 'free', 0, true),
   ('student-monthly', 'Student Plus Monthly', 'student', 'monthly', 299, true),
-  ('parent-yearly', 'Family Annual Plan', 'parent', 'yearly', 2999, true)
+  ('parent-yearly', 'Family Annual Plan', 'parent', 'yearly', 2999, true),
+  ('school-annual', 'School Campus Annual', 'school', 'yearly', 24999, true)
 ON CONFLICT (code) DO NOTHING;
 
 -- Pilot Curriculum Sample (one published & licence-cleared open-license sample, one pending review)

@@ -17,6 +17,6 @@ export const POST = withApiHandler(async (request, { requestId }) => {
   const session = await requireRequestSession(request);
   assertPermission(session, 'school:manage_members');
   const body = await parseJsonBody(request, schoolMemberActionSchema);
-  const member = manageSchoolMember(session, body, requestId);
+  const member = await manageSchoolMember(session, body, requestId);
   return jsonSuccess({ member }, { status: 200, requestId });
 });

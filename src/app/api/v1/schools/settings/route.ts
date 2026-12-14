@@ -7,6 +7,6 @@ export const PATCH = withApiHandler(async (request, { requestId }) => {
   const session = await requireRequestSession(request);
   assertPermission(session, 'school:manage_members');
   const body = await parseJsonBody(request, schoolSettingsSchema);
-  const settings = updateSchoolSettings(session, body, requestId);
+  const settings = await updateSchoolSettings(session, body, requestId);
   return jsonSuccess({ settings }, { status: 200, requestId });
 });

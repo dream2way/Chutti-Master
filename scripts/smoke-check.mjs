@@ -1,4 +1,6 @@
 import { spawn } from 'child_process';
+import { existsSync } from 'fs';
+import { join } from 'path';
 
 const PORT = Number(process.env.SMOKE_PORT || 3108);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
@@ -18,6 +20,13 @@ async function waitForHealth(timeoutMs = 20000) {
 }
 
 async function run() {
+  const buildIdPath = join(process.cwd(), '.next', 'BUILD_ID');
+  if (!existsSync(buildIdPath)) {
+    throw new Error(
+      'Production build not found (.next/BUILD_ID missing). Run "npm run build" before running smoke-check.',
+    );
+  }
+
   const server = spawn(
     process.execPath,
     ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)],
@@ -96,7 +105,9 @@ async function run() {
       `Smoke verification passed: ${publicRoutes.length} public pages, ${protectedRoutes.length} portal gates, ${protectedApis.length} API gates, 25/25 concurrent load probes.`,
     );
   } finally {
-    server.kill('SIGTERM');
+    if (!server.killed) {
+      server.kill(process.platform === 'win32' ? undefined : 'SIGTERM');
+    }
   }
 }
 

@@ -92,9 +92,9 @@ export default function PrincipalPortalPage() {
   async function loadDashboard() {
     setLoading(true);
     try {
-      const [dashRes, reportsRes] = await Promise.all([
+      const [dashRes, sessionRes] = await Promise.all([
         fetch('/api/v1/schools/dashboard', { cache: 'no-store' }),
-        fetch('/api/v1/schools/reports', { cache: 'no-store' }),
+        fetch('/api/v1/auth/session', { cache: 'no-store' }),
       ]);
       const json = (await dashRes.json()) as {
         ok: boolean;
@@ -119,19 +119,34 @@ export default function PrincipalPortalPage() {
         setAlerts(json.data.principalAlerts ?? []);
       }
 
-      const repJson = (await reportsRes.json()) as {
-        ok: boolean;
-        data?: {
-          aiLearningReports: Array<{
-            period: string;
-            totalTutorSessions: number;
-            slowModeUsagePercent: number;
-            groundedCitationRate: string;
-          }>;
+      let canReadReports = false;
+      if (sessionRes.ok) {
+        const sessionJson = (await sessionRes.json()) as {
+          ok?: boolean;
+          data?: { user?: { roles?: string[] } | null };
         };
-      };
-      if (reportsRes.ok && repJson.ok && repJson.data) {
-        setAiReportsSummary(repJson.data.aiLearningReports);
+        const roles = sessionJson.data?.user?.roles ?? [];
+        canReadReports = roles.includes('principal') || roles.includes('super_admin');
+      }
+
+      if (canReadReports) {
+        const reportsRes = await fetch('/api/v1/schools/reports', { cache: 'no-store' });
+        if (reportsRes.ok) {
+          const repJson = (await reportsRes.json()) as {
+            ok: boolean;
+            data?: {
+              aiLearningReports: Array<{
+                period: string;
+                totalTutorSessions: number;
+                slowModeUsagePercent: number;
+                groundedCitationRate: string;
+              }>;
+            };
+          };
+          if (repJson.ok && repJson.data) {
+            setAiReportsSummary(repJson.data.aiLearningReports);
+          }
+        }
       }
     } catch {
       setBanner({ tone: 'danger', text: 'Unable to load school dashboard.' });

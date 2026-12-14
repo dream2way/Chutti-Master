@@ -258,6 +258,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   async function handleSignOut() {
     await fetch('/api/v1/auth/logout', { method: 'POST' });
     setSessionUser(null);
+    setNotifications(INITIAL_NOTIFICATIONS);
     router.push('/login');
     router.refresh();
   }
@@ -309,7 +310,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const drawer = drawerRef.current;
     const scroller = scrollerRef.current;
     if (!drawer || !scroller) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      scroller.offsetWidth === 0
+    ) {
       drawer.close();
       setDrawerOpen(false);
       return;
@@ -368,6 +372,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ref={drawerRef}
         id={drawerId}
         aria-label="Navigation menu"
+        onClose={() => setDrawerOpen(false)}
         onCancel={(e) => {
           if (e.cancelable) {
             e.preventDefault();
@@ -490,8 +495,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {sessionUser ? (
               <Link
                 href={sessionUser.homeHref}
-                aria-label={`${sessionUser.fullName} (${ROLE_PORTAL_META[sessionUser.roles[0]].label})`}
-                title={`${sessionUser.fullName} · ${ROLE_PORTAL_META[sessionUser.roles[0]].label}`}
+                aria-label={`${sessionUser.fullName} (${ROLE_PORTAL_META[sessionUser.roles[0]]?.label ?? 'Member'})`}
+                title={`${sessionUser.fullName} · ${ROLE_PORTAL_META[sessionUser.roles[0]]?.label ?? 'Member'}`}
                 className="grid h-10 w-10 place-items-center rounded-full bg-[var(--blue-badge)] text-xs font-extrabold text-[var(--blue)]"
               >
                 {sessionUser.fullName

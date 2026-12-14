@@ -1,9 +1,11 @@
 import { getServerEnv, isOpenAiConfigured } from '@/config/env';
 import type { ClassLevel, Medium, TutorMode } from '@/types/domain';
 import type { CurriculumChunkRecord } from '@/modules/curriculum/repository';
+import { getPlatformAiConfig } from '@/modules/admin/admin-service';
 import {
   buildEnglishCoachPrompt,
   parseEnglishCoachingJson,
+  splitTamilAndEnglish,
   type EnglishCoachingParams,
   type GeminiEnglishCoachingResult,
 } from './gemini';
@@ -11,6 +13,7 @@ import { buildTutorSystemPrompt } from './prompt-builder';
 
 export interface OpenAiTutorCompletion {
   replyText: string;
+  tamilPart?: string;
   modelName: string;
   promptTokens: number;
   completionTokens: number;
@@ -32,6 +35,7 @@ export async function generateOpenAiTutorResponse(params: {
   }
 
   const env = getServerEnv();
+  const aiConfig = getPlatformAiConfig();
   const modelName = 'gpt-4o-mini';
   const systemPrompt = buildTutorSystemPrompt(params);
 
@@ -44,7 +48,7 @@ export async function generateOpenAiTutorResponse(params: {
     body: JSON.stringify({
       model: modelName,
       temperature: 0.4,
-      max_tokens: 500,
+      max_tokens: Math.max(aiConfig.maxTokensPerTurn, 700),
       messages: [
         { role: 'system', content: systemPrompt },
         { role: 'user', content: `Subject: ${params.subject}\nQuestion: ${params.question}` },
@@ -61,17 +65,19 @@ export async function generateOpenAiTutorResponse(params: {
     usage?: { prompt_tokens?: number; completion_tokens?: number };
   };
 
-  const replyText = data.choices?.[0]?.message?.content?.trim();
-  if (!replyText) {
+  const rawText = data.choices?.[0]?.message?.content?.trim();
+  if (!rawText) {
     throw new Error('OpenAI returned an empty response.');
   }
 
   const promptTokens = data.usage?.prompt_tokens ?? 0;
   const completionTokens = data.usage?.completion_tokens ?? 0;
   const estimatedCostInr = Number(((promptTokens * 0.000015 + completionTokens * 0.00006)).toFixed(4));
+  const { replyText, tamilPart } = splitTamilAndEnglish(rawText);
 
   return {
-    replyText,
+    replyText: replyText || tamilPart || rawText,
+    tamilPart,
     modelName,
     promptTokens,
     completionTokens,

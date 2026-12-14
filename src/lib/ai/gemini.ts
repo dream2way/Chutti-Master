@@ -43,7 +43,7 @@ function isEnglishProseLine(line: string): boolean {
   return englishWords.length >= 3;
 }
 
-function splitTamilAndEnglish(rawText: string): { replyText: string; tamilPart?: string } {
+export function splitTamilAndEnglish(rawText: string): { replyText: string; tamilPart?: string } {
   const cleaned = cleanDisplayFormatting(rawText);
 
   // 1. Prefer explicit [தமிழ்] / [English] section markers when present
@@ -188,7 +188,7 @@ export async function generateGeminiTutorResponse(params: {
       textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
       continue;
     }
-    if (attemptRes.ok || attemptRes.status !== 503) {
+    if (attemptRes.ok || ![404, 500, 502, 503].includes(attemptRes.status)) {
       break;
     }
   }
@@ -246,65 +246,95 @@ export async function generateGeminiHomeworkResponse(params: {
   }
 
   const env = getServerEnv();
-  const modelName = env.geminiModel || 'gemini-3.8-flash';
+  const primaryModel = env.geminiModel || 'gemini-3.8-flash';
+  const homeworkModels = Array.from(
+    new Set([
+      primaryModel,
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+    ]),
+  );
   const gradeLabel = params.classLevel === 'UKG' ? 'UKG' : `Class ${params.classLevel}`;
   const cleanBase64 = params.base64Data.replace(/^data:[^;]+;base64,/, '');
+  const now = Date.now();
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [
-            {
-              text: `You are Chutti Master AI helping a ${gradeLabel} (${params.medium} medium) student with a homework photo in ${params.subject}. Only answer if the question fits ${gradeLabel} ${params.subject}; otherwise politely refuse as outside ${gradeLabel} studies. Explain step by step using hint-first encouragement and do not fabricate textbook citations.`,
-            },
-          ],
-        },
-        contents: [
-          {
-            role: 'user',
+  for (const modelName of homeworkModels) {
+    if ((textRateLimitedUntil.get(modelName) ?? 0) > now) {
+      continue;
+    }
+
+    const genConfig: Record<string, unknown> = {
+      temperature: 0.3,
+      maxOutputTokens: 1500,
+    };
+    if (!modelName.includes('flash-lite') && !modelName.includes('preview')) {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: {
             parts: [
               {
-                text:
-                  params.promptNote ||
-                  'Please extract this homework question and guide me step by step.',
-              },
-              {
-                inlineData: {
-                  mimeType: params.mimeType,
-                  data: cleanBase64,
-                },
+                text: `You are Chutti Master AI helping a ${gradeLabel} (${params.medium} medium) student with a homework photo in ${params.subject}. Only answer if the question fits ${gradeLabel} ${params.subject}; otherwise politely refuse as outside ${gradeLabel} studies. Explain step by step using hint-first encouragement and do not fabricate textbook citations.`,
               },
             ],
           },
-        ],
-        generationConfig: {
-          temperature: 0.3,
-          maxOutputTokens: 1500,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
-    },
-  );
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text:
+                    params.promptNote ||
+                    'Please extract this homework question and guide me step by step.',
+                },
+                {
+                  inlineData: {
+                    mimeType: params.mimeType,
+                    data: cleanBase64,
+                  },
+                },
+              ],
+            },
+          ],
+          generationConfig: genConfig,
+        }),
+      },
+    );
 
-  if (!response.ok) {
-    return null;
+    if (response.status === 429) {
+      textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
+      continue;
+    }
+    if (!response.ok) {
+      if ([404, 500, 502, 503].includes(response.status)) {
+        continue;
+      }
+      return null;
+    }
+
+    const data = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> };
+      }>;
+    };
+    const extracted =
+      data.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text ?? '')
+        .join('')
+        .trim() || null;
+    if (extracted) {
+      return extracted;
+    }
   }
 
-  const data = (await response.json()) as {
-    candidates?: Array<{
-      content?: { parts?: Array<{ text?: string }> };
-    }>;
-  };
-  return (
-    data.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
-      .join('')
-      .trim() || null
-  );
+  return null;
 }
 
 function wrapPcmAsWav(pcmBuffer: Buffer, sampleRate = 24000): Buffer {
@@ -497,59 +527,85 @@ export async function transcribeWithGeminiAudio(params: {
   }
 
   const env = getServerEnv();
-  const modelName = env.geminiModel || 'gemini-3.8-flash';
+  const primaryModel = env.geminiModel || 'gemini-3.8-flash';
+  const sttModels = Array.from(
+    new Set([
+      primaryModel,
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+    ]),
+  );
   const langHint =
     params.language === 'ta' || params.language === 'ta-in'
       ? 'The student is speaking primarily in Tamil (possibly with English study terms).'
       : params.language === 'en' || params.language === 'en-in'
         ? 'The student is speaking in English.'
         : 'The student may speak in Tamil, English, or mixed Tamil-English.';
+  const now = Date.now();
 
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [
-              {
-                text: `Transcribe the student's spoken school question verbatim. ${langHint} Return only the exact transcript text with no extra labels or commentary.`,
-              },
-              {
-                inlineData: {
-                  mimeType: params.mimeType || 'audio/webm',
-                  data: params.audioBuffer.toString('base64'),
+  for (const modelName of sttModels) {
+    if ((textRateLimitedUntil.get(modelName) ?? 0) > now) {
+      continue;
+    }
+
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                {
+                  text: `Transcribe the student's spoken school question verbatim. ${langHint} Return only the exact transcript text with no extra labels or commentary.`,
                 },
-              },
-            ],
+                {
+                  inlineData: {
+                    mimeType: params.mimeType || 'audio/webm',
+                    data: params.audioBuffer.toString('base64'),
+                  },
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            maxOutputTokens: 300,
           },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 300,
-        },
-      }),
-    },
-  );
+        }),
+      },
+    );
 
-  if (!response.ok) {
-    return null;
+    if (response.status === 429) {
+      textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
+      continue;
+    }
+    if (!response.ok) {
+      if ([404, 500, 502, 503].includes(response.status)) {
+        continue;
+      }
+      return null;
+    }
+
+    const data = (await response.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string }> };
+      }>;
+    };
+    const transcript =
+      data.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text ?? '')
+        .join('')
+        .trim() || null;
+    if (transcript) {
+      return transcript;
+    }
   }
 
-  const data = (await response.json()) as {
-    candidates?: Array<{
-      content?: { parts?: Array<{ text?: string }> };
-    }>;
-  };
-  return (
-    data.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
-      .join('')
-      .trim() || null
-  );
+  return null;
 }
 
 export type EnglishPracticeTrack = 'speaking' | 'pronunciation' | 'vocabulary' | 'grammar';
@@ -705,7 +761,7 @@ export async function generateGeminiEnglishFeedback(
         continue;
       }
       if (!attemptRes.ok) {
-        if (attemptRes.status === 503) {
+        if ([404, 500, 502, 503].includes(attemptRes.status)) {
           continue;
         }
         return null;

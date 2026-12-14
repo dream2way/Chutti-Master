@@ -123,9 +123,11 @@ export async function getStudentProgressSnapshot(
   const curriculum = getEligibleSubjectsForProfile(profileData.profile);
 
   const subjects = curriculum.subjects.map((sub) => {
-    const baseCompleted = sub.chapters.filter((ch) => ch.completed || completedSet.has(ch.id)).length;
     const total = Math.max(sub.chaptersTotal, sub.chapters.length, 1);
-    const completed = Math.min(total, Math.max(baseCompleted, sub.chaptersCompleted));
+    const completed = Math.min(
+      total,
+      sub.chapters.filter((ch) => completedSet.has(ch.id)).length,
+    );
     const progressPercent = Math.min(100, Math.round((completed / total) * 100));
     return {
       id: sub.id,

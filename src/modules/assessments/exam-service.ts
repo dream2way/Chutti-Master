@@ -792,6 +792,9 @@ export async function submitExamAttempt(
     pendingTeacherReview = true;
     submission.status = 'submitted';
     const aiSuggestedDescriptive = descriptiveAnswers.reduce((acc, d) => {
+      if (!d.studentAnswer || d.studentAnswer === '(No written response)') {
+        return acc;
+      }
       const words = d.studentAnswer.split(/\s+/).filter(Boolean).length;
       return acc + (words >= 6 ? Math.max(1, d.maxMarks - 1) : 1);
     }, 0);
@@ -992,6 +995,22 @@ export async function approveTeacherGradingReview(
   }
   if (!review) throw new NotFoundError('Grading review item not found.');
 
+  const linkedSubmission = fromDb ? await loadExamSubmission(review.submissionId) : null;
+  const localSubmission = examSubmissions.get(review.submissionId);
+  const matchedPaper = examPapers.find((paper) => paper.id === review?.examId);
+  const paperTotalMarks = matchedPaper
+    ? matchedPaper.questions.reduce((sum, q) => sum + q.marks, 0)
+    : undefined;
+  const maxAllowedScore =
+    linkedSubmission?.submission.totalMaxScore ??
+    localSubmission?.totalMaxScore ??
+    paperTotalMarks ??
+    100;
+
+  if (input.finalScore > maxAllowedScore) {
+    throw new BadRequestError(`Score must be between 0 and ${maxAllowedScore}.`);
+  }
+
   review.status = 'approved';
   review.finalScore = input.finalScore;
   review.teacherNotes = input.teacherNotes;
@@ -1009,7 +1028,6 @@ export async function approveTeacherGradingReview(
       },
     );
 
-    const linkedSubmission = await loadExamSubmission(review.submissionId);
     if (linkedSubmission?.fromDb) {
       linkedSubmission.submission.status = 'graded';
       linkedSubmission.submission.finalScore = input.finalScore;
@@ -1025,7 +1043,6 @@ export async function approveTeacherGradingReview(
     }
   }
 
-  const localSubmission = examSubmissions.get(review.submissionId);
   if (localSubmission) {
     localSubmission.status = 'graded';
     localSubmission.finalScore = input.finalScore;

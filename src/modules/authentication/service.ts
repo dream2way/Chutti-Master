@@ -250,7 +250,7 @@ export async function registerAccount(
 
     const userId = signupRes.data.user.id;
     if (isSupabaseAdminConfigured()) {
-      await supabaseRestFetch('profiles', {
+      await supabaseRestFetch('profiles?on_conflict=id', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=merge-duplicates',
@@ -260,7 +260,7 @@ export async function registerAccount(
           email: normalizedEmail,
         },
       });
-      await supabaseRestFetch('user_roles', {
+      await supabaseRestFetch('user_roles?on_conflict=user_id,role', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=ignore-duplicates',
@@ -270,6 +270,18 @@ export async function registerAccount(
         },
       });
       if (role === 'student') {
+        await supabaseRestFetch('student_profiles?on_conflict=user_id', {
+          method: 'POST',
+          useServiceRole: true,
+          prefer: 'resolution=ignore-duplicates',
+          body: {
+            user_id: userId,
+            board_code: 'TN_STATE',
+            academic_year: '2026-27',
+            class_level: '8',
+            medium: 'english',
+          },
+        });
         await supabaseRestFetch('consent_records', {
           method: 'POST',
           useServiceRole: true,
@@ -555,8 +567,8 @@ export async function createAccountInvitation(
         'School leaders may only invite teachers or school admins within their own school.',
       );
     }
-    const { resolveUserSchoolId } = await import('@/modules/schools/school-service');
-    const actorSchoolId = resolveUserSchoolId(actor);
+    const { resolveSchoolIdForSession } = await import('@/modules/schools/school-service');
+    const actorSchoolId = await resolveSchoolIdForSession(actor);
     if (input.schoolId && input.schoolId !== actorSchoolId) {
       throw new ForbiddenError('Cannot issue invitations for another school tenant.');
     }
@@ -676,8 +688,8 @@ export async function listAccountInvitations(
 
   let actorSchoolId: string | undefined;
   if (!isSuperAdmin) {
-    const { resolveUserSchoolId } = await import('@/modules/schools/school-service');
-    actorSchoolId = resolveUserSchoolId(actor);
+    const { resolveSchoolIdForSession } = await import('@/modules/schools/school-service');
+    actorSchoolId = await resolveSchoolIdForSession(actor);
   }
 
   if (isSupabaseAdminConfigured()) {
@@ -764,13 +776,13 @@ export async function acceptAccountInvitation(
 
     const userId = signupRes.data.user.id;
     await Promise.all([
-      supabaseRestFetch('profiles', {
+      supabaseRestFetch('profiles?on_conflict=id', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=merge-duplicates',
         body: { id: userId, full_name: input.fullName.trim(), email: inv.email },
       }),
-      supabaseRestFetch('user_roles', {
+      supabaseRestFetch('user_roles?on_conflict=user_id,role', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=ignore-duplicates',
@@ -792,7 +804,7 @@ export async function acceptAccountInvitation(
         inv.target_role === 'school_admin' ||
         inv.target_role === 'teacher')
     ) {
-      await supabaseRestFetch('school_members', {
+      await supabaseRestFetch('school_members?on_conflict=school_id,user_id,member_role', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=ignore-duplicates',
