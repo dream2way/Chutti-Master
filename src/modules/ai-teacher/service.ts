@@ -2,7 +2,11 @@ import { randomUUID } from 'crypto';
 import type { ClassLevel, SourceCitation, TutorMode } from '@/types/domain';
 import type { SessionPayload } from '@/lib/auth/session';
 import { isSupabaseAdminConfigured } from '@/config/env';
-import { checkGradeAndStudyScope } from '@/lib/ai/grade-scope';
+import {
+  checkGradeAndStudyScope,
+  inferSubjectFromQuestion,
+  isAutoSubject,
+} from '@/lib/ai/grade-scope';
 import type { TutorResponseStyle } from '@/lib/ai/prompt-builder';
 import { generateGeminiTutorResponse } from '@/lib/ai/gemini';
 import { generateOpenAiTutorResponse } from '@/lib/ai/openai';
@@ -212,6 +216,21 @@ function deduplicateCitations(list: SourceCitation[]): SourceCitation[] {
   return out;
 }
 
+export function isPoemTeachingRequest(question: string): boolean {
+  const q = question.trim();
+  if (!/\b(poem|poetry|sonnet|stanzas?)\b|கவிதை|செய்யுள்|திருக்குறள்/i.test(q)) {
+    return false;
+  }
+  if (
+    /(__+|\.\.\.|who is the poet|who wrote|rhyme scheme|rhyming word|poetic device|figure of speech|alliteration|metaphor|simile|personification|repetition|oxymoron|hyperbole|glossary|meaning of|what does the word|whom does|why did|how many lines|one mark|two mark|mcq|choose the correct|fill in)/i.test(
+      q,
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export async function askAiTeacher(
   session: SessionPayload,
   input: {
@@ -319,10 +338,20 @@ export async function askAiTeacher(
     };
   }
 
+  let resolvedSubject = effectiveSubject;
+  if (isAutoSubject(resolvedSubject)) {
+    resolvedSubject =
+      inferSubjectFromQuestion(effectiveQuestion, gradeScope.eligibleSubjects) ?? resolvedSubject;
+  }
+
   const effectiveMode: TutorMode =
     profile.preferences.slowLearningMode && input.mode === 'simple' ? 'slow' : input.mode;
+  const poemFirst = isPoemTeachingRequest(effectiveQuestion);
   const responseStyle: TutorResponseStyle =
-    isFollowUpExplain || effectiveMode === 'hint_first' || effectiveMode === 'practice'
+    isFollowUpExplain ||
+    poemFirst ||
+    effectiveMode === 'hint_first' ||
+    effectiveMode === 'practice'
       ? 'full_explanation'
       : 'answer_first';
 
@@ -333,46 +362,84 @@ export async function askAiTeacher(
         academicYear: profile.academicYear,
         classLevel: profile.classLevel,
         medium: profile.medium,
-        subject: effectiveSubject,
+        subject: resolvedSubject,
         question: effectiveQuestion,
+        eligibleSubjects: gradeScope.eligibleSubjects,
       }),
       findMatchingKnowledgeConcept({
         boardCode: profile.boardCode,
         academicYear: profile.academicYear,
         classLevel: profile.classLevel,
         medium: profile.medium,
-        subject: effectiveSubject,
+        subject: resolvedSubject,
         question: effectiveQuestion,
+        eligibleSubjects: gradeScope.eligibleSubjects,
       }),
     ]);
 
-  const chunks = matchedConcept
-    ? [
-        {
-          id: `concept-${matchedConcept.concept.conceptSlug}`,
-          sourceDocumentId: matchedConcept.sourceDocumentId,
-          textbookTitle: matchedConcept.textbookTitle,
-          edition: profile.academicYear,
-          chapterTitle: `${matchedConcept.concept.chapterTitleTa} — ${matchedConcept.concept.conceptTitleTa}`,
-          pageNumber: matchedConcept.concept.pageStart,
-          licenceStatus: 'cleared' as const,
-          workflowStatus: 'published' as const,
-          boardCode: profile.boardCode,
-          academicYear: profile.academicYear,
-          classLevel: profile.classLevel,
-          medium: profile.medium,
-          subjectName: effectiveSubject,
-          content: [
-            matchedConcept.concept.explanationTa,
-            matchedConcept.concept.workedExampleTa,
-            matchedConcept.concept.explanationEn,
-            matchedConcept.concept.workedExampleEn,
-          ]
-            .filter(Boolean)
-            .join('\n\n'),
-        },
-        ...retrievedChunks,
-      ]
+  if (isAutoSubject(resolvedSubject)) {
+    resolvedSubject =
+      matchedConcept?.concept.subjectName ??
+      retrievedChunks[0]?.subjectName ??
+      'All Subjects';
+  }
+
+  const promptSubject = isAutoSubject(resolvedSubject) ? 'All Grade Subjects' : resolvedSubject;
+  const isEnglishSubject = resolvedSubject.trim().toLowerCase() === 'english';
+  const explicitlyRequestedTamil =
+    /[\u0B80-\u0BFF]/.test(input.question) ||
+    /[\u0B80-\u0BFF]/.test(effectiveQuestion) ||
+    /\b(in tamil|tamil meaning|explain in tamil|tamil la)\b/i.test(input.question);
+  const useEnglishOnlyForSubject = isEnglishSubject && !explicitlyRequestedTamil;
+  const effectivePreferredLanguage: 'Tamil + English' | 'Tamil' | 'English' =
+    useEnglishOnlyForSubject
+      ? 'English'
+      : profile.preferences.preferredExplanationLanguage;
+  const effectiveMedium = isEnglishSubject ? 'english' : profile.medium;
+  const wantsTamil = useEnglishOnlyForSubject
+    ? false
+    : profile.preferences.preferredExplanationLanguage !== 'English' || explicitlyRequestedTamil;
+
+  const conceptChunk = matchedConcept
+    ? {
+        id: `concept-${matchedConcept.concept.conceptSlug}`,
+        sourceDocumentId: matchedConcept.sourceDocumentId,
+        textbookTitle: matchedConcept.textbookTitle,
+        edition: profile.academicYear,
+        chapterTitle: useEnglishOnlyForSubject
+          ? `${matchedConcept.concept.chapterTitleEn} — ${matchedConcept.concept.conceptTitleEn}`
+          : `${matchedConcept.concept.chapterTitleTa} — ${matchedConcept.concept.conceptTitleTa}`,
+        pageNumber: matchedConcept.concept.pageStart,
+        licenceStatus: 'cleared' as const,
+        workflowStatus: 'published' as const,
+        boardCode: profile.boardCode,
+        academicYear: profile.academicYear,
+        classLevel: profile.classLevel,
+        medium: effectiveMedium,
+        subjectName: resolvedSubject,
+        content: useEnglishOnlyForSubject
+          ? [
+              matchedConcept.concept.explanationEn,
+              matchedConcept.concept.workedExampleEn,
+              matchedConcept.concept.quickCheckEn,
+            ]
+              .filter(Boolean)
+              .join('\n\n')
+          : [
+              matchedConcept.concept.explanationTa,
+              matchedConcept.concept.workedExampleTa,
+              matchedConcept.concept.explanationEn,
+              matchedConcept.concept.workedExampleEn,
+            ]
+              .filter(Boolean)
+              .join('\n\n'),
+      }
+    : null;
+
+  const chunks = conceptChunk
+    ? poemFirst && retrievedChunks.length > 0
+      ? [...retrievedChunks, conceptChunk]
+      : [conceptChunk, ...retrievedChunks]
     : retrievedChunks;
 
   const rawCitations =
@@ -384,7 +451,9 @@ export async function askAiTeacher(
                   sourceDocumentId: matchedConcept.sourceDocumentId,
                   textbookTitle: matchedConcept.textbookTitle,
                   edition: profile.academicYear,
-                  chapterTitle: matchedConcept.concept.chapterTitleTa,
+                  chapterTitle: useEnglishOnlyForSubject
+                    ? matchedConcept.concept.chapterTitleEn
+                    : matchedConcept.concept.chapterTitleTa,
                   pageNumber: matchedConcept.concept.pageStart,
                   licenceStatus: 'cleared' as const,
                 },
@@ -412,20 +481,21 @@ export async function askAiTeacher(
   try {
     const geminiCompletion = await generateGeminiTutorResponse({
       question: effectiveQuestion,
-      subject: effectiveSubject,
+      subject: promptSubject,
       mode: effectiveMode,
       classLevel: profile.classLevel,
-      medium: profile.medium,
-      preferredLanguage: profile.preferences.preferredExplanationLanguage,
+      medium: effectiveMedium,
+      preferredLanguage: effectivePreferredLanguage,
       slowLearningMode: profile.preferences.slowLearningMode,
       chunks: promptChunks,
       responseStyle,
       previousAnswer,
+      poemFirst,
     });
 
     if (geminiCompletion) {
       replyText = geminiCompletion.replyText || geminiCompletion.tamilPart || '';
-      tamilPart = geminiCompletion.tamilPart;
+      tamilPart = wantsTamil ? geminiCompletion.tamilPart : undefined;
       provider = 'gemini';
       promptTokens = geminiCompletion.promptTokens;
       completionTokens = geminiCompletion.completionTokens;
@@ -444,20 +514,21 @@ export async function askAiTeacher(
     try {
       const liveCompletion = await generateOpenAiTutorResponse({
         question: effectiveQuestion,
-        subject: effectiveSubject,
+        subject: promptSubject,
         mode: effectiveMode,
         classLevel: profile.classLevel,
-        medium: profile.medium,
-        preferredLanguage: profile.preferences.preferredExplanationLanguage,
+        medium: effectiveMedium,
+        preferredLanguage: effectivePreferredLanguage,
         slowLearningMode: profile.preferences.slowLearningMode,
         chunks: promptChunks,
         responseStyle,
         previousAnswer,
+        poemFirst,
       });
 
       if (liveCompletion) {
         replyText = liveCompletion.replyText || liveCompletion.tamilPart || '';
-        tamilPart = liveCompletion.tamilPart;
+        tamilPart = wantsTamil ? liveCompletion.tamilPart : undefined;
         provider = 'openai';
         promptTokens = liveCompletion.promptTokens;
         completionTokens = liveCompletion.completionTokens;
@@ -471,11 +542,6 @@ export async function askAiTeacher(
       });
     }
   }
-
-  const wantsTamil =
-    profile.preferences.preferredExplanationLanguage !== 'English' ||
-    /[\u0B80-\u0BFF]/.test(input.question) ||
-    /[\u0B80-\u0BFF]/.test(effectiveQuestion);
 
   if (!replyText) {
     if (matchedConcept) {
@@ -491,6 +557,9 @@ export async function askAiTeacher(
       } else {
         replyText = [
           `${c.chapterTitleEn} — ${c.conceptTitleEn} (pp. ${c.pageStart}–${c.pageEnd})`,
+          poemFirst && retrievedChunks[0]
+            ? `Full Poem Passage:\n${retrievedChunks[0].content}`
+            : '',
           c.explanationEn,
           c.workedExampleEn,
           c.quickCheckEn ? `Quick Check: ${c.quickCheckEn}` : '',
@@ -499,7 +568,7 @@ export async function askAiTeacher(
           .join('\n\n');
 
         if (wantsTamil) {
-          const subjectTa = TAMIL_SUBJECT_LABELS[effectiveSubject] ?? effectiveSubject;
+          const subjectTa = TAMIL_SUBJECT_LABELS[resolvedSubject] ?? resolvedSubject;
           tamilPart = [
             `வகுப்பு ${profile.classLevel} ${subjectTa} · ${c.chapterTitleTa} — ${c.conceptTitleTa}`,
             c.explanationTa,
@@ -540,23 +609,24 @@ export async function askAiTeacher(
           const shortChunk = extractConciseAnswer(null, chunks[0].content, 'en');
           replyText = `Answer: ${shortChunk}\n\n${NEED_EXPLAIN_PROMPT_EN}`;
         } else {
-          replyText = `[Class ${profile.classLevel} · ${effectiveSubject}] ${modeGuidance[effectiveMode]} Grounded note: ${chunks[0].content}`;
+          replyText = `[Class ${profile.classLevel} · ${promptSubject}] ${modeGuidance[effectiveMode]} Grounded note: ${chunks[0].content}`;
         }
       } else {
-        replyText = `[Class ${profile.classLevel} · ${effectiveSubject}] ${modeGuidance[effectiveMode]} I do not yet have a published, licence-cleared textbook passage for this exact topic, so I cannot cite a textbook page for this answer.`;
+        replyText = `[Class ${profile.classLevel} · ${promptSubject}] ${modeGuidance[effectiveMode]} I do not yet have a published, licence-cleared textbook passage for this exact topic, so I cannot cite a textbook page for this answer.`;
       }
 
       if (wantsTamil) {
         const gradeTamil = profile.classLevel === 'UKG' ? 'UKG' : `வகுப்பு ${profile.classLevel}`;
+        const subjectLabelTa = TAMIL_SUBJECT_LABELS[resolvedSubject] ?? promptSubject;
         if (chunks.length > 0) {
           if (responseStyle === 'answer_first') {
             const shortChunkTa = extractConciseAnswer(null, chunks[0].content, 'ta');
             tamilPart = `விடை (${chunks[0].chapterTitle}): ${shortChunkTa}\n\n${NEED_EXPLAIN_PROMPT_TA}`;
           } else {
-            tamilPart = `${gradeTamil} · ${effectiveSubject} பாடம் — ${tamilModeGuidance[effectiveMode]} பாடநூல் ஆதாரம் (${chunks[0].chapterTitle}, பக்கம் ${chunks[0].pageNumber ?? 'N/A'}): ${chunks[0].content}`;
+            tamilPart = `${gradeTamil} · ${subjectLabelTa} பாடம் — ${tamilModeGuidance[effectiveMode]} பாடநூல் ஆதாரம் (${chunks[0].chapterTitle}, பக்கம் ${chunks[0].pageNumber ?? 'N/A'}): ${chunks[0].content}`;
           }
         } else {
-          tamilPart = `${gradeTamil} · ${effectiveSubject} பாடம் — ${tamilModeGuidance[effectiveMode]} இந்தத் தலைப்புக்கு உரிமம் சரிபார்க்கப்பட்ட பாடநூல் பகுதி இன்னும் இணைக்கப்படவில்லை; உங்கள் வகுப்புப் பாடத்திட்டத்தின் அடிப்படையில் படிப்படியாகக் கற்கலாம்.`;
+          tamilPart = `${gradeTamil} · ${subjectLabelTa} பாடம் — ${tamilModeGuidance[effectiveMode]} இந்தத் தலைப்புக்கு உரிமம் சரிபார்க்கப்பட்ட பாடநூல் பகுதி இன்னும் இணைக்கப்படவில்லை; உங்கள் வகுப்புப் பாடத்திட்டத்தின் அடிப்படையில் படிப்படியாகக் கற்கலாம்.`;
         }
       }
     }
@@ -593,7 +663,7 @@ export async function askAiTeacher(
   const turn: AiConversationTurn = {
     id: turnId,
     userId: session.userId,
-    subject: effectiveSubject,
+    subject: resolvedSubject,
     mode: effectiveMode,
     question: storedQuestion,
     replyText,
@@ -618,7 +688,7 @@ export async function askAiTeacher(
           body: {
             id: turnId,
             student_user_id: session.userId,
-            subject_name: effectiveSubject,
+            subject_name: resolvedSubject,
             tutor_mode: effectiveMode,
             title: storedQuestion.slice(0, 140),
             retained_until: retainedUntil,
@@ -745,7 +815,7 @@ export async function askAiTeacher(
   return {
     requestId,
     modeUsed: effectiveMode,
-    subject: effectiveSubject,
+    subject: resolvedSubject,
     gradeLevel: profile.classLevel,
     replyText,
     spokenSummary: buildSpokenSummary(replyText),

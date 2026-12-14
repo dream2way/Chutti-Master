@@ -66,6 +66,55 @@ export function getEligibleSubjectNamesForGrade(
   return TN_CLASS_SUBJECT_MAP[classLevel];
 }
 
+export function isAutoSubject(subject: string): boolean {
+  const normalized = subject.trim().toLowerCase();
+  return !normalized || normalized === 'auto' || normalized === 'all' || normalized === 'all subjects';
+}
+
+const SUBJECT_DETECTION_RULES: Array<{ names: string[]; pattern: RegExp }> = [
+  {
+    names: ['English', 'English Phonics & Stories'],
+    pattern:
+      /\b(english|poem|poetry|sonnet|stanza|poetic\s+device|figure\s+of\s+speech|alliteration|metaphor|simile|personification|oxymoron|anaphora|rhyme\s+scheme|rhyming\s+words?|grammar|active\s+voice|passive\s+voice|reported\s+speech|preposition|conjunction|modal|tense|synonym|antonym|idiom|phrase|clause|essay|letter\s+writing|prose|supplementary|his\s+first\s+flight|life\s+poem|poem\s+life|grumble\s+family|zigzag|i\s+am\s+every\s+woman|the\s+attic|ant\s+and\s+the\s+cricket|aged\s+mother|the\s+tempest|tempest|prospero|miranda|no\s+men\s+are\s+foreign|secret\s+of\s+the\s+machines|little\s+hero\s+of\s+holland|house\s+on\s+elm\s+street|last\s+lesson|tech\s+bloomers|som\s+krishnan|mulan|aditya\s+sanyal)\b/i,
+  },
+  {
+    names: ['Tamil', 'Tamil Early Letters & Rhymes', 'Tamil Early Phonics'],
+    pattern:
+      /\b(tamil|thirukkural|ilakkanam|seyyul)\b|தமிழ்|திருக்குறள்|இலக்கணம்|செய்யுள்|எழுத்து|சொல்|பொருள்|யாப்பு|அணி|அன்னை\s*மொழியே|காற்றே\s*வா|முல்லைப்பாட்டு|காசிகாண்டம்|மலைபடுகடாம்|பெருமாள்\s*திருமொழி|பரிபாடல்|திருவிளையாட|கம்பராமாயணம்|சிலப்பதிகாரம்|தேம்பாவணி|காலக்கணிதம்|விருந்தோம்பல்/i,
+  },
+  {
+    names: ['Science', 'EVS', 'Environmental Awareness', 'Physics', 'Chemistry', 'Biology'],
+    pattern:
+      /\b(science|physics|chemistry|biology|optics|presbyopia|myopia|hypermetropia|lens|concave|convex|refraction|dispersion|snell|focal\s+length|newton|inertia|momentum|gravitation|ohm'?s\s+law|resistor|circuit|ampere|volt|watt|joule|thermal|specific\s+heat|latent\s+heat|boyle|charles|ideal\s+gas|avogadro|mole|periodic\s+table|alkane|alkene|alkyne|carbon\s+compound|ethanol|ethanoic|soap|detergent|acid|base|ph\s+scale|metallurgy|alloy|corrosion|solution|solute|solvent|radioactivity|nuclear|isotope|photosynthesis|plant\s+anatomy|xylem|phloem|transpiration|respiration|dna|genetics|heredity|mendel|chromosome|evolution|nervous\s+system|neuron|endocrine|hormone|insulin|vaccine|evs|living\s+things?)\b|ஒளியியல்|இயற்பியல்|வேதியியல்|உயிரியல்|அறிவியல்|லென்ஸ்|வெப்பம்|மின்சாரம்|அணு|கார்பன்|சூழ்நிலையியல்|நிலைமம்|உந்தம்/i,
+  },
+  {
+    names: ['Social Science', 'History', 'Geography', 'Civics', 'Economics'],
+    pattern:
+      /\b(social\s+science|history|geography|civics|economics|world\s+war|imperialism|treaty\s+of\s+versailles|league\s+of\s+nations|united\s+nations|fascism|nazism|cold\s+war|1857|vellore\s+revolt|velu\s+nachiyar|kattabomman|freedom\s+struggle|swadeshi|non-cooperation|civil\s+disobedience|quit\s+india|gandhi|periyar|justice\s+party|constitution|fundamental\s+rights|democracy|parliament|judiciary|prime\s+minister|supreme\s+court|panchsheel|saarc|brics|monsoon|western\s+ghats|eastern\s+ghats|deccan|plateau|climate|soil|river|irrigation|gdp|per\s+capita|globalization|national\s+income|gst|food\s+security|green\s+revolution)\b|சமூக\s+அறிவியல்|வரலாறு|புவியியல்|குடிமையியல்|பொருளியல்|சுதந்திர|அரசியலமைப்பு|பருவமழை/i,
+  },
+  {
+    names: ['Mathematics', 'Early Numbers & Shapes'],
+    pattern:
+      /\b(math|maths|mathematics|algebra|quadratic|polynomial|discriminant|euclid|modular|congruence|arithmetic\s+progression|geometric\s+progression|trigonometry|sine|cosine|tan|cot|sec|cosec|geometry|triangle|thales|pythagoras|tangent|circle|coordinate|slope|midpoint|collinear|mensuration|cylinder|cone|sphere|hemisphere|frustum|volume|surface\s+area|probability|statistics|standard\s+deviation|variance|matrices|matrix|hcf|lcm|gcd|relation|function|codomain)\b|கணிதம்|இயற்கணிதம்|வடிவியல்|முக்கோணம்|முக்கோணவியல்|நிகழ்தகவு|அணிகள்|பெருக்கல்|கூட்டல்|தேற்றம்/i,
+  },
+];
+
+export function inferSubjectFromQuestion(
+  question: string,
+  eligibleSubjects: readonly string[],
+): string | null {
+  for (const rule of SUBJECT_DETECTION_RULES) {
+    if (!rule.pattern.test(question)) continue;
+    const match = eligibleSubjects.find((subj) =>
+      rule.names.some((alias) => alias.toLowerCase() === subj.toLowerCase()),
+    );
+    if (match) {
+      return match;
+    }
+  }
+  return null;
+}
+
 export function checkGradeAndStudyScope(params: {
   question: string;
   subject: string;
@@ -80,9 +129,9 @@ export function checkGradeAndStudyScope(params: {
   );
   const requestedSubject = params.subject.trim().toLowerCase();
 
-  const subjectAllowed = eligibleSubjects.some(
-    (s) => s.toLowerCase() === requestedSubject,
-  );
+  const subjectAllowed =
+    isAutoSubject(params.subject) ||
+    eligibleSubjects.some((s) => s.toLowerCase() === requestedSubject);
 
   if (!subjectAllowed) {
     return {

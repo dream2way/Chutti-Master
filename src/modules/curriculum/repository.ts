@@ -7,9 +7,8 @@ import type {
   SourceCitation,
 } from '@/types/domain';
 import { getServerEnv, isSupabaseAdminConfigured } from '@/config/env';
-import {
-  computeDeterministicEmbedding,
-} from '@/lib/ai/embeddings';
+import { computeDeterministicEmbedding } from '@/lib/ai/embeddings';
+import { isAutoSubject } from '@/lib/ai/grade-scope';
 import { filterPermittedSources, type GroundedSourceCandidate } from '@/lib/ai/grounding';
 import {
   assertLocalDevDatabaseFallback,
@@ -742,25 +741,33 @@ export async function retrievePermittedChunks(params: {
   medium: Medium;
   subject: string;
   question: string;
+  eligibleSubjects?: readonly string[];
 }): Promise<{ chunks: CurriculumChunkRecord[]; citations: SourceCitation[] }> {
+  const autoSubject = isAutoSubject(params.subject);
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
   const acceptBilingualStem =
     (params.classLevel === '10' || params.classLevel === '1') &&
     effectiveMedium === 'english' &&
     isBilingualStemKnowledgeSubject(params.subject);
   let candidates: CurriculumChunkRecord[] = [];
-  const queryText = `${params.subject} ${params.question}`;
+  const queryText = autoSubject ? params.question : `${params.subject} ${params.question}`;
   const localQueryEmbedding = computeDeterministicEmbedding(queryText);
 
   if (isSupabaseAdminConfigured()) {
-    const cacheKey = `${params.boardCode}|${params.academicYear}|${params.classLevel}|${effectiveMedium}|${params.subject.toLowerCase()}`;
+    const cacheKey = autoSubject
+      ? `${params.boardCode}|${params.academicYear}|${params.classLevel}|auto`
+      : `${params.boardCode}|${params.academicYear}|${params.classLevel}|${effectiveMedium}|${params.subject.toLowerCase()}`;
     const cached = supabaseChunkCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       candidates = cached.chunks;
     } else {
-      const mediumFilter = acceptBilingualStem
-        ? `medium=in.(english,tamil)`
-        : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
+      const mediumFilter =
+        autoSubject || acceptBilingualStem
+          ? `medium=in.(english,tamil)`
+          : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
+      const subjectFilter = autoSubject
+        ? ''
+        : `&subject_name=eq.${encodeURIComponent(params.subject)}`;
       const res = await supabaseRestFetch<
         Array<{
           id: string;
@@ -776,7 +783,7 @@ export async function retrievePermittedChunks(params: {
           workflow_status: CurriculumWorkflowStatus;
         }>
       >(
-        `curriculum_chunks?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=500`,
+        `curriculum_chunks?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}${subjectFilter}&workflow_status=eq.published&licence_status=eq.cleared&limit=500`,
         { method: 'GET', useServiceRole: true },
       );
 
@@ -829,16 +836,37 @@ export async function retrievePermittedChunks(params: {
   }
 
   const scored = candidates
-    .filter(
-      (c) =>
-        c.subjectName.toLowerCase() === params.subject.toLowerCase() &&
-        c.workflowStatus === 'published' &&
-        c.licenceStatus === 'cleared' &&
-        c.boardCode === params.boardCode &&
-        c.academicYear === params.academicYear &&
-        c.classLevel === params.classLevel &&
-        (c.medium === effectiveMedium || (acceptBilingualStem && c.medium === 'tamil')),
-    )
+    .filter((c) => {
+      if (autoSubject) {
+        if (
+          params.eligibleSubjects &&
+          params.eligibleSubjects.length > 0 &&
+          !params.eligibleSubjects.some((s) => s.toLowerCase() === c.subjectName.toLowerCase())
+        ) {
+          return false;
+        }
+      } else if (c.subjectName.toLowerCase() !== params.subject.toLowerCase()) {
+        return false;
+      }
+
+      if (
+        c.workflowStatus !== 'published' ||
+        c.licenceStatus !== 'cleared' ||
+        c.boardCode !== params.boardCode ||
+        c.academicYear !== params.academicYear ||
+        c.classLevel !== params.classLevel
+      ) {
+        return false;
+      }
+
+      const chunkMedium = resolveSubjectMedium(c.subjectName, params.medium);
+      const chunkBilingualStem =
+        (params.classLevel === '10' || params.classLevel === '1') &&
+        chunkMedium === 'english' &&
+        isBilingualStemKnowledgeSubject(c.subjectName);
+
+      return c.medium === chunkMedium || (chunkBilingualStem && c.medium === 'tamil');
+    })
     .map((chunk) => ({
       chunk,
       similarity: scoreBilingualTextMatch({
@@ -861,12 +889,29 @@ export async function retrievePermittedChunks(params: {
     .map((entry) => entry.chunk);
 
   // Double-check every citation through the pure grounding invariant
-  const citations = filterPermittedSources(subjectMatches, {
-    boardCode: params.boardCode,
-    academicYear: params.academicYear,
-    classLevel: params.classLevel,
-    medium: effectiveMedium,
-  });
+  const citations =
+    autoSubject || acceptBilingualStem
+      ? subjectMatches.flatMap((c) => {
+          const chunkMedium = resolveSubjectMedium(c.subjectName, params.medium);
+          const chunkBilingualStem =
+            (params.classLevel === '10' || params.classLevel === '1') &&
+            chunkMedium === 'english' &&
+            isBilingualStemKnowledgeSubject(c.subjectName);
+          const allowedMedium =
+            chunkBilingualStem && c.medium === 'tamil' ? 'tamil' : chunkMedium;
+          return filterPermittedSources([c], {
+            boardCode: params.boardCode,
+            academicYear: params.academicYear,
+            classLevel: params.classLevel,
+            medium: allowedMedium,
+          });
+        })
+      : filterPermittedSources(subjectMatches, {
+          boardCode: params.boardCode,
+          academicYear: params.academicYear,
+          classLevel: params.classLevel,
+          medium: effectiveMedium,
+        });
 
   const allowedIds = new Set(citations.map((c) => c.sourceDocumentId));
   const safeChunks = subjectMatches.filter((c) => allowedIds.has(c.sourceDocumentId));

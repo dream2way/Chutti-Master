@@ -279,4 +279,203 @@ describe('AI Teacher Answer-First + On-Demand Explanation Flow', () => {
     const page41Citations = json.data.citations.filter((c) => c.pageNumber === 41);
     expect(page41Citations.length).toBeLessThanOrEqual(1);
   });
+
+  it('responds in English without Tamil section when a Tamil-medium student selects English subject', async () => {
+    process.env.GEMINI_API_KEY = 'fake-gemini-key';
+    let capturedPrompt = '';
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes('generativelanguage.googleapis.com')) {
+        capturedPrompt = String(init?.body ?? '');
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: 'The correct poetic device is ==Alliteration== (in "let me but live my life").\n\nNeed an explanation for this answer? (Reply "yes" or "explain")',
+                    },
+                  ],
+                },
+              },
+            ],
+            usageMetadata: { promptTokenCount: 14, candidatesTokenCount: 22 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('unexpected fetch', { status: 500 });
+    }) as typeof fetch;
+
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Arjun T.',
+      ['student'],
+    );
+    const res = await aiTeacherPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({
+          question: 'What is the correct poetic device in the poem Life?',
+          mode: 'simple',
+          subject: 'English',
+        }),
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      data: {
+        subject: string;
+        replyText: string;
+        tamilPart?: string;
+        highlightedAnswers?: string[];
+      };
+    };
+
+    expect(json.data.subject).toBe('English');
+    expect(json.data.tamilPart).toBeUndefined();
+    expect(json.data.replyText).toContain('==Alliteration==');
+    expect(json.data.highlightedAnswers).toContain('Alliteration');
+    expect(capturedPrompt).toContain('Preferred explanation language: English');
+    expect(capturedPrompt).toContain('ENGLISH SUBJECT RULE');
+
+    // Explicit Tamil request while subject is English still preserves Tamil output
+    const taRes = await aiTeacherPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({
+          question: 'Explain the poem Life in Tamil',
+          mode: 'simple',
+          subject: 'English',
+        }),
+      }),
+    );
+    expect(taRes.status).toBe(200);
+    expect(capturedPrompt).toContain('Preferred explanation language: Tamil + English');
+  });
+
+  it('shows the complete poem first and then explains it when student asks to teach a poem', async () => {
+    process.env.GEMINI_API_KEY = 'fake-gemini-key';
+    let capturedPrompt = '';
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.includes('generativelanguage.googleapis.com')) {
+        capturedPrompt = String(init?.body ?? '');
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    {
+                      text: "Life — Henry Van Dyke\nLet me but live my life from year to year,\nWith forward face and unreluctant soul;\n\nPoem Explanation:\nThe poet wants to live every year bravely with optimism.",
+                    },
+                  ],
+                },
+              },
+            ],
+            usageMetadata: { promptTokenCount: 25, candidatesTokenCount: 40 },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response('unexpected fetch', { status: 500 });
+    }) as typeof fetch;
+
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Arjun T.',
+      ['student'],
+    );
+    const res = await aiTeacherPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({
+          question: 'Teach me the life poem.',
+          mode: 'simple',
+          subject: 'English',
+        }),
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      data: {
+        replyText: string;
+        awaitingExplanationPrompt?: boolean;
+      };
+    };
+
+    expect(capturedPrompt).toContain('POEM LESSON FORMAT (MANDATORY)');
+    expect(capturedPrompt).toContain('Full Poem First');
+    expect(capturedPrompt).not.toContain('ANSWER-ONLY FIRST RULE');
+    expect(json.data.awaitingExplanationPrompt).toBe(false);
+    expect(json.data.replyText).toContain('Let me but live my life from year to year');
+    expect(json.data.replyText).toContain('Poem Explanation:');
+  });
+
+  it('auto-detects the subject when subject is omitted or set to auto without requiring subject selection', async () => {
+    const c10Cookie = await cookieFor(
+      CLASS_10_STUDENT_ID,
+      'tamil10.student@chuttimaster.local',
+      'Arjun T.',
+      ['student'],
+    );
+
+    // 1. Omitted subject -> infers Science & retrieves Optics concept + citations
+    const scienceRes = await aiTeacherPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({
+          question: 'விழி ஏற்பமைவுத் திறன் குற்றபாட்டைச் சரி செய்ய உதவுவது',
+          mode: 'simple',
+        }),
+      }),
+    );
+    expect(scienceRes.status).toBe(200);
+    const scienceJson = (await scienceRes.json()) as {
+      data: { subject: string; replyText: string; citations: Array<{ chapterTitle: string }> };
+    };
+    expect(scienceJson.data.subject).toBe('Science');
+    expect(scienceJson.data.citations[0]?.chapterTitle).toContain('ஒளியியல்');
+
+    // 2. subject: 'auto' for an English poem question -> infers English and responds in English only
+    const englishRes = await aiTeacherPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/teacher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: c10Cookie },
+        body: JSON.stringify({
+          question: 'What is the rhyme scheme of the poem Life?',
+          mode: 'simple',
+          subject: 'auto',
+        }),
+      }),
+    );
+    expect(englishRes.status).toBe(200);
+    const englishJson = (await englishRes.json()) as {
+      data: { subject: string; tamilPart?: string; replyText: string };
+    };
+    expect(englishJson.data.subject).toBe('English');
+    expect(englishJson.data.tamilPart).toBeUndefined();
+
+    // 3. Cross-subject retrieval even without explicit subject keyword in question
+    const matchedAuto = await findMatchingKnowledgeConcept({
+      boardCode: 'TN_STATE',
+      academicYear: '2026-27',
+      classLevel: '10',
+      medium: 'tamil',
+      subject: 'auto',
+      question: 'Bifocal lens old age vision defect',
+    });
+    expect(matchedAuto).not.toBeNull();
+    expect(matchedAuto!.concept.subjectName).toBe('Science');
+  });
 });

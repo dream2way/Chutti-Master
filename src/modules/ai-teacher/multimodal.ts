@@ -7,7 +7,11 @@ import {
   type EnglishPracticeTrack,
 } from '@/lib/ai/gemini';
 import { generateOpenAiEnglishFeedback } from '@/lib/ai/openai';
-import { checkGradeAndStudyScope } from '@/lib/ai/grade-scope';
+import {
+  checkGradeAndStudyScope,
+  inferSubjectFromQuestion,
+  isAutoSubject,
+} from '@/lib/ai/grade-scope';
 import { checkStudentInputSafety } from '@/lib/ai/safety';
 import {
   ensureSupabaseUserProfile,
@@ -139,6 +143,13 @@ export async function solveHomeworkPhoto(
     };
   }
 
+  let effectiveSubject = input.subject;
+  if (isAutoSubject(effectiveSubject)) {
+    effectiveSubject =
+      inferSubjectFromQuestion(input.promptNote || input.fileName, gradeScope.eligibleSubjects) ??
+      effectiveSubject;
+  }
+
   const media = await validateAndStoreHomeworkImage({
     ownerUserId: session.userId,
     mimeType: input.mimeType,
@@ -151,20 +162,25 @@ export async function solveHomeworkPhoto(
     academicYear: profile.academicYear,
     classLevel: profile.classLevel,
     medium: profile.medium,
-    subject: input.subject,
+    subject: effectiveSubject,
     question: input.promptNote || input.fileName,
+    eligibleSubjects: gradeScope.eligibleSubjects,
   });
+
+  if (isAutoSubject(effectiveSubject)) {
+    effectiveSubject = chunks[0]?.subjectName ?? 'All Grade Subjects';
+  }
 
   let extractedQuestion =
     input.promptNote?.trim() ||
-    `Homework image "${input.fileName}" (${input.subject}, Class ${profile.classLevel})`;
+    `Homework image "${input.fileName}" (${effectiveSubject}, Class ${profile.classLevel})`;
   let stepByStepExplanation = '';
 
   try {
     const geminiHomework = await generateGeminiHomeworkResponse({
       classLevel: profile.classLevel,
       medium: profile.medium,
-      subject: input.subject,
+      subject: effectiveSubject,
       mimeType: input.mimeType,
       base64Data: input.base64Data,
       promptNote: input.promptNote,
@@ -196,7 +212,7 @@ export async function solveHomeworkPhoto(
           messages: [
             {
               role: 'system',
-              content: `You are Chutti Master AI helping a ${gradeLabel} (${profile.medium} medium) student with a homework photo in ${input.subject}. Only answer if the question fits ${gradeLabel} ${input.subject}; otherwise politely refuse as outside ${gradeLabel} studies. Extract the question and explain step by step using hint-first encouragement. Do not fabricate textbook citations.`,
+              content: `You are Chutti Master AI helping a ${gradeLabel} (${profile.medium} medium) student with a homework photo in ${effectiveSubject}. Only answer if the question fits ${gradeLabel} ${effectiveSubject}; otherwise politely refuse as outside ${gradeLabel} studies. Extract the question and explain step by step using hint-first encouragement. Do not fabricate textbook citations.`,
             },
             {
               role: 'user',
@@ -236,10 +252,10 @@ export async function solveHomeworkPhoto(
   if (!stepByStepExplanation) {
     extractedQuestion = input.promptNote?.trim()
       ? input.promptNote.trim()
-      : `Extracted homework problem from ${input.fileName} (${input.subject})`;
+      : `Extracted homework problem from ${input.fileName} (${effectiveSubject})`;
     stepByStepExplanation =
       chunks.length > 0
-        ? `Step 1: Identify the given values from your photo. Step 2: Apply the Class ${profile.classLevel} ${input.subject} rule (${chunks[0].content}). Step 3: Check each line carefully before writing your final answer.`
+        ? `Step 1: Identify the given values from your photo. Step 2: Apply the Class ${profile.classLevel} ${effectiveSubject} rule (${chunks[0].content}). Step 3: Check each line carefully before writing your final answer.`
         : `Step 1: Read what the question asks you to find. Step 2: List the known values from your image. Step 3: Solve one small step at a time and verify your units or signs.`;
   }
 
@@ -249,7 +265,7 @@ export async function solveHomeworkPhoto(
     retainedUntil: media.retainedUntil,
     extractedQuestion,
     stepByStepExplanation,
-    visualDiagramHint: `Tip: Sketch a quick labelled box or step diagram for ${input.subject} to make each relationship clear.`,
+    visualDiagramHint: `Tip: Sketch a quick labelled box or step diagram for ${effectiveSubject} to make each relationship clear.`,
     citations,
     evidenceNote:
       citations.length > 0

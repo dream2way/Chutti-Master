@@ -185,4 +185,62 @@ describe('Paid Gemini Flash & gpt-4o-mini-transcribe STT integration', () => {
     expect(cached?.modelUsed).toBe('gemini-3.8-flash-tts');
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('normalizes webm;codecs=opus MIME for fast Gemini STT and surfaces 503 instead of empty browser_stt on outage', async () => {
+    delete process.env.OPENAI_API_KEY;
+    process.env.GEMINI_API_KEY = 'test-gemini-key';
+
+    const studentCookie = await authCookie(STUDENT_ID, 'student@chuttimaster.local', 'Ananya', ['student']);
+    const getRes = await sttGet(
+      new NextRequest('http://localhost:3000/api/v1/ai/stt', { headers: { Cookie: studentCookie } }),
+    );
+    expect(getRes.status).toBe(200);
+    const getJson = (await getRes.json()) as { data: { serverSttAvailable: boolean; model: string } };
+    expect(getJson.data.serverSttAvailable).toBe(true);
+    expect(getJson.data.model).toBe('gemini-3.1-flash-lite');
+
+    let capturedUrl = '';
+    let capturedBody = '';
+    global.fetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+      capturedUrl = url;
+      capturedBody = String(init?.body ?? '');
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'What is the rhyme scheme of Life poem?' }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }) as unknown as typeof fetch;
+
+    const form = new FormData();
+    form.append('audio', new Blob(['opus-bytes'], { type: 'audio/webm;codecs=opus' }), 'q.webm');
+    form.append('language', 'en-IN');
+
+    const okRes = await sttPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/stt', {
+        method: 'POST',
+        headers: { Cookie: studentCookie },
+        body: form,
+      }),
+    );
+    expect(okRes.status).toBe(200);
+    const okJson = (await okRes.json()) as { data: { transcript: string } };
+    expect(okJson.data.transcript).toBe('What is the rhyme scheme of Life poem?');
+    expect(capturedUrl).toContain('gemini-3.1-flash-lite');
+    expect(capturedBody).toContain('"mimeType":"audio/webm"');
+    expect(capturedBody).not.toContain('codecs=opus');
+
+    // When all Gemini models fail with 503, return 503 instead of empty browser_stt
+    global.fetch = vi.fn().mockImplementation(async () => new Response('busy', { status: 503 })) as unknown as typeof fetch;
+    const formFail = new FormData();
+    formFail.append('audio', new Blob(['opus-bytes'], { type: 'audio/webm' }), 'q.webm');
+    const errRes = await sttPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/stt', {
+        method: 'POST',
+        headers: { Cookie: studentCookie },
+        body: formFail,
+      }),
+    );
+    expect(errRes.status).toBe(503);
+  });
 });

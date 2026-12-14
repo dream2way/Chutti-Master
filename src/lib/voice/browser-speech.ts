@@ -625,7 +625,7 @@ export async function createAudioClipRecorder(): Promise<AudioClipRecorder> {
     }
   };
 
-  recorder.start();
+  recorder.start(250);
 
   return {
     stop: () =>
@@ -640,6 +640,13 @@ export async function createAudioClipRecorder(): Promise<AudioClipRecorder> {
           reject(new Error('Audio recording failed.'));
         };
         if (recorder.state !== 'inactive') {
+          if (recorder.state === 'recording') {
+            try {
+              recorder.requestData();
+            } catch {
+              // Ignore if browser rejects requestData before stop
+            }
+          }
           recorder.stop();
         } else {
           stream.getTracks().forEach((t) => t.stop());

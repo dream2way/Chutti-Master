@@ -31,6 +31,7 @@ export async function generateOpenAiTutorResponse(params: {
   chunks: CurriculumChunkRecord[];
   responseStyle?: TutorResponseStyle;
   previousAnswer?: string;
+  poemFirst?: boolean;
 }): Promise<OpenAiTutorCompletion | null> {
   if (!isOpenAiConfigured()) {
     return null;

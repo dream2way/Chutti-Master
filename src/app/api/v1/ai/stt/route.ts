@@ -25,7 +25,11 @@ export const GET = withApiHandler(async (request, { requestId }) => {
   return jsonSuccess(
     {
       serverSttAvailable: openAiReady || geminiReady,
-      model: openAiReady ? 'gpt-4o-mini-transcribe' : geminiReady ? 'gemini-3.8-flash' : 'browser_stt',
+      model: openAiReady
+        ? 'gpt-4o-mini-transcribe'
+        : geminiReady
+          ? 'gemini-3.1-flash-lite'
+          : 'browser_stt',
     },
     { status: 200, requestId },
   );
@@ -99,12 +103,15 @@ export const POST = withApiHandler(async (request, { requestId }) => {
     }
   }
 
-  // 2. Fallback server STT when Gemini key is configured: Gemini 3.8 Flash multimodal audio
+  // 2. Fallback server STT when Gemini key is configured: Gemini Flash multimodal audio
+  let geminiAttempted = false;
   if (isGeminiConfigured()) {
+    geminiAttempted = true;
     const audioBuffer = Buffer.from(await audio.arrayBuffer());
+    const normalizedMime = (audio.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
     const transcript = await transcribeWithGeminiAudio({
       audioBuffer,
-      mimeType: audio.type || 'audio/webm',
+      mimeType: normalizedMime,
       language: rawLang,
     });
     if (transcript !== null) {
@@ -120,6 +127,9 @@ export const POST = withApiHandler(async (request, { requestId }) => {
 
   if (openAiErrorStatus !== null) {
     throw new ServiceUnavailableError(`Speech transcription provider error (${openAiErrorStatus}).`);
+  }
+  if (geminiAttempted) {
+    throw new ServiceUnavailableError('Speech transcription service is busy. Please try again.');
   }
 
   return jsonSuccess(

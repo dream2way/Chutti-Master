@@ -136,6 +136,7 @@ export async function generateGeminiTutorResponse(params: {
   chunks: CurriculumChunkRecord[];
   responseStyle?: TutorResponseStyle;
   previousAnswer?: string;
+  poemFirst?: boolean;
 }): Promise<GeminiTutorCompletion | null> {
   if (!isGeminiConfigured()) {
     return null;
@@ -569,12 +570,14 @@ export async function transcribeWithGeminiAudio(params: {
 
   const env = getServerEnv();
   const primaryModel = env.geminiModel || 'gemini-3.8-flash';
+  const normalizedMime = (params.mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
   const sttModels = Array.from(
     new Set([
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
       primaryModel,
       'gemini-3.8-flash',
       'gemini-3.5-flash',
-      'gemini-3.1-flash-lite',
     ]),
   );
   const langHint =
@@ -590,11 +593,24 @@ export async function transcribeWithGeminiAudio(params: {
       continue;
     }
 
+    const genConfig: Record<string, unknown> = {
+      temperature: 0.1,
+      maxOutputTokens: 300,
+    };
+    if (!modelName.includes('flash-lite') && !modelName.includes('preview')) {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    const controller = new AbortController();
+    const timeoutMs = modelName.includes('flash-lite') ? 10000 : 12000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
         {
           method: 'POST',
+          signal: controller.signal,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             contents: [
@@ -602,21 +618,18 @@ export async function transcribeWithGeminiAudio(params: {
                 role: 'user',
                 parts: [
                   {
-                    text: `Transcribe the student's spoken school question verbatim. ${langHint} Return only the exact transcript text with no extra labels or commentary.`,
+                    text: `Transcribe the student's spoken school question verbatim. ${langHint} If the audio is silent or unintelligible, reply only with NO_SPEECH. Return only the exact transcript text with no extra labels or commentary.`,
                   },
                   {
                     inlineData: {
-                      mimeType: params.mimeType || 'audio/webm',
+                      mimeType: normalizedMime,
                       data: params.audioBuffer.toString('base64'),
                     },
                   },
                 ],
               },
             ],
-            generationConfig: {
-              temperature: 0.1,
-              maxOutputTokens: 300,
-            },
+            generationConfig: genConfig,
           }),
         },
       );
@@ -626,7 +639,7 @@ export async function transcribeWithGeminiAudio(params: {
         continue;
       }
       if (!response.ok) {
-        if ([404, 500, 502, 503].includes(response.status)) {
+        if ([400, 404, 500, 502, 503].includes(response.status)) {
           continue;
         }
         return null;
@@ -637,16 +650,21 @@ export async function transcribeWithGeminiAudio(params: {
           content?: { parts?: Array<{ text?: string }> };
         }>;
       };
-      const transcript =
+      const rawTranscript =
         data.candidates?.[0]?.content?.parts
           ?.map((p) => p.text ?? '')
           .join('')
-          .trim() || null;
-      if (transcript) {
-        return transcript;
+          .trim() ?? '';
+      if (/^(NO_SPEECH|SILENCE)$/i.test(rawTranscript)) {
+        return '';
+      }
+      if (rawTranscript) {
+        return rawTranscript;
       }
     } catch {
       continue;
+    } finally {
+      clearTimeout(timer);
     }
   }
 

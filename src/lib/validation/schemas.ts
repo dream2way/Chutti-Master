@@ -25,7 +25,7 @@ export const aiPromptSchema = z.object({
     .min(2, 'Please type at least 2 characters so your AI teacher can help.')
     .max(1500, 'Please keep your question under 1,500 characters.'),
   mode: z.enum(['simple', 'slow', 'hint_first', 'practice']),
-  subject: z.string().trim().min(1),
+  subject: z.string().trim().min(1).default('auto'),
   chapter: z.string().trim().optional(),
 });
 
@@ -180,7 +180,7 @@ export const verifyOtpSchema = z.object({
 });
 
 export const homeworkImageSchema = z.object({
-  subject: z.string().trim().min(1, 'Select a subject.'),
+  subject: z.string().trim().min(1).default('auto'),
   mimeType: z.enum(['image/png', 'image/jpeg', 'image/webp']),
   fileName: z.string().trim().min(1).max(120),
   base64Data: z.string().min(8, 'Upload a valid homework photo.'),
@@ -188,7 +188,7 @@ export const homeworkImageSchema = z.object({
 });
 
 export const voiceTeacherSchema = z.object({
-  subject: z.string().trim().min(1, 'Select a subject.'),
+  subject: z.string().trim().min(1).default('auto'),
   transcript: z.string().trim().min(2, 'Speak or enter your question.').max(1000),
   durationSeconds: z.number().int().min(1).max(90).default(10),
   mode: z.enum(['simple', 'slow', 'hint_first', 'practice']).default('simple'),

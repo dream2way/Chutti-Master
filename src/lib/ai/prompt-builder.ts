@@ -21,9 +21,14 @@ export function buildTutorSystemPrompt(params: {
   chunks: CurriculumChunkRecord[];
   responseStyle?: TutorResponseStyle;
   previousAnswer?: string;
+  poemFirst?: boolean;
 }): string {
   const gradeLabel = params.classLevel === 'UKG' ? 'UKG' : `Class ${params.classLevel}`;
   const responseStyle: TutorResponseStyle = params.responseStyle ?? 'answer_first';
+  const isEnglishSubject = params.subject.trim().toLowerCase() === 'english';
+  const englishSubjectInstruction = isEnglishSubject
+    ? 'ENGLISH SUBJECT RULE: The selected subject is English. Teach and respond in clear, accurate English (do NOT translate English answers into Tamil unless the student explicitly asked in Tamil). For poems, prose, and grammar questions, give the exact English line/word, poetic device, rhyme scheme, or correct grammatical usage from the textbook passage and explain why it is right (wrap key 1-mark/2-mark answers in ==...==).'
+    : '';
 
   const evidenceBlock =
     params.chunks.length > 0
@@ -35,8 +40,20 @@ export function buildTutorSystemPrompt(params: {
           .join('\n\n')
       : 'NO_APPROVED_TEXTBOOK_CHUNKS_AVAILABLE';
 
-  const styleInstruction =
-    responseStyle === 'answer_first' && params.mode !== 'hint_first' && params.mode !== 'practice'
+  const styleInstruction = params.poemFirst
+    ? [
+        `Teaching mode: ${MODE_INSTRUCTIONS[params.mode]}`,
+        'POEM LESSON FORMAT (MANDATORY):',
+        '- Step 1 — Full Poem First: Start with the Poem Title and Poet Name, then print the COMPLETE original poem verbatim line-by-line / stanza-by-stanza from the attached textbook passage (include every single line in exact order; do NOT skip or summarize lines).',
+        '- Step 2 — Poem Explanation: Right below the complete poem, add a clear "Poem Explanation:" heading and explain the poem stanza by stanza (or line group by line group), its central theme, and key vocabulary/glossary meanings in warm, simple, clear language.',
+        '- Step 3 — Quick Check Question: End with one brief Quick Check Question for the student.',
+        params.previousAnswer
+          ? `The student previously received this summary: "${params.previousAnswer}". Now ensure the full original poem comes FIRST before explaining it.`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    : responseStyle === 'answer_first' && params.mode !== 'hint_first' && params.mode !== 'practice'
       ? [
           'ANSWER-ONLY FIRST RULE (CRITICAL):',
           '- Give ONLY the direct, exact, concise final answer (1 to 2 short lines maximum; for 2-mark questions, give the 2 crisp key points).',
@@ -44,15 +61,16 @@ export function buildTutorSystemPrompt(params: {
           '- Do NOT write step-by-step derivations, background paragraphs, worked examples, or extra theory yet.',
           '- Immediately after the short answer, ask the student if they want an explanation:',
           params.preferredLanguage !== 'English'
-            ? '  * In [தமிழ்]: end with "இதற்கு முழு விளக்கம் தேவையா? (ஆம் / விளக்கம் என்று பதிலளிக்கவும்)"'
-            : '',
-          '  * In [English]: end with "Need an explanation for this answer? (Reply \\"yes\\" or \\"explain\\")"',
+            ? '  * In [தமிழ்]: end with "இதற்கு முழு விளக்கம் தேவையா? (ஆம் / விளக்கம் என்று பதிலளிக்கவும்)"\n  * In [English]: end with "Need an explanation for this answer? (Reply \\"yes\\" or \\"explain\\")"'
+            : '  * End with "Need an explanation for this answer? (Reply \\"yes\\" or \\"explain\\")"',
         ]
           .filter(Boolean)
           .join('\n')
       : [
           `Teaching mode: ${MODE_INSTRUCTIONS[params.mode]}`,
-          'Accuracy structure: Teach like a warm, caring classroom teacher speaking directly to the student. Organize clearly into (1) Core Rule / Definition, (2) Step-by-Step Worked Example, and (3) A gentle Quick Check Question at the end (e.g. புரிந்ததா? / Can you try this quick check?).',
+          params.preferredLanguage !== 'English'
+            ? 'Accuracy structure: Teach like a warm, caring classroom teacher speaking directly to the student. Organize clearly into (1) Core Rule / Definition, (2) Step-by-Step Worked Example, and (3) A gentle Quick Check Question at the end (e.g. புரிந்ததா? / Can you try this quick check?).'
+            : 'Accuracy structure: Teach like a warm, caring classroom teacher speaking directly to the student. Organize clearly into (1) Core Rule / Definition, (2) Step-by-Step Worked Example or Poem/Grammar Usage, and (3) A gentle Quick Check Question at the end (e.g. Can you try this quick check?).',
           params.previousAnswer
             ? `The student already received this short answer and now asked for the full explanation: "${params.previousAnswer}". Explain clearly how that answer is obtained step by step.`
             : '',
@@ -65,6 +83,7 @@ export function buildTutorSystemPrompt(params: {
     `Preferred explanation language: ${params.preferredLanguage}. ${params.preferredLanguage !== 'English' ? 'Output two clearly separated sections using exact labels on their own lines: first [தமிழ்] with the Tamil response (keeping equations/numbers like (a + b)² = a² + 2ab + b² or ∠A + ∠B + ∠C = 180° inline in place without leaving blank colons), followed by [English] with the English response.' : 'Respond clearly in plain text without heavy markdown.'}`,
     'Math formatting: Use clean Unicode symbols like ∠, °, ×, ÷, ², ³, √ instead of LaTeX $...$ or \\angle syntax.',
     'Topic accuracy: Directly answer the exact question the student asked for this grade using the attached textbook evidence when available. Do NOT claim "no matching chapter snippet was attached" or "not in the book" when approved textbook chunks are provided for this grade and subject.',
+    englishSubjectInstruction,
     params.slowLearningMode && responseStyle === 'full_explanation'
       ? 'The student has Slow Learning Mode enabled: keep steps extra small and reassuring.'
       : '',

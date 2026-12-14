@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { isSupabaseAdminConfigured } from '@/config/env';
 import { computeDeterministicEmbedding, cosineSimilarity } from '@/lib/ai/embeddings';
+import { isAutoSubject } from '@/lib/ai/grade-scope';
 import { supabaseRestFetch } from '@/lib/database/supabase';
 import type { ClassLevel, Medium } from '@/types/domain';
 import class1Term1Bundle from './class1-term1-knowledge.json';
@@ -143,6 +144,30 @@ export function scoreBilingualTextMatch(params: {
 
   const docVec = params.docVec ?? computeDeterministicEmbedding(params.searchable);
   score += cosineSimilarity(params.questionVec, docVec) * 0.45;
+
+  // When a student asks about a poem, boost actual textbook verse/poem pages over table-of-contents or summary cards
+  if (/\b(poem|poetry|sonnet|stanzas?)\b|கவிதை|செய்யுள்|திருக்குறள்/i.test(qLower)) {
+    const isContentsOrGlossaryOnly = /\bContents\b[\s\S]{0,120}\bProse\b/i.test(params.searchable);
+    const hasPoemHeader = /\nPoem\s*\n\d+\s*\n/i.test(params.searchable) || /\bAbout the Poet\b/i.test(params.searchable);
+    const hasVerseLines = params.searchable
+      .split('\n')
+      .filter((line) => {
+        const trimmed = line.trim();
+        return trimmed.length >= 18 && trimmed.length <= 75 && /[,;:.!?]$/.test(trimmed);
+      }).length >= 6;
+
+    if (!isContentsOrGlossaryOnly && (hasPoemHeader || hasVerseLines)) {
+      score += 0.55;
+      const nonPoemTokens = qTokens.filter((t) => !['poem', 'poetry', 'sonnet', 'teach', 'explain', 'show', 'full'].includes(t));
+      const matchedLineTitle = nonPoemTokens.some((tok) =>
+        new RegExp(`(^|\\n)${tok}\\*?\\s*(\\n|$)`, 'i').test(params.searchable),
+      );
+      if (matchedLineTitle) {
+        score += 0.35;
+      }
+    }
+  }
+
   return score;
 }
 
@@ -280,26 +305,35 @@ export async function findMatchingKnowledgeConcept(params: {
   medium: Medium;
   subject: string;
   question: string;
+  eligibleSubjects?: readonly string[];
 }): Promise<MatchedConceptResult | null> {
   if (params.boardCode !== 'TN_STATE' || (params.classLevel !== '10' && params.classLevel !== '1')) {
     return null;
   }
 
+  const autoSubject = isAutoSubject(params.subject);
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
   const acceptBilingualStemFallback =
     effectiveMedium === 'english' && isBilingualStemKnowledgeSubject(params.subject);
   let pool: KnowledgeConceptRecord[] = [];
 
   if (isSupabaseAdminConfigured() && !supabaseConceptTableMissing) {
-    const cacheKey = `${params.boardCode}|${params.academicYear}|${params.classLevel}|${effectiveMedium}|${params.subject.toLowerCase()}`;
+    const cacheKey = autoSubject
+      ? `${params.boardCode}|${params.academicYear}|${params.classLevel}|auto`
+      : `${params.boardCode}|${params.academicYear}|${params.classLevel}|${effectiveMedium}|${params.subject.toLowerCase()}`;
     const cached = supabaseConceptCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
       pool = cached.records;
     } else {
       try {
-        const mediumFilter = acceptBilingualStemFallback
-          ? `medium=in.(english,tamil)`
-          : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
+        const mediumFilter =
+          autoSubject || acceptBilingualStemFallback
+            ? `medium=in.(english,tamil)`
+            : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
+        const subjectFilter = autoSubject
+          ? ''
+          : `&subject_name=eq.${encodeURIComponent(params.subject)}`;
+        const limit = autoSubject ? 250 : 100;
         const res = await supabaseRestFetch<
           Array<{
             source_document_id: string;
@@ -322,7 +356,7 @@ export async function findMatchingKnowledgeConcept(params: {
             page_end?: number;
           }>
         >(
-          `curriculum_concepts?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=100`,
+          `curriculum_concepts?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}${subjectFilter}&workflow_status=eq.published&licence_status=eq.cleared&limit=${limit}`,
           { method: 'GET', useServiceRole: true },
         );
 
@@ -372,14 +406,29 @@ export async function findMatchingKnowledgeConcept(params: {
   }
 
   if (pool.length === 0) {
-    pool = getBundledRecordsForClassLevel(params.classLevel).filter((r) => {
-      if ((r.subjectName ?? 'Mathematics').toLowerCase() !== params.subject.toLowerCase()) {
+    pool = getBundledRecordsForClassLevel(params.classLevel);
+  }
+
+  pool = pool.filter((r) => {
+    const subj = r.subjectName ?? 'Mathematics';
+    if (autoSubject) {
+      if (
+        params.eligibleSubjects &&
+        params.eligibleSubjects.length > 0 &&
+        !params.eligibleSubjects.some((s) => s.toLowerCase() === subj.toLowerCase())
+      ) {
         return false;
       }
-      const recordMedium = r.medium ?? effectiveMedium;
-      return recordMedium === effectiveMedium || (acceptBilingualStemFallback && recordMedium === 'tamil');
-    });
-  }
+    } else if (subj.toLowerCase() !== params.subject.toLowerCase()) {
+      return false;
+    }
+
+    const subjMedium = resolveSubjectMedium(subj, params.medium);
+    const subjBilingualStem = subjMedium === 'english' && isBilingualStemKnowledgeSubject(subj);
+    const recordMedium = r.medium ?? subjMedium;
+    return recordMedium === subjMedium || (subjBilingualStem && recordMedium === 'tamil');
+  });
+
   if (pool.length === 0) return null;
 
   const qVec = computeDeterministicEmbedding(params.question);
@@ -402,7 +451,9 @@ export async function findMatchingKnowledgeConcept(params: {
     concept: best,
     score: bestScore,
     sourceDocumentId: best.sourceDocumentId || class10MathsBundle.sourceDocumentId,
-    textbookTitle: best.textbookTitle || `TN State Board Class ${params.classLevel} ${params.subject}`,
+    textbookTitle:
+      best.textbookTitle ||
+      `TN State Board Class ${params.classLevel} ${best.subjectName || params.subject}`,
   };
 }
 

@@ -9,6 +9,8 @@ import {
   type ChangeEvent,
   type FormEvent,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
   BookOpen,
@@ -60,6 +62,7 @@ interface ChatEntry extends TutorMessage {
   outOfGradeScope?: boolean;
   awaitingExplanationPrompt?: boolean;
   highlightedAnswers?: string[];
+  detectedSubject?: string;
 }
 
 function renderHighlightedText(content: string) {
@@ -111,7 +114,7 @@ export default function AITeacherPage() {
 
   const [question, setQuestion] = useState('');
   const [mode, setMode] = useState<TutorMode>('simple');
-  const [subject, setSubject] = useState('Mathematics');
+  const [subject, setSubject] = useState('auto');
   const [activeChapter, setActiveChapter] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,12 +122,41 @@ export default function AITeacherPage() {
 
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [voiceLang, setVoiceLang] = useState<'en-IN' | 'ta-IN'>('ta-IN');
+  const voiceLangRef = useRef<'en-IN' | 'ta-IN'>('ta-IN');
   const [teachingAudioLang, setTeachingAudioLang] = useState<'ta-IN' | 'both' | 'en-IN'>('ta-IN');
   const [preferredVoiceName, setPreferredVoiceName] = useState('');
   const [autoSpeakTeaching, setAutoSpeakTeaching] = useState(true);
   const [slowVoicePace, setSlowVoicePace] = useState(false);
   const [listeningTarget, setListeningTarget] = useState<'chat' | 'modal' | null>(null);
   const [voiceStatusNote, setVoiceStatusNote] = useState<string | null>(null);
+  const sttModelNameRef = useRef('browser_stt');
+
+  const updateVoiceLang = useCallback((nextLang: 'en-IN' | 'ta-IN') => {
+    voiceLangRef.current = nextLang;
+    setVoiceLang(nextLang);
+    if (mediaRecorderRef.current) {
+      setVoiceStatusNote(
+        `Recording audio (${nextLang})... Release mic button to send.`,
+      );
+    }
+  }, []);
+
+  const applySubjectLanguageDefaults = useCallback(
+    (nextSubject: string, medium?: string) => {
+      if (nextSubject.trim().toLowerCase() === 'english') {
+        updateVoiceLang('en-IN');
+        setTeachingAudioLang('en-IN');
+      } else if (medium === 'tamil') {
+        updateVoiceLang('ta-IN');
+        setTeachingAudioLang('ta-IN');
+      } else if (medium === 'english') {
+        updateVoiceLang('en-IN');
+        setTeachingAudioLang('en-IN');
+      }
+    },
+    [updateVoiceLang],
+  );
+
   const [voiceCaps, setVoiceCaps] = useState<SpeechVoiceCapabilities | null>(null);
   const [serverSttAvailable, setServerSttAvailable] = useState(false);
   const [sttModelName, setSttModelName] = useState('browser_stt');
@@ -143,6 +175,9 @@ export default function AITeacherPage() {
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<AudioClipRecorder | null>(null);
   const recorderPendingRef = useRef(false);
+  const holdActiveRef = useRef<'chat' | 'modal' | null>(null);
+  const holdStartedAtRef = useRef<number>(0);
+  const browserTranscriptRef = useRef<string>('');
   const mountedRef = useRef(true);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -293,7 +328,10 @@ export default function AITeacherPage() {
         setIsStudentAuthenticated(true);
         if (sttJson?.ok && sttJson.data?.serverSttAvailable) {
           setServerSttAvailable(true);
-          if (sttJson.data.model) setSttModelName(sttJson.data.model);
+          if (sttJson.data.model) {
+            sttModelNameRef.current = sttJson.data.model;
+            setSttModelName(sttJson.data.model);
+          }
         }
         if (ttsJson?.ok && ttsJson.data?.serverTtsAvailable) {
           setServerTtsAvailable(true);
@@ -319,20 +357,13 @@ export default function AITeacherPage() {
           const matchedSubject = subjects.find(
             (s) => s.name.toLowerCase() === requestedSubject.toLowerCase(),
           );
-          if (matchedSubject) {
-            setSubject(matchedSubject.name);
-          } else if (subjects.length > 0) {
-            const preferredDefault =
-              subjects.find((s) => s.name === 'Mathematics') ?? subjects[0];
-            setSubject(preferredDefault.name);
-          }
+          const selectedSubjectName = matchedSubject?.name ?? 'auto';
+          setSubject(selectedSubjectName);
           if (requestedChapter) {
             setActiveChapter(requestedChapter);
             setQuestion(`Explain key concepts from chapter: ${requestedChapter}`);
           }
-          if (profile.medium === 'tamil') {
-            setVoiceLang('ta-IN');
-          }
+          applySubjectLanguageDefaults(selectedSubjectName, profile.medium);
         }
 
         const savedTurns = historyJson?.ok ? historyJson.data?.turns : undefined;
@@ -377,13 +408,14 @@ export default function AITeacherPage() {
       mediaRecorderRef.current?.cancel();
       stopSpeaking();
     };
-  }, [stopSpeaking]);
+  }, [applySubjectLanguageDefaults, stopSpeaking]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [messages, sending]);
 
   function stopVoiceRecognition() {
+    holdActiveRef.current = null;
     recognitionRef.current?.stop();
     recognitionRef.current = null;
     mediaRecorderRef.current?.cancel();
@@ -391,26 +423,48 @@ export default function AITeacherPage() {
     setListeningTarget(null);
   }
 
-  async function stopAndTranscribeServerClip(target: 'chat' | 'modal') {
+  async function stopAndTranscribeServerClip(target: 'chat' | 'modal', autoSend = false) {
     const recorder = mediaRecorderRef.current;
     mediaRecorderRef.current = null;
     setListeningTarget(null);
     if (!recorder) return;
 
+    setError(null);
     setTranscribing(true);
-    setVoiceStatusNote(`Transcribing voice with ${sttModelName}...`);
+    setVoiceStatusNote(
+      autoSend ? 'Transcribing & sending your voice question...' : `Transcribing voice with ${sttModelName}...`,
+    );
     try {
       const blob = await recorder.stop();
-      const result = await transcribeAudioClip(blob, voiceLang);
+      if (!blob || blob.size === 0) {
+        const emptyMsg =
+          'No microphone audio was captured. Check that your browser mic permission is allowed and your mic is not muted.';
+        if (target === 'modal') {
+          setModalError(emptyMsg);
+        } else {
+          setVoiceStatusNote(emptyMsg);
+        }
+        return;
+      }
+      const result = await transcribeAudioClip(blob, voiceLangRef.current);
       if (result.transcript) {
         if (target === 'modal') {
           setVoiceTranscript(result.transcript);
+          setVoiceStatusNote('Transcribed cleanly. Review or press Ask & Listen.');
+        } else if (autoSend) {
+          setVoiceStatusNote(null);
+          await sendTeacherQuestion(result.transcript, true);
         } else {
           setQuestion(result.transcript);
+          setVoiceStatusNote('Transcribed cleanly. Review or press Send.');
         }
-        setVoiceStatusNote('Transcribed cleanly. Review or press Send.');
       } else {
-        setVoiceStatusNote('No speech detected. Please speak closer to the microphone.');
+        const noSpeechMsg = 'No speech detected. Please speak closer to the microphone and try again.';
+        if (target === 'modal') {
+          setModalError(noSpeechMsg);
+        } else {
+          setVoiceStatusNote(noSpeechMsg);
+        }
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to transcribe audio.';
@@ -442,14 +496,24 @@ export default function AITeacherPage() {
       void createAudioClipRecorder()
         .then((recorder) => {
           recorderPendingRef.current = false;
-          if (!mountedRef.current) {
+          if (!mountedRef.current || holdActiveRef.current !== target) {
             recorder.cancel();
+            if (mountedRef.current) {
+              setListeningTarget(null);
+              const holdHint = 'Hold the mic button while speaking, then release to send.';
+              if (target === 'modal') {
+                setModalError(holdHint);
+              } else {
+                setVoiceStatusNote(holdHint);
+              }
+            }
             return;
           }
           mediaRecorderRef.current = recorder;
+          setError(null);
           setListeningTarget(target);
           setVoiceStatusNote(
-            `Recording audio (${voiceLang}) for ${sttModelName}... Click Mic again when done.`,
+            `Recording audio (${voiceLangRef.current})... Release mic button to send.`,
           );
         })
         .catch((err) => {
@@ -490,9 +554,10 @@ export default function AITeacherPage() {
     recognitionRef.current?.stop();
 
     const recognition = new RecognitionCtor();
-    recognition.lang = voiceLang;
+    recognition.lang = voiceLangRef.current;
     recognition.interimResults = true;
-    recognition.continuous = false;
+    recognition.continuous = true;
+    browserTranscriptRef.current = '';
 
     recognition.onresult = (event) => {
       let combined = '';
@@ -500,6 +565,7 @@ export default function AITeacherPage() {
         combined += event.results[i][0].transcript;
       }
       const cleaned = combined.trim();
+      browserTranscriptRef.current = cleaned;
       if (target === 'modal') {
         setVoiceTranscript(cleaned);
       } else {
@@ -517,24 +583,100 @@ export default function AITeacherPage() {
       } else {
         setVoiceStatusNote(msg);
       }
+      holdActiveRef.current = null;
       setListeningTarget(null);
     };
 
     recognition.onend = () => {
       setListeningTarget(null);
+      if (target === 'chat') {
+        const spoken = browserTranscriptRef.current.trim();
+        browserTranscriptRef.current = '';
+        if (spoken.length >= 2) {
+          setVoiceStatusNote(null);
+          void sendTeacherQuestion(spoken, true);
+        }
+      }
     };
 
     recognitionRef.current = recognition;
     setListeningTarget(target);
     setVoiceStatusNote(
-      `Listening in ${voiceLang === 'ta-IN' ? 'Tamil (ta-IN)' : 'English (en-IN)'}... Speak your grade question now.`,
+      `Listening in ${voiceLangRef.current === 'ta-IN' ? 'Tamil (ta-IN)' : 'English (en-IN)'}... Release mic button to send.`,
     );
     setModalError(null);
     recognition.start();
   }
 
+  function beginHoldToSpeak(target: 'chat' | 'modal') {
+    if (sending || transcribing || holdActiveRef.current === target) return;
+    holdActiveRef.current = target;
+    holdStartedAtRef.current = Date.now();
+    browserTranscriptRef.current = '';
+    setError(null);
+    startVoiceRecognition(target);
+  }
+
+  function releaseHoldToSpeak(target: 'chat' | 'modal') {
+    if (holdActiveRef.current !== target) return;
+    const heldMs = Date.now() - holdStartedAtRef.current;
+    holdActiveRef.current = null;
+
+    if (heldMs < 350) {
+      stopVoiceRecognition();
+      const holdHint = 'Hold the mic button while speaking, then release to send.';
+      if (target === 'modal') {
+        setModalError(holdHint);
+      } else {
+        setVoiceStatusNote(holdHint);
+      }
+      return;
+    }
+
+    if (mediaRecorderRef.current) {
+      void stopAndTranscribeServerClip(target, target === 'chat');
+    } else if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      setListeningTarget(null);
+    }
+  }
+
+  function getHoldMicProps(target: 'chat' | 'modal') {
+    return {
+      onContextMenu: (e: ReactMouseEvent<HTMLButtonElement>) => e.preventDefault(),
+      onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        beginHoldToSpeak(target);
+      },
+      onPointerUp: () => releaseHoldToSpeak(target),
+      onPointerCancel: () => releaseHoldToSpeak(target),
+      onLostPointerCapture: () => releaseHoldToSpeak(target),
+      onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+          e.preventDefault();
+          beginHoldToSpeak(target);
+        }
+      },
+      onKeyUp: (e: KeyboardEvent<HTMLButtonElement>) => {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          releaseHoldToSpeak(target);
+        }
+      },
+    };
+  }
+
   async function sendTeacherQuestion(rawQuestion: string, restoreOnError = true) {
     if (sending || !isStudentAuthenticated) return;
+    if (
+      listeningTarget === 'chat' &&
+      mediaRecorderRef.current &&
+      rawQuestion.trim().length < 2
+    ) {
+      await stopAndTranscribeServerClip('chat', true);
+      return;
+    }
     stopVoiceRecognition();
 
     const parsed = aiPromptSchema.safeParse({
@@ -572,6 +714,7 @@ export default function AITeacherPage() {
         ok: boolean;
         data?: {
           modeUsed: TutorMode;
+          subject?: string;
           replyText: string;
           spokenSummary?: string;
           tamilPart?: string;
@@ -593,6 +736,10 @@ export default function AITeacherPage() {
       }
 
       const spoken = json.data.spokenSummary ?? json.data.replyText;
+      const detectedSubject =
+        json.data.subject && json.data.subject !== 'All Subjects' && json.data.subject !== 'auto'
+          ? json.data.subject
+          : undefined;
       setMessages((prev) => [
         ...prev,
         {
@@ -607,6 +754,7 @@ export default function AITeacherPage() {
           outOfGradeScope: json.data!.outOfGradeScope,
           awaitingExplanationPrompt: json.data!.awaitingExplanationPrompt,
           highlightedAnswers: json.data!.highlightedAnswers,
+          detectedSubject,
         },
       ]);
 
@@ -890,6 +1038,7 @@ export default function AITeacherPage() {
     gradeContext?.subjects && gradeContext.subjects.length > 0
       ? gradeContext.subjects
       : [{ id: 'math', name: 'Mathematics' }];
+  const isAutoSubjectMode = subject === 'auto';
 
   return (
     <div>
@@ -949,6 +1098,11 @@ export default function AITeacherPage() {
                           : 'self-start bg-[var(--blue-soft)] text-[var(--text)]'
                     }`}
                   >
+                    {msg.detectedSubject ? (
+                      <div className="mb-1.5">
+                        <Badge tone="info">{msg.detectedSubject}</Badge>
+                      </div>
+                    ) : null}
                     {msg.highlightedAnswers && msg.highlightedAnswers.length > 0 ? (
                       <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-300/70 bg-amber-100/70 px-2.5 py-1.5 text-xs dark:border-amber-500/40 dark:bg-amber-500/15">
                         <span className="font-bold text-amber-900 dark:text-amber-200">
@@ -1070,21 +1224,26 @@ export default function AITeacherPage() {
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder={`Ask a ${gradeBadgeText} ${subject} question by text or mic...`}
+                    placeholder={
+                      isAutoSubjectMode
+                        ? `Ask any ${gradeBadgeText} question (no subject selection needed), or hold mic to speak...`
+                        : `Ask a ${gradeBadgeText} ${subject} question, or hold mic to speak...`
+                    }
                     className="cm-input flex-1"
                     disabled={sending}
                   />
                   <div className="flex gap-2">
                     <Button
                       variant={listeningTarget === 'chat' ? 'danger' : 'secondary'}
+                      className="select-none touch-none"
                       aria-label={
                         listeningTarget === 'chat'
-                          ? 'Stop voice question capture'
-                          : 'Speak question with microphone'
+                          ? 'Release to send voice question'
+                          : 'Hold to speak question, release to send'
                       }
-                      title="Speak question with microphone"
-                      onClick={() => startVoiceRecognition('chat')}
-                      disabled={sending}
+                      title="Hold to speak, release to send"
+                      disabled={sending || transcribing}
+                      {...getHoldMicProps('chat')}
                     >
                       {listeningTarget === 'chat' ? (
                         <MicOff size={16} aria-hidden="true" />
@@ -1130,7 +1289,7 @@ export default function AITeacherPage() {
               <SelectField
                 label="Voice input language"
                 value={voiceLang}
-                onChange={(e) => setVoiceLang(e.target.value as 'en-IN' | 'ta-IN')}
+                onChange={(e) => updateVoiceLang(e.target.value as 'en-IN' | 'ta-IN')}
               >
                 <option value="ta-IN">Tamil (India · ta-IN)</option>
                 <option value="en-IN">English (India · en-IN)</option>
@@ -1222,20 +1381,19 @@ export default function AITeacherPage() {
                 <Button
                   size="sm"
                   variant={listeningTarget === 'chat' ? 'danger' : 'secondary'}
-                  className="flex-1"
-                  onClick={() => startVoiceRecognition('chat')}
+                  className="flex-1 select-none touch-none"
                   disabled={sending || transcribing}
+                  {...getHoldMicProps('chat')}
                 >
                   {listeningTarget === 'chat' ? (
                     <>
-                      <Square size={12} aria-hidden="true" />{' '}
-                      {serverSttAvailable ? 'Stop & Transcribe' : 'Stop Mic'}
+                      <Square size={12} aria-hidden="true" /> Release to Send
                     </>
                   ) : transcribing ? (
-                    'Transcribing...'
+                    'Sending Voice...'
                   ) : (
                     <>
-                      <Mic size={13} aria-hidden="true" /> Speak Question
+                      <Mic size={13} aria-hidden="true" /> Hold to Speak
                     </>
                   )}
                 </Button>
@@ -1253,7 +1411,9 @@ export default function AITeacherPage() {
               <p className="text-[11px] text-[var(--muted)]">
                 Voice STT engine:{' '}
                 <strong>
-                  {serverSttAvailable ? `${sttModelName} (Tamil + Tanglish)` : 'Browser SpeechRecognition'}
+                  {serverSttAvailable
+                    ? `${sttModelName} (${voiceLang === 'en-IN' ? 'English · en-IN' : 'Tamil + Tanglish'})`
+                    : 'Browser SpeechRecognition'}
                 </strong>
               </p>
               {!speechSupported ? (
@@ -1298,10 +1458,13 @@ export default function AITeacherPage() {
                 label={`Subject focus (${gradeBadgeText})`}
                 value={subject}
                 onChange={(e) => {
-                  setSubject(e.target.value);
+                  const nextSubject = e.target.value;
+                  setSubject(nextSubject);
                   setActiveChapter(null);
+                  applySubjectLanguageDefaults(nextSubject, gradeContext?.medium);
                 }}
               >
+                <option value="auto">Auto-detect from question (All subjects)</option>
                 {subjectOptions.map((s) => (
                   <option key={s.id} value={s.name}>
                     {s.name}
@@ -1369,27 +1532,28 @@ export default function AITeacherPage() {
         <form id="voice-tutor-form" onSubmit={submitVoiceTurn} className="space-y-3.5">
           {modalError ? <Alert tone="danger" title="Voice input error">{modalError}</Alert> : null}
           <p className="text-xs leading-relaxed text-[var(--muted)]">
-            Press Start Microphone to speak your {gradeBadgeText} {subject} question, or review/edit
-            the transcript below. The AI Teacher will answer strictly for {gradeBadgeText} and read
-            the teaching aloud.
+            Hold the microphone button to speak your{' '}
+            {isAutoSubjectMode ? gradeBadgeText : `${gradeBadgeText} ${subject}`} question, release
+            to transcribe, or review/edit the transcript below. The AI Teacher will answer strictly
+            for {gradeBadgeText} and read the teaching aloud.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant={listeningTarget === 'modal' ? 'danger' : 'secondary'}
-              onClick={() => startVoiceRecognition('modal')}
+              className="select-none touch-none"
               disabled={sending || transcribing}
+              {...getHoldMicProps('modal')}
             >
               {listeningTarget === 'modal' ? (
                 <>
-                  <MicOff size={14} aria-hidden="true" />{' '}
-                  {serverSttAvailable ? 'Stop & Transcribe' : 'Stop Microphone'}
+                  <MicOff size={14} aria-hidden="true" /> Release to Transcribe
                 </>
               ) : transcribing ? (
                 'Transcribing...'
               ) : (
                 <>
-                  <Mic size={14} aria-hidden="true" /> Start Microphone ({voiceLang})
+                  <Mic size={14} aria-hidden="true" /> Hold to Speak ({voiceLang})
                 </>
               )}
             </Button>
