@@ -9,7 +9,6 @@ import type {
 import { getServerEnv, isSupabaseAdminConfigured } from '@/config/env';
 import {
   computeDeterministicEmbedding,
-  cosineSimilarity,
 } from '@/lib/ai/embeddings';
 import { filterPermittedSources, type GroundedSourceCandidate } from '@/lib/ai/grounding';
 import {
@@ -25,9 +24,12 @@ import {
 import { logServerEvent } from '@/lib/security/logger';
 import { TEXTBOOK_CATALOGUE_SEED, type TextbookCatalogueRow } from './data';
 import {
+  getBundledClass1AllChunks,
   getBundledClass10AllChunks,
   isBilingualStemKnowledgeSubject,
+  resetKnowledgeBankCache,
   resolveSubjectMedium,
+  scoreBilingualTextMatch,
 } from './knowledge-bank';
 
 export interface CurriculumChunkRecord extends GroundedSourceCandidate {
@@ -67,6 +69,11 @@ const VALID_TRANSITIONS: Record<CurriculumWorkflowStatus, CurriculumWorkflowStat
 const localCatalogue: TextbookCatalogueRow[] = [];
 const localChunks: CurriculumChunkRecord[] = [];
 const localIngestionReports = new Map<string, CurriculumIngestionReport>();
+const CHUNK_CACHE_TTL_MS = 5 * 60 * 1000;
+const supabaseChunkCache = new Map<
+  string,
+  { expiresAt: number; chunks: CurriculumChunkRecord[] }
+>();
 
 function seedLocalCurriculum(): void {
   if (localCatalogue.length > 0) return;
@@ -737,8 +744,8 @@ export async function retrievePermittedChunks(params: {
   question: string;
 }): Promise<{ chunks: CurriculumChunkRecord[]; citations: SourceCitation[] }> {
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
-  const acceptBilingualClass10Stem =
-    params.classLevel === '10' &&
+  const acceptBilingualStem =
+    (params.classLevel === '10' || params.classLevel === '1') &&
     effectiveMedium === 'english' &&
     isBilingualStemKnowledgeSubject(params.subject);
   let candidates: CurriculumChunkRecord[] = [];
@@ -746,69 +753,82 @@ export async function retrievePermittedChunks(params: {
   const localQueryEmbedding = computeDeterministicEmbedding(queryText);
 
   if (isSupabaseAdminConfigured()) {
-    const mediumFilter = acceptBilingualClass10Stem
-      ? `medium=in.(english,tamil)`
-      : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
-    const res = await supabaseRestFetch<
-      Array<{
-        id: string;
-        source_document_id: string;
-        board_code: string;
-        academic_year: string;
-        class_level: string;
-        medium: Medium;
-        subject_name: string;
-        page_number?: number;
-        content: string;
-        licence_status: LicenceStatus;
-        workflow_status: CurriculumWorkflowStatus;
-      }>
-    >(
-      `curriculum_chunks?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=250`,
-      { method: 'GET', useServiceRole: true },
-    );
-
-    if (Array.isArray(res.data)) {
-      candidates = res.data.map((c) => {
-        const firstLine = c.content.split('\n')[0]?.trim() ?? '';
-        const cleanChapterTitle =
-          firstLine.length > 4 && firstLine.length <= 120
-            ? firstLine
-            : firstLine.length > 120
-              ? `${firstLine.slice(0, 117)}...`
-              : c.subject_name;
-        return {
-          id: c.id,
-          sourceDocumentId: c.source_document_id,
-          textbookTitle: `TN State Board Class ${c.class_level} ${c.subject_name}`,
-          edition: c.academic_year,
-          chapterTitle: cleanChapterTitle,
-          pageNumber: c.page_number,
-          licenceStatus: c.licence_status,
-          workflowStatus: c.workflow_status,
-          boardCode: c.board_code,
-          academicYear: c.academic_year,
-          classLevel: c.class_level,
-          medium: c.medium,
-          subjectName: c.subject_name,
-          content: c.content,
-        };
-      });
-      if (candidates.length === 0 && params.classLevel === '10') {
-        candidates = getBundledClass10AllChunks();
-      }
-    } else if (getServerEnv().nodeEnv !== 'production') {
-      seedLocalCurriculum();
-      candidates = [...localChunks, ...getBundledClass10AllChunks()];
+    const cacheKey = `${params.boardCode}|${params.academicYear}|${params.classLevel}|${effectiveMedium}|${params.subject.toLowerCase()}`;
+    const cached = supabaseChunkCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      candidates = cached.chunks;
     } else {
-      assertLocalDevDatabaseFallback('Curriculum chunks');
+      const mediumFilter = acceptBilingualStem
+        ? `medium=in.(english,tamil)`
+        : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
+      const res = await supabaseRestFetch<
+        Array<{
+          id: string;
+          source_document_id: string;
+          board_code: string;
+          academic_year: string;
+          class_level: string;
+          medium: Medium;
+          subject_name: string;
+          page_number?: number;
+          content: string;
+          licence_status: LicenceStatus;
+          workflow_status: CurriculumWorkflowStatus;
+        }>
+      >(
+        `curriculum_chunks?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=500`,
+        { method: 'GET', useServiceRole: true },
+      );
+
+      if (Array.isArray(res.data)) {
+        candidates = res.data.map((c) => {
+          const firstLine = c.content.split('\n')[0]?.trim() ?? '';
+          const cleanChapterTitle =
+            firstLine.length > 4 && firstLine.length <= 120
+              ? firstLine
+              : firstLine.length > 120
+                ? `${firstLine.slice(0, 117)}...`
+                : c.subject_name;
+          return {
+            id: c.id,
+            sourceDocumentId: c.source_document_id,
+            textbookTitle: `TN State Board Class ${c.class_level} ${c.subject_name}`,
+            edition: c.academic_year,
+            chapterTitle: cleanChapterTitle,
+            pageNumber: c.page_number,
+            licenceStatus: c.licence_status,
+            workflowStatus: c.workflow_status,
+            boardCode: c.board_code,
+            academicYear: c.academic_year,
+            classLevel: c.class_level,
+            medium: c.medium,
+            subjectName: c.subject_name,
+            content: c.content,
+            embedding: computeDeterministicEmbedding(`${cleanChapterTitle} ${c.content}`),
+          };
+        });
+        if (candidates.length === 0 && params.classLevel === '10') {
+          candidates = getBundledClass10AllChunks();
+        } else if (candidates.length === 0 && params.classLevel === '1') {
+          candidates = getBundledClass1AllChunks();
+        }
+        supabaseChunkCache.set(cacheKey, {
+          expiresAt: Date.now() + CHUNK_CACHE_TTL_MS,
+          chunks: candidates,
+        });
+      } else if (getServerEnv().nodeEnv !== 'production') {
+        seedLocalCurriculum();
+        candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClass1AllChunks()];
+      } else {
+        assertLocalDevDatabaseFallback('Curriculum chunks');
+      }
     }
   } else {
     seedLocalCurriculum();
-    candidates = [...localChunks, ...getBundledClass10AllChunks()];
+    candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClass1AllChunks()];
   }
 
-  const subjectMatches = candidates
+  const scored = candidates
     .filter(
       (c) =>
         c.subjectName.toLowerCase() === params.subject.toLowerCase() &&
@@ -817,17 +837,26 @@ export async function retrievePermittedChunks(params: {
         c.boardCode === params.boardCode &&
         c.academicYear === params.academicYear &&
         c.classLevel === params.classLevel &&
-        (c.medium === effectiveMedium || (acceptBilingualClass10Stem && c.medium === 'tamil')),
+        (c.medium === effectiveMedium || (acceptBilingualStem && c.medium === 'tamil')),
     )
-    .map((chunk) => {
-      const vec =
-        chunk.embedding ?? computeDeterministicEmbedding(`${chunk.chapterTitle} ${chunk.content}`);
-      return {
-        chunk,
-        similarity: cosineSimilarity(localQueryEmbedding, vec),
-      };
-    })
-    .sort((a, b) => b.similarity - a.similarity)
+    .map((chunk) => ({
+      chunk,
+      similarity: scoreBilingualTextMatch({
+        question: params.question,
+        searchable: `${chunk.chapterTitle} ${chunk.content}`,
+        questionVec: localQueryEmbedding,
+        docVec: chunk.embedding,
+        chapterTitles: [chunk.chapterTitle],
+      }),
+    }))
+    .sort((a, b) => b.similarity - a.similarity);
+
+  const topScore = scored[0]?.similarity ?? 0;
+  const subjectMatches = scored
+    .filter(
+      (entry, idx) =>
+        idx === 0 || scored.length <= 6 || topScore < 0.45 || entry.similarity >= 0.25,
+    )
     .slice(0, 3)
     .map((entry) => entry.chunk);
 
@@ -849,4 +878,6 @@ export function resetLocalCurriculumState(): void {
   localCatalogue.length = 0;
   localChunks.length = 0;
   localIngestionReports.clear();
+  supabaseChunkCache.clear();
+  resetKnowledgeBankCache();
 }
