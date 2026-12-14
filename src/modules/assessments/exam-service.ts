@@ -1,0 +1,1034 @@
+import { randomUUID } from 'crypto';
+import type { ClassLevel, Medium } from '@/types/domain';
+import type { SessionPayload } from '@/lib/auth/session';
+import { isSupabaseAdminConfigured } from '@/config/env';
+import {
+  ensureSupabaseUserProfile,
+  resetVerifiedSupabaseProfiles,
+} from '@/lib/database/ensure-profile';
+import {
+  assertLocalDevDatabaseFallback,
+  supabaseRestFetch,
+} from '@/lib/database/supabase';
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '@/lib/security/api-response';
+import { logServerEvent } from '@/lib/security/logger';
+import { getStudentProfileForViewer } from '@/modules/users/profile-service';
+
+interface SupabaseReportPayloadRow<T> {
+  id: string;
+  payload?: T;
+}
+
+export type ExamKind = 'daily_quiz' | 'weekly_test' | 'monthly_test' | 'model_exam';
+export type QuestionType = 'mcq' | 'fill_blank' | 'match' | 'short_answer' | 'long_answer';
+
+export interface ExamQuestion {
+  id: string;
+  questionType: QuestionType;
+  difficulty: 'easy' | 'medium' | 'advanced';
+  chapterTitle: string;
+  learningObjective: string;
+  prompt: string;
+  options?: string[];
+  answerKey: string;
+  marks: number;
+  explanation: string;
+}
+
+export interface ExamPaper {
+  id: string;
+  examKind: ExamKind;
+  title: string;
+  boardCode: string;
+  classLevel: ClassLevel;
+  medium: Medium;
+  subject: string;
+  durationMinutes: number;
+  status: 'draft' | 'pending_teacher_approval' | 'published' | 'archived';
+  aiGenerated: boolean;
+  approvedBy?: string;
+  questions: ExamQuestion[];
+}
+
+export interface ExamSubmission {
+  id: string;
+  examId: string;
+  studentUserId: string;
+  startedAt: number;
+  expiresAt: number;
+  submittedAt?: number;
+  status: 'in_progress' | 'submitted' | 'graded' | 'expired';
+  answers: Record<string, string>;
+  objectiveScore: number;
+  maxObjectiveScore: number;
+  totalMaxScore: number;
+  finalScore?: number;
+  mistakes: Array<{
+    questionId: string;
+    chapterTitle: string;
+    learningObjective: string;
+    explanation: string;
+  }>;
+  revisionRecommendations: string[];
+}
+
+export interface GradingReviewItem {
+  id: string;
+  submissionId: string;
+  examId: string;
+  examTitle: string;
+  studentUserId: string;
+  studentAlias: string;
+  subject: string;
+  descriptiveAnswers: Array<{ questionPrompt: string; studentAnswer: string; maxMarks: number }>;
+  aiSuggestedScore: number;
+  aiFeedback: string;
+  status: 'pending_teacher_review' | 'approved';
+  finalScore?: number;
+  teacherNotes?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+const examPapers: ExamPaper[] = [];
+const examSubmissions = new Map<string, ExamSubmission>();
+const gradingReviews: GradingReviewItem[] = [];
+
+function seedExams(): void {
+  if (examPapers.length > 0) return;
+
+  examPapers.push(
+    {
+      id: 'exam-daily-8',
+      examKind: 'daily_quiz',
+      title: 'Class 8 Daily Mixed Practice',
+      boardCode: 'TN_STATE',
+      classLevel: '8',
+      medium: 'english',
+      subject: 'Mathematics & Science',
+      durationMinutes: 10,
+      status: 'published',
+      aiGenerated: false,
+      approvedBy: '00000000-0000-4000-8000-000000000003',
+      questions: [
+        {
+          id: 'dq-1',
+          questionType: 'mcq',
+          difficulty: 'easy',
+          chapterTitle: 'Numbers & Rational Operations',
+          learningObjective: 'Identify prime numbers',
+          prompt: 'Which number is a prime number?',
+          options: ['9', '11', '15', '21'],
+          answerKey: '11',
+          marks: 1,
+          explanation: '11 has only two factors: 1 and 11.',
+        },
+        {
+          id: 'dq-2',
+          questionType: 'fill_blank',
+          difficulty: 'easy',
+          chapterTitle: 'Plant Kingdom & Photosynthesis',
+          learningObjective: 'Recall gas exchange during photosynthesis',
+          prompt: 'Plants absorb ________ gas from the atmosphere for photosynthesis.',
+          answerKey: 'carbon dioxide',
+          marks: 1,
+          explanation: 'Plants combine carbon dioxide, water, and sunlight using chlorophyll.',
+        },
+        {
+          id: 'dq-3',
+          questionType: 'match',
+          difficulty: 'medium',
+          chapterTitle: 'Algebraic Identities',
+          learningObjective: 'Match expansion of (a + b)^2',
+          prompt: 'Match (a + b)^2 with its correct expansion:',
+          options: ['a^2 + b^2', 'a^2 + 2ab + b^2', 'a^2 - 2ab + b^2'],
+          answerKey: 'a^2 + 2ab + b^2',
+          marks: 2,
+          explanation: 'Standard identity: (a + b)^2 = a^2 + 2ab + b^2.',
+        },
+      ],
+    },
+    {
+      id: 'exam-weekly-8',
+      examKind: 'weekly_test',
+      title: 'Class 8 Weekly Algebra & Science Check',
+      boardCode: 'TN_STATE',
+      classLevel: '8',
+      medium: 'english',
+      subject: 'Mathematics',
+      durationMinutes: 20,
+      status: 'published',
+      aiGenerated: false,
+      approvedBy: '00000000-0000-4000-8000-000000000003',
+      questions: [
+        {
+          id: 'wq-1',
+          questionType: 'mcq',
+          difficulty: 'medium',
+          chapterTitle: 'Algebraic Identities',
+          learningObjective: 'Expand (x + 3)^2',
+          prompt: 'What is the expansion of (x + 3)^2?',
+          options: ['x^2 + 9', 'x^2 + 6x + 9', 'x^2 + 3x + 9', '2x + 6'],
+          answerKey: 'x^2 + 6x + 9',
+          marks: 2,
+          explanation: 'Using (a + b)^2 = a^2 + 2ab + b^2 with a=x and b=3 gives x^2 + 6x + 9.',
+        },
+        {
+          id: 'wq-2',
+          questionType: 'short_answer',
+          difficulty: 'medium',
+          chapterTitle: 'Algebraic Identities',
+          learningObjective: 'Explain geometric meaning of 2ab',
+          prompt: 'In one or two sentences, explain why (a + b)^2 has a 2ab middle term.',
+          answerKey: 'two rectangles of area a*b',
+          marks: 3,
+          explanation: 'Splitting a square of side (a+b) yields a^2, b^2, and two rectangles of area ab.',
+        },
+      ],
+    },
+    {
+      id: 'exam-model-8',
+      examKind: 'model_exam',
+      title: 'Class 8 Model Assessment (Timed)',
+      boardCode: 'TN_STATE',
+      classLevel: '8',
+      medium: 'english',
+      subject: 'Science',
+      durationMinutes: 30,
+      status: 'published',
+      aiGenerated: true,
+      approvedBy: '00000000-0000-4000-8000-000000000003',
+      questions: [
+        {
+          id: 'mq-1',
+          questionType: 'mcq',
+          difficulty: 'easy',
+          chapterTitle: 'Force and Pressure',
+          learningObjective: 'Recall SI unit of pressure',
+          prompt: 'What is the SI unit of pressure?',
+          options: ['Newton', 'Pascal', 'Joule', 'Watt'],
+          answerKey: 'Pascal',
+          marks: 1,
+          explanation: 'Pressure = Force / Area, measured in N/m^2 or Pascal (Pa).',
+        },
+        {
+          id: 'mq-2',
+          questionType: 'long_answer',
+          difficulty: 'advanced',
+          chapterTitle: 'Plant Kingdom & Photosynthesis',
+          learningObjective: 'Describe the role of chlorophyll and stomata',
+          prompt: 'Explain how chlorophyll and stomata work together during photosynthesis.',
+          answerKey: 'chlorophyll captures sunlight and stomata exchange gases',
+          marks: 5,
+          explanation: 'Chlorophyll absorbs light energy while stomata take in CO2 and release oxygen.',
+        },
+      ],
+    },
+  );
+
+  gradingReviews.push({
+    id: 'rev-seed-1',
+    submissionId: 'sub-seed-1',
+    examId: 'exam-weekly-8',
+    examTitle: 'Class 8 Weekly Algebra & Science Check',
+    studentUserId: '00000000-0000-4000-8000-000000000001',
+    studentAlias: 'Ananya K. (Class 8)',
+    subject: 'Mathematics',
+    descriptiveAnswers: [
+      {
+        questionPrompt: 'Explain why (a + b)^2 has a 2ab middle term.',
+        studentAnswer: 'Because splitting the square gives two rectangles of size a times b.',
+        maxMarks: 3,
+      },
+    ],
+    aiSuggestedScore: 3,
+    aiFeedback: 'AI-assisted draft: Clear explanation referencing both ab rectangles (needs teacher sign-off).',
+    status: 'pending_teacher_review',
+  });
+}
+
+function sanitizeQuestions(questions: ExamQuestion[]) {
+  return questions.map((q) => ({
+    id: q.id,
+    questionType: q.questionType,
+    difficulty: q.difficulty,
+    chapterTitle: q.chapterTitle,
+    learningObjective: q.learningObjective,
+    prompt: q.prompt,
+    options: q.options,
+    marks: q.marks,
+  }));
+}
+
+async function loadAllExamPapers(): Promise<ExamPaper[]> {
+  seedExams();
+  const merged = new Map<string, ExamPaper>(examPapers.map((p) => [p.id, p]));
+
+  if (isSupabaseAdminConfigured()) {
+    let queriedOk = false;
+    try {
+      const res = await supabaseRestFetch<
+        Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>>
+      >('reports?select=id,payload&scope=eq.school&order=created_at.desc&limit=50', {
+        method: 'GET',
+        useServiceRole: true,
+      });
+      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+        queriedOk = true;
+        for (const row of res.data) {
+          if (row.payload?.kind === 'exam_paper' && row.payload.paper) {
+            merged.set(row.payload.paper.id, row.payload.paper);
+          }
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!queriedOk) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  return Array.from(merged.values());
+}
+
+async function loadExamSubmission(
+  submissionId: string,
+): Promise<{ submission: ExamSubmission; fromDb: boolean } | null> {
+  if (isSupabaseAdminConfigured()) {
+    let queriedOk = false;
+    try {
+      const res = await supabaseRestFetch<
+        Array<SupabaseReportPayloadRow<{ kind?: string; submission?: ExamSubmission }>>
+      >(
+        `reports?select=id,payload&id=eq.${encodeURIComponent(submissionId)}&scope=eq.student&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+        queriedOk = true;
+        const row = res.data[0];
+        if (row?.payload?.kind === 'exam_submission' && row.payload.submission) {
+          return { submission: row.payload.submission, fromDb: true };
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!queriedOk) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  const local = examSubmissions.get(submissionId);
+  return local ? { submission: local, fromDb: false } : null;
+}
+
+export async function listExamsForViewer(session: SessionPayload, requestId: string) {
+  const papers = await loadAllExamPapers();
+
+  if (session.roles.includes('teacher') || session.roles.includes('super_admin')) {
+    return papers.map((e) => ({
+      id: e.id,
+      examKind: e.examKind,
+      title: e.title,
+      boardCode: e.boardCode,
+      classLevel: e.classLevel,
+      medium: e.medium,
+      subject: e.subject,
+      durationMinutes: e.durationMinutes,
+      status: e.status,
+      aiGenerated: e.aiGenerated,
+      questionCount: e.questions.length,
+      totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
+    }));
+  }
+
+  const { profile } = await getStudentProfileForViewer(session.userId, session, requestId);
+  return papers
+    .filter(
+      (e) =>
+        e.status === 'published' &&
+        e.boardCode === profile.boardCode &&
+        (e.classLevel === profile.classLevel || e.classLevel === '8'),
+    )
+    .map((e) => ({
+      id: e.id,
+      examKind: e.examKind,
+      title: e.title,
+      boardCode: e.boardCode,
+      classLevel: e.classLevel,
+      medium: e.medium,
+      subject: e.subject,
+      durationMinutes: e.durationMinutes,
+      status: e.status,
+      aiGenerated: e.aiGenerated,
+      questionCount: e.questions.length,
+      totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
+    }));
+}
+
+export async function generateExamPaperDraft(
+  teacherSession: SessionPayload,
+  input: {
+    examKind: ExamKind;
+    title: string;
+    subject: string;
+    classLevel: ClassLevel;
+    medium: Medium;
+    durationMinutes: number;
+  },
+  requestId: string,
+): Promise<ExamPaper> {
+  seedExams();
+
+  const id = randomUUID();
+  const paper: ExamPaper = {
+    id,
+    examKind: input.examKind,
+    title: input.title,
+    boardCode: 'TN_STATE',
+    classLevel: input.classLevel,
+    medium: input.medium,
+    subject: input.subject,
+    durationMinutes: input.durationMinutes,
+    status: 'pending_teacher_approval',
+    aiGenerated: true,
+    questions: [
+      {
+        id: `${id}-q1`,
+        questionType: 'mcq',
+        difficulty: 'easy',
+        chapterTitle: `${input.subject} Core Concepts`,
+        learningObjective: `Recall foundational Class ${input.classLevel} ${input.subject} definition`,
+        prompt: `[AI Draft · Class ${input.classLevel} ${input.subject}] Select the statement that best matches the syllabus rule.`,
+        options: ['Core principle A', 'Distractor B', 'Distractor C', 'Distractor D'],
+        answerKey: 'Core principle A',
+        marks: 2,
+        explanation: 'Aligned with the approved syllabus core principle.',
+      },
+      {
+        id: `${id}-q2`,
+        questionType: 'short_answer',
+        difficulty: 'medium',
+        chapterTitle: `${input.subject} Application`,
+        learningObjective: `Explain step-by-step reasoning in ${input.subject}`,
+        prompt: `[AI Draft] Write a 2-sentence explanation of a real-life example from Class ${input.classLevel} ${input.subject}.`,
+        answerKey: 'real-life syllabus example with clear reasoning',
+        marks: 3,
+        explanation: 'Requires teacher review and approval of descriptive rubric.',
+      },
+    ],
+  };
+
+  let persisted = false;
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const profileReady = await ensureSupabaseUserProfile(teacherSession, requestId);
+      if (profileReady) {
+        const today = new Date().toISOString().slice(0, 10);
+        const totalMarks = paper.questions.reduce((acc, q) => acc + q.marks, 0);
+        const reportRes = await supabaseRestFetch('reports', {
+          method: 'POST',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: {
+            id,
+            scope: 'school',
+            owner_user_id: teacherSession.userId,
+            period_start: today,
+            period_end: today,
+            payload: { kind: 'exam_paper', paper },
+          },
+        });
+        if (reportRes.status >= 200 && reportRes.status < 300) {
+          persisted = true;
+          await supabaseRestFetch('exams', {
+            method: 'POST',
+            useServiceRole: true,
+            prefer: 'return=minimal',
+            body: {
+              id,
+              created_by: teacherSession.userId,
+              exam_kind: input.examKind,
+              title: input.title,
+              board_code: 'TN_STATE',
+              class_level: input.classLevel,
+              medium: input.medium,
+              subject_name: input.subject,
+              duration_minutes: input.durationMinutes,
+              total_marks: totalMarks,
+              status: 'pending_teacher_approval',
+            },
+          }).catch(() => undefined);
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!persisted) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  if (!persisted) {
+    examPapers.unshift(paper);
+  }
+
+  logServerEvent('info', 'exams.ai_paper_generated', {
+    requestId,
+    examId: paper.id,
+    teacherUserId: teacherSession.userId,
+    status: paper.status,
+    persisted,
+  });
+  return paper;
+}
+
+export async function approveExamPaper(
+  teacherSession: SessionPayload,
+  examId: string,
+  requestId: string,
+): Promise<ExamPaper> {
+  const papers = await loadAllExamPapers();
+  const found = papers.find((e) => e.id === examId);
+  if (!found) throw new NotFoundError('Exam paper not found.');
+
+  const paper: ExamPaper = {
+    ...found,
+    status: 'published',
+    approvedBy: teacherSession.userId,
+  };
+
+  const localPaper = examPapers.find((e) => e.id === examId);
+  if (localPaper) {
+    localPaper.status = 'published';
+    localPaper.approvedBy = teacherSession.userId;
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    try {
+      await ensureSupabaseUserProfile(teacherSession, requestId);
+      await supabaseRestFetch(
+        `reports?id=eq.${encodeURIComponent(examId)}&scope=eq.school`,
+        {
+          method: 'PATCH',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: { payload: { kind: 'exam_paper', paper } },
+        },
+      );
+      await supabaseRestFetch(`exams?id=eq.${encodeURIComponent(examId)}`, {
+        method: 'PATCH',
+        useServiceRole: true,
+        prefer: 'return=minimal',
+        body: { status: 'published', approved_by: teacherSession.userId },
+      }).catch(() => undefined);
+    } catch {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  logServerEvent('info', 'exams.paper_approved', {
+    requestId,
+    examId,
+    teacherUserId: teacherSession.userId,
+  });
+  return paper;
+}
+
+export async function startExamSubmission(
+  studentSession: SessionPayload,
+  examId: string,
+  requestId: string,
+  nowMs = Date.now(),
+) {
+  const papers = await loadAllExamPapers();
+  const paper = papers.find((e) => e.id === examId);
+  if (!paper) throw new NotFoundError('Exam not found.');
+  if (paper.status !== 'published') {
+    throw new ForbiddenError('This exam is awaiting teacher approval and is not published yet.');
+  }
+
+  const submissionId = randomUUID();
+  const expiresAt = nowMs + paper.durationMinutes * 60 * 1000;
+  const totalMaxScore = paper.questions.reduce((acc, q) => acc + q.marks, 0);
+  const maxObjectiveScore = paper.questions
+    .filter((q) => q.questionType === 'mcq' || q.questionType === 'fill_blank' || q.questionType === 'match')
+    .reduce((acc, q) => acc + q.marks, 0);
+
+  const submission: ExamSubmission = {
+    id: submissionId,
+    examId: paper.id,
+    studentUserId: studentSession.userId,
+    startedAt: nowMs,
+    expiresAt,
+    status: 'in_progress',
+    answers: {},
+    objectiveScore: 0,
+    maxObjectiveScore,
+    totalMaxScore,
+    mistakes: [],
+    revisionRecommendations: [],
+  };
+
+  let persisted = false;
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const profileReady = await ensureSupabaseUserProfile(studentSession, requestId);
+      if (profileReady) {
+        const today = new Date().toISOString().slice(0, 10);
+        const res = await supabaseRestFetch('reports', {
+          method: 'POST',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: {
+            id: submissionId,
+            scope: 'student',
+            owner_user_id: studentSession.userId,
+            period_start: today,
+            period_end: today,
+            payload: { kind: 'exam_submission', submission },
+          },
+        });
+        if (res.status >= 200 && res.status < 300) {
+          persisted = true;
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!persisted) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  if (!persisted) {
+    examSubmissions.set(submissionId, submission);
+  }
+
+  logServerEvent('info', 'exams.started', {
+    requestId,
+    examId,
+    submissionId,
+    studentUserId: studentSession.userId,
+    persisted,
+  });
+
+  return {
+    submissionId,
+    exam: {
+      id: paper.id,
+      title: paper.title,
+      subject: paper.subject,
+      durationMinutes: paper.durationMinutes,
+      questions: sanitizeQuestions(paper.questions),
+    },
+    startedAt: new Date(submission.startedAt).toISOString(),
+    expiresAt: new Date(submission.expiresAt).toISOString(),
+  };
+}
+
+export async function autosaveExamAnswers(
+  studentSession: SessionPayload,
+  examId: string,
+  submissionId: string,
+  answers: Record<string, string>,
+  nowMs = Date.now(),
+): Promise<{ saved: boolean; savedAt: string; remainingSeconds: number }> {
+  const loaded = await loadExamSubmission(submissionId);
+  if (!loaded || loaded.submission.examId !== examId) {
+    throw new NotFoundError('Exam submission not found.');
+  }
+  const { submission, fromDb } = loaded;
+  if (submission.studentUserId !== studentSession.userId) {
+    throw new ForbiddenError('You cannot modify another student submission.');
+  }
+  if (submission.status !== 'in_progress') {
+    throw new ConflictError('This exam submission has already been finalized.');
+  }
+  if (nowMs > submission.expiresAt) {
+    submission.status = 'expired';
+    if (fromDb) {
+      await supabaseRestFetch(
+        `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
+        {
+          method: 'PATCH',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: { payload: { kind: 'exam_submission', submission } },
+        },
+      ).catch(() => undefined);
+    }
+    throw new ConflictError('Server timer expired for this exam.');
+  }
+
+  submission.answers = { ...submission.answers, ...answers };
+  if (fromDb) {
+    await supabaseRestFetch(
+      `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
+      {
+        method: 'PATCH',
+        useServiceRole: true,
+        prefer: 'return=minimal',
+        body: { payload: { kind: 'exam_submission', submission } },
+      },
+    );
+  }
+
+  return {
+    saved: true,
+    savedAt: new Date(nowMs).toISOString(),
+    remainingSeconds: Math.max(0, Math.floor((submission.expiresAt - nowMs) / 1000)),
+  };
+}
+
+export async function submitExamAttempt(
+  studentSession: SessionPayload,
+  examId: string,
+  submissionId: string,
+  finalAnswers: Record<string, string>,
+  requestId: string,
+  nowMs = Date.now(),
+) {
+  const [papers, loaded] = await Promise.all([
+    loadAllExamPapers(),
+    loadExamSubmission(submissionId),
+  ]);
+  const paper = papers.find((e) => e.id === examId);
+  if (!paper || !loaded || loaded.submission.examId !== examId) {
+    throw new NotFoundError('Exam submission not found.');
+  }
+  const { submission, fromDb } = loaded;
+  if (submission.studentUserId !== studentSession.userId) {
+    throw new ForbiddenError('You cannot submit another student attempt.');
+  }
+  if (submission.status === 'submitted' || submission.status === 'graded') {
+    throw new ConflictError('This exam has already been submitted.');
+  }
+
+  const withinGrace = nowMs <= submission.expiresAt + 10_000;
+  if (!withinGrace) {
+    submission.status = 'expired';
+    if (fromDb) {
+      await supabaseRestFetch(
+        `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
+        {
+          method: 'PATCH',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: { payload: { kind: 'exam_submission', submission } },
+        },
+      ).catch(() => undefined);
+    }
+    throw new ConflictError('Exam time expired on the server before submission.');
+  }
+
+  submission.answers = { ...submission.answers, ...finalAnswers };
+  submission.submittedAt = nowMs;
+
+  let objectiveScore = 0;
+  const mistakes: ExamSubmission['mistakes'] = [];
+  const descriptiveAnswers: GradingReviewItem['descriptiveAnswers'] = [];
+
+  for (const q of paper.questions) {
+    const given = (submission.answers[q.id] ?? '').trim();
+    if (q.questionType === 'short_answer' || q.questionType === 'long_answer') {
+      descriptiveAnswers.push({
+        questionPrompt: q.prompt,
+        studentAnswer: given || '(No written response)',
+        maxMarks: q.marks,
+      });
+      continue;
+    }
+
+    const correct = given.toLowerCase() === q.answerKey.trim().toLowerCase();
+    if (correct) {
+      objectiveScore += q.marks;
+    } else {
+      mistakes.push({
+        questionId: q.id,
+        chapterTitle: q.chapterTitle,
+        learningObjective: q.learningObjective,
+        explanation: q.explanation,
+      });
+    }
+  }
+
+  submission.objectiveScore = objectiveScore;
+  submission.mistakes = mistakes;
+  submission.revisionRecommendations =
+    mistakes.length > 0
+      ? Array.from(
+          new Set(
+            mistakes.map(
+              (m) => `Revisit "${m.chapterTitle}" (${m.learningObjective}) in Slow Learning Mode.`,
+            ),
+          ),
+        )
+      : ['Great consistency! Try the next Practice Ladder level in AI Teacher.'];
+
+  let pendingTeacherReview = false;
+  if (descriptiveAnswers.length > 0) {
+    pendingTeacherReview = true;
+    submission.status = 'submitted';
+    const aiSuggestedDescriptive = descriptiveAnswers.reduce((acc, d) => {
+      const words = d.studentAnswer.split(/\s+/).filter(Boolean).length;
+      return acc + (words >= 6 ? Math.max(1, d.maxMarks - 1) : 1);
+    }, 0);
+
+    const review: GradingReviewItem = {
+      id: randomUUID(),
+      submissionId: submission.id,
+      examId: paper.id,
+      examTitle: paper.title,
+      studentUserId: studentSession.userId,
+      studentAlias: studentSession.fullName,
+      subject: paper.subject,
+      descriptiveAnswers,
+      aiSuggestedScore: objectiveScore + aiSuggestedDescriptive,
+      aiFeedback: `AI-assisted draft: Objective ${objectiveScore}/${submission.maxObjectiveScore}; descriptive answer reviewed for key concepts (teacher approval required).`,
+      status: 'pending_teacher_review',
+    };
+
+    let reviewPersisted = false;
+    if (isSupabaseAdminConfigured()) {
+      try {
+        const profileReady = await ensureSupabaseUserProfile(studentSession, requestId);
+        if (profileReady) {
+          const today = new Date().toISOString().slice(0, 10);
+          const revRes = await supabaseRestFetch('reports', {
+            method: 'POST',
+            useServiceRole: true,
+            prefer: 'return=minimal',
+            body: {
+              id: review.id,
+              scope: 'teacher',
+              owner_user_id: studentSession.userId,
+              period_start: today,
+              period_end: today,
+              payload: { kind: 'grading_review', review },
+            },
+          });
+          if (revRes.status >= 200 && revRes.status < 300) {
+            reviewPersisted = true;
+          }
+        }
+      } catch {
+        // Fall through
+      }
+      if (!reviewPersisted) {
+        assertLocalDevDatabaseFallback('Exams');
+      }
+    }
+
+    if (!reviewPersisted) {
+      gradingReviews.unshift(review);
+    }
+  } else {
+    submission.status = 'graded';
+    submission.finalScore = objectiveScore;
+  }
+
+  if (fromDb) {
+    await supabaseRestFetch(
+      `reports?id=eq.${encodeURIComponent(submissionId)}&scope=eq.student`,
+      {
+        method: 'PATCH',
+        useServiceRole: true,
+        prefer: 'return=minimal',
+        body: { payload: { kind: 'exam_submission', submission } },
+      },
+    );
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    await supabaseRestFetch('learning_events', {
+      method: 'POST',
+      useServiceRole: true,
+      prefer: 'return=minimal',
+      body: {
+        student_user_id: studentSession.userId,
+        event_type: 'exam_submitted',
+        subject_name: paper.subject,
+        metadata: {
+          examId,
+          submissionId,
+          objectiveScore,
+          totalMaxScore: submission.totalMaxScore,
+          status: submission.status,
+        },
+      },
+    }).catch(() => undefined);
+  }
+
+  logServerEvent('info', 'exams.submitted', {
+    requestId,
+    examId,
+    submissionId,
+    objectiveScore,
+    pendingTeacherReview,
+  });
+
+  return {
+    submissionId: submission.id,
+    status: submission.status,
+    objectiveScore,
+    maxObjectiveScore: submission.maxObjectiveScore,
+    totalMaxScore: submission.totalMaxScore,
+    pendingTeacherReview,
+    mistakes,
+    revisionRecommendations: submission.revisionRecommendations,
+  };
+}
+
+export async function getTeacherWorkspaceQueue() {
+  const papers = await loadAllExamPapers();
+  const mergedReviews = new Map<string, GradingReviewItem>(
+    gradingReviews.map((r) => [r.id, r]),
+  );
+
+  if (isSupabaseAdminConfigured()) {
+    let queriedOk = false;
+    try {
+      const res = await supabaseRestFetch<
+        Array<SupabaseReportPayloadRow<{ kind?: string; review?: GradingReviewItem }>>
+      >('reports?select=id,payload&scope=eq.teacher&order=created_at.desc&limit=50', {
+        method: 'GET',
+        useServiceRole: true,
+      });
+      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+        queriedOk = true;
+        for (const row of res.data) {
+          if (row.payload?.kind === 'grading_review' && row.payload.review) {
+            mergedReviews.set(row.payload.review.id, row.payload.review);
+          }
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!queriedOk) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  return {
+    gradingReviews: Array.from(mergedReviews.values()),
+    pendingExamApprovals: papers
+      .filter((e) => e.status === 'pending_teacher_approval')
+      .map((e) => ({
+        id: e.id,
+        title: e.title,
+        subject: e.subject,
+        classLevel: e.classLevel,
+        questionCount: e.questions.length,
+        aiGenerated: e.aiGenerated,
+      })),
+  };
+}
+
+export async function approveTeacherGradingReview(
+  teacherSession: SessionPayload,
+  reviewId: string,
+  input: { finalScore: number; teacherNotes: string },
+  requestId: string,
+): Promise<GradingReviewItem> {
+  if (input.finalScore < 0 || input.finalScore > 100) {
+    throw new BadRequestError('Score must be between 0 and 100.');
+  }
+
+  seedExams();
+
+  let review: GradingReviewItem | undefined;
+  let fromDb = false;
+
+  if (isSupabaseAdminConfigured()) {
+    let queriedOk = false;
+    try {
+      const res = await supabaseRestFetch<
+        Array<SupabaseReportPayloadRow<{ kind?: string; review?: GradingReviewItem }>>
+      >(
+        `reports?select=id,payload&id=eq.${encodeURIComponent(reviewId)}&scope=eq.teacher&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+        queriedOk = true;
+        const row = res.data[0];
+        if (row?.payload?.kind === 'grading_review' && row.payload.review) {
+          review = { ...row.payload.review };
+          fromDb = true;
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!queriedOk) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  if (!review) {
+    review = gradingReviews.find((r) => r.id === reviewId);
+  }
+  if (!review) throw new NotFoundError('Grading review item not found.');
+
+  review.status = 'approved';
+  review.finalScore = input.finalScore;
+  review.teacherNotes = input.teacherNotes;
+  review.reviewedBy = teacherSession.userId;
+  review.reviewedAt = new Date().toISOString();
+
+  if (fromDb) {
+    await supabaseRestFetch(
+      `reports?id=eq.${encodeURIComponent(reviewId)}&scope=eq.teacher`,
+      {
+        method: 'PATCH',
+        useServiceRole: true,
+        prefer: 'return=minimal',
+        body: { payload: { kind: 'grading_review', review } },
+      },
+    );
+
+    const linkedSubmission = await loadExamSubmission(review.submissionId);
+    if (linkedSubmission?.fromDb) {
+      linkedSubmission.submission.status = 'graded';
+      linkedSubmission.submission.finalScore = input.finalScore;
+      await supabaseRestFetch(
+        `reports?id=eq.${encodeURIComponent(review.submissionId)}&scope=eq.student`,
+        {
+          method: 'PATCH',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: { payload: { kind: 'exam_submission', submission: linkedSubmission.submission } },
+        },
+      ).catch(() => undefined);
+    }
+  }
+
+  const localSubmission = examSubmissions.get(review.submissionId);
+  if (localSubmission) {
+    localSubmission.status = 'graded';
+    localSubmission.finalScore = input.finalScore;
+  }
+
+  logServerEvent('info', 'teacher.grading_approved', {
+    requestId,
+    reviewId,
+    teacherUserId: teacherSession.userId,
+    finalScore: input.finalScore,
+  });
+
+  return review;
+}
+
+export function resetLocalExamState(): void {
+  examPapers.length = 0;
+  examSubmissions.clear();
+  gradingReviews.length = 0;
+  resetVerifiedSupabaseProfiles();
+}

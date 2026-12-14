@@ -1,0 +1,74 @@
+import { getServerEnv, isOpenAiConfigured } from '@/config/env';
+import type { ClassLevel, Medium, TutorMode } from '@/types/domain';
+import type { CurriculumChunkRecord } from '@/modules/curriculum/repository';
+import { buildTutorSystemPrompt } from './prompt-builder';
+
+export interface OpenAiTutorCompletion {
+  replyText: string;
+  modelName: string;
+  promptTokens: number;
+  completionTokens: number;
+  estimatedCostInr: number;
+}
+
+export async function generateOpenAiTutorResponse(params: {
+  question: string;
+  subject: string;
+  mode: TutorMode;
+  classLevel: ClassLevel;
+  medium: Medium;
+  preferredLanguage: 'Tamil + English' | 'Tamil' | 'English';
+  slowLearningMode: boolean;
+  chunks: CurriculumChunkRecord[];
+}): Promise<OpenAiTutorCompletion | null> {
+  if (!isOpenAiConfigured()) {
+    return null;
+  }
+
+  const env = getServerEnv();
+  const modelName = 'gpt-4o-mini';
+  const systemPrompt = buildTutorSystemPrompt(params);
+
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${env.openAiApiKey}`,
+    },
+    body: JSON.stringify({
+      model: modelName,
+      temperature: 0.4,
+      max_tokens: 500,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: `Subject: ${params.subject}\nQuestion: ${params.question}` },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`OpenAI provider error (${response.status})`);
+  }
+
+  const data = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
+  };
+
+  const replyText = data.choices?.[0]?.message?.content?.trim();
+  if (!replyText) {
+    throw new Error('OpenAI returned an empty response.');
+  }
+
+  const promptTokens = data.usage?.prompt_tokens ?? 0;
+  const completionTokens = data.usage?.completion_tokens ?? 0;
+  const estimatedCostInr = Number(((promptTokens * 0.000015 + completionTokens * 0.00006)).toFixed(4));
+
+  return {
+    replyText,
+    modelName,
+    promptTokens,
+    completionTokens,
+    estimatedCostInr,
+  };
+}

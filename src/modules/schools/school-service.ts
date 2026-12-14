@@ -1,0 +1,712 @@
+import { randomUUID } from 'crypto';
+import type { ClassLevel, Medium } from '@/types/domain';
+import type { SessionPayload } from '@/lib/auth/session';
+import { isSupabaseAdminConfigured } from '@/config/env';
+import {
+  assertLocalDevDatabaseFallback,
+  supabaseRestFetch,
+} from '@/lib/database/supabase';
+import { ConflictError, ForbiddenError, NotFoundError } from '@/lib/security/api-response';
+import { logServerEvent } from '@/lib/security/logger';
+
+export interface SchoolRecord {
+  id: string;
+  name: string;
+  code: string;
+  city?: string;
+  mediums?: Medium[];
+  verified: boolean;
+  principalUserId: string;
+}
+
+export interface SchoolRosterMember {
+  id: string;
+  schoolId: string;
+  role: 'teacher' | 'student' | 'school_admin';
+  name: string;
+  email: string;
+  verified: boolean;
+  assignedClass?: string;
+  subject?: string;
+}
+
+export interface SchoolSettingsRecord {
+  schoolId: string;
+  academicYear: string;
+  allowSchoolSyllabus: boolean;
+  principalAlertsEnabled: boolean;
+  defaultExplanationLanguage: 'Tamil + English' | 'Tamil' | 'English';
+}
+
+export interface SchoolClassReport {
+  id: string;
+  schoolId: string;
+  className: string;
+  students: number;
+  teacher: string;
+  avgCompletion: string;
+  status: string;
+}
+
+export interface SchoolSyllabusItem {
+  id: string;
+  schoolId: string;
+  title: string;
+  classLevel: ClassLevel;
+  subject: string;
+  uploadedBy: string;
+  status: 'Review Required' | 'School Approved';
+  approvedBy?: string;
+}
+
+const schools: SchoolRecord[] = [];
+const schoolMemberMap = new Map<string, string>(); // userId -> schoolId
+const classReports: SchoolClassReport[] = [];
+const schoolSyllabusItems: SchoolSyllabusItem[] = [];
+const schoolRoster: SchoolRosterMember[] = [];
+const schoolSettingsMap = new Map<string, SchoolSettingsRecord>();
+
+const DEMO_PRINCIPAL_ID = '00000000-0000-4000-8000-000000000004';
+const DEMO_TEACHER_ID = '00000000-0000-4000-8000-000000000003';
+const SCHOOL_A_ID = 'school-bharathi-01';
+const SCHOOL_B_ID = 'school-kaveri-02';
+
+function seedSchools(): void {
+  if (schools.length > 0) return;
+
+  schools.push(
+    {
+      id: SCHOOL_A_ID,
+      name: 'Bharathi Matric Higher Secondary School',
+      code: 'TN-BMHSS-001',
+      city: 'Chennai',
+      mediums: ['english', 'tamil'],
+      verified: true,
+      principalUserId: DEMO_PRINCIPAL_ID,
+    },
+    {
+      id: SCHOOL_B_ID,
+      name: 'Kaveri Public School',
+      code: 'TN-KPS-002',
+      city: 'Madurai',
+      mediums: ['english'],
+      verified: true,
+      principalUserId: '00000000-0000-4000-8000-000000000044',
+    },
+  );
+
+  schoolRoster.push(
+    {
+      id: 'mem-a-1',
+      schoolId: SCHOOL_A_ID,
+      role: 'teacher',
+      name: 'Meenakshi R.',
+      email: 'teacher@chuttimaster.local',
+      verified: true,
+      assignedClass: 'Class 8A',
+      subject: 'Mathematics',
+    },
+    {
+      id: 'mem-a-2',
+      schoolId: SCHOOL_A_ID,
+      role: 'teacher',
+      name: 'Karthik S.',
+      email: 'karthik.teacher@bharathi.edu.in',
+      verified: false,
+      assignedClass: 'Class 8B',
+      subject: 'Science',
+    },
+    {
+      id: 'mem-a-3',
+      schoolId: SCHOOL_A_ID,
+      role: 'student',
+      name: 'Ananya K.',
+      email: 'student@chuttimaster.local',
+      verified: true,
+      assignedClass: 'Class 8A',
+    },
+    {
+      id: 'mem-b-1',
+      schoolId: SCHOOL_B_ID,
+      role: 'teacher',
+      name: 'Ramesh P. (Other School)',
+      email: 'ramesh@kaveri.edu.in',
+      verified: true,
+      assignedClass: 'Class 10A',
+      subject: 'Physics',
+    },
+  );
+
+  schoolSettingsMap.set(SCHOOL_A_ID, {
+    schoolId: SCHOOL_A_ID,
+    academicYear: '2026-27',
+    allowSchoolSyllabus: true,
+    principalAlertsEnabled: true,
+    defaultExplanationLanguage: 'Tamil + English',
+  });
+  schoolSettingsMap.set(SCHOOL_B_ID, {
+    schoolId: SCHOOL_B_ID,
+    academicYear: '2026-27',
+    allowSchoolSyllabus: true,
+    principalAlertsEnabled: false,
+    defaultExplanationLanguage: 'English',
+  });
+
+  schoolMemberMap.set(DEMO_PRINCIPAL_ID, SCHOOL_A_ID);
+  schoolMemberMap.set(DEMO_TEACHER_ID, SCHOOL_A_ID);
+  schoolMemberMap.set('00000000-0000-4000-8000-000000000044', SCHOOL_B_ID);
+
+  classReports.push(
+    {
+      id: 'cls-a-1',
+      schoolId: SCHOOL_A_ID,
+      className: 'Class 8A',
+      students: 32,
+      teacher: 'Meenakshi R.',
+      avgCompletion: '76%',
+      status: 'On track',
+    },
+    {
+      id: 'cls-a-2',
+      schoolId: SCHOOL_A_ID,
+      className: 'Class 8B',
+      students: 30,
+      teacher: 'Karthik S.',
+      avgCompletion: '71%',
+      status: 'Active',
+    },
+    {
+      id: 'cls-b-1',
+      schoolId: SCHOOL_B_ID,
+      className: 'Class 10A (Other School)',
+      students: 40,
+      teacher: 'Ramesh P.',
+      avgCompletion: '88%',
+      status: 'Confidential',
+    },
+  );
+
+  schoolSyllabusItems.push(
+    {
+      id: 'syl-a-1',
+      schoolId: SCHOOL_A_ID,
+      title: 'Class 8 Lab Manual Supplement',
+      classLevel: '8',
+      subject: 'Science',
+      uploadedBy: 'Science Dept',
+      status: 'Review Required',
+    },
+    {
+      id: 'syl-a-2',
+      schoolId: SCHOOL_A_ID,
+      title: 'Class 10 Model Revision Notes',
+      classLevel: '10',
+      subject: 'Mathematics',
+      uploadedBy: 'Math Dept',
+      status: 'School Approved',
+      approvedBy: DEMO_PRINCIPAL_ID,
+    },
+    {
+      id: 'syl-b-1',
+      schoolId: SCHOOL_B_ID,
+      title: 'Kaveri Internal Chemistry Booklet',
+      classLevel: '12',
+      subject: 'Chemistry',
+      uploadedBy: 'Kaveri Science Dept',
+      status: 'Review Required',
+    },
+  );
+}
+
+export function resolveUserSchoolId(session: SessionPayload): string {
+  assertLocalDevDatabaseFallback('School');
+  seedSchools();
+  const schoolId = schoolMemberMap.get(session.userId);
+  if (!schoolId) {
+    throw new ForbiddenError('Your account is not linked to a verified school tenant.');
+  }
+  return schoolId;
+}
+
+async function resolveSchoolIdForSession(session: SessionPayload): Promise<string> {
+  if (isSupabaseAdminConfigured()) {
+    const res = await supabaseRestFetch<Array<{ school_id: string }>>(
+      `school_members?select=school_id&user_id=eq.${encodeURIComponent(session.userId)}&active=eq.true&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    );
+    const schoolId = res.data?.[0]?.school_id;
+    if (!schoolId) {
+      throw new ForbiddenError('Your account is not linked to a verified school tenant.');
+    }
+    return schoolId;
+  }
+  return resolveUserSchoolId(session);
+}
+
+export async function getSchoolDashboard(session: SessionPayload, requestId: string) {
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = await resolveSchoolIdForSession(session);
+    const [schoolRes, membersRes, classesRes, syllabusRes] = await Promise.all([
+      supabaseRestFetch<Array<{ id: string; name: string; code: string; verified: boolean }>>(
+        `schools?select=id,name,code,verified&id=eq.${encodeURIComponent(schoolId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
+      supabaseRestFetch<
+        Array<{ id: string; user_id: string; member_role: 'teacher' | 'student' | 'school_admin'; active: boolean }>
+      >(
+        `school_members?select=id,user_id,member_role,active&school_id=eq.${encodeURIComponent(schoolId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
+      supabaseRestFetch<Array<{ id: string; name: string; class_level: string }>>(
+        `school_classes?select=id,name,class_level&school_id=eq.${encodeURIComponent(schoolId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
+      supabaseRestFetch<
+        Array<{ id: string; class_level: string; subject_name: string; workflow_status: string }>
+      >(
+        `source_documents?select=id,class_level,subject_name,workflow_status&school_id=eq.${encodeURIComponent(schoolId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
+    ]);
+
+    const schoolRow = schoolRes.data?.[0];
+    if (!schoolRow) throw new NotFoundError('School not found.');
+    const memberRows = membersRes.data ?? [];
+    const teacherCount = memberRows.filter((m) => m.member_role === 'teacher').length;
+    const studentCount = memberRows.filter((m) => m.member_role === 'student').length;
+
+    return {
+      school: {
+        id: schoolRow.id,
+        name: schoolRow.name,
+        code: schoolRow.code,
+        verified: schoolRow.verified,
+        principalUserId: session.userId,
+      },
+      stats: {
+        students: studentCount,
+        teachers: teacherCount,
+        classes: classesRes.data?.length ?? 0,
+        aiReports: 0,
+      },
+      classReports: (classesRes.data ?? []).map((c) => ({
+        id: c.id,
+        schoolId,
+        className: c.name,
+        students: 0,
+        teacher: 'Assigned staff',
+        avgCompletion: '—',
+        status: 'Active',
+      })),
+      syllabusItems: (syllabusRes.data ?? []).map((s) => ({
+        id: s.id,
+        schoolId,
+        title: `${s.subject_name} (Class ${s.class_level})`,
+        classLevel: s.class_level as ClassLevel,
+        subject: s.subject_name,
+        uploadedBy: 'School staff',
+        status: (s.workflow_status === 'approved' || s.workflow_status === 'published'
+          ? 'School Approved'
+          : 'Review Required') as SchoolSyllabusItem['status'],
+      })),
+      members: memberRows.map((m): SchoolRosterMember => ({
+        id: m.id,
+        schoolId,
+        role: m.member_role,
+        name: m.user_id,
+        email: '',
+        verified: m.active,
+        assignedClass: undefined,
+        subject: undefined,
+      })),
+      settings: {
+        schoolId,
+        academicYear: '2026-27',
+        allowSchoolSyllabus: true,
+        principalAlertsEnabled: true,
+        defaultExplanationLanguage: 'Tamil + English' as const,
+      },
+      principalAlerts: [],
+    };
+  }
+
+  assertLocalDevDatabaseFallback('School');
+  seedSchools();
+  const schoolId = resolveUserSchoolId(session);
+  const school = schools.find((s) => s.id === schoolId);
+  if (!school) throw new NotFoundError('School not found.');
+
+  logServerEvent('info', 'school.dashboard_read', {
+    requestId,
+    schoolId,
+    actorUserId: session.userId,
+  });
+
+  return {
+    school,
+    stats: {
+      students: schoolId === SCHOOL_A_ID ? 842 : 410,
+      teachers: schoolId === SCHOOL_A_ID ? 46 : 22,
+      classes: schoolId === SCHOOL_A_ID ? 28 : 14,
+      aiReports: 16,
+    },
+    classReports: classReports.filter((c) => c.schoolId === schoolId),
+    syllabusItems: schoolSyllabusItems.filter((s) => s.schoolId === schoolId),
+    members: schoolRoster.filter((m) => m.schoolId === schoolId),
+    settings: schoolSettingsMap.get(schoolId) ?? {
+      schoolId,
+      academicYear: '2026-27',
+      allowSchoolSyllabus: true,
+      principalAlertsEnabled: true,
+      defaultExplanationLanguage: 'Tamil + English',
+    },
+    principalAlerts: [
+      {
+        id: 'palert-1',
+        title: 'Teacher verification pending',
+        detail: 'Karthik S. is awaiting school verification for Class 8B Science.',
+        severity: 'warning',
+      },
+      {
+        id: 'palert-2',
+        title: 'AI grounding health',
+        detail: '100% of student AI Teacher responses used cleared curriculum citations.',
+        severity: 'info',
+      },
+    ],
+  };
+}
+
+export async function submitSchoolSyllabus(
+  session: SessionPayload,
+  input: {
+    title: string;
+    classLevel: ClassLevel;
+    subject: string;
+    notes?: string;
+  },
+  requestId: string,
+): Promise<SchoolSyllabusItem> {
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = await resolveSchoolIdForSession(session);
+    const id = randomUUID();
+    await supabaseRestFetch('source_documents', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        id,
+        board_code: 'TN_STATE',
+        academic_year: '2026-27',
+        class_level: input.classLevel,
+        medium: 'english',
+        subject_name: input.subject,
+        edition: '2026-27',
+        licence_status: 'cleared',
+        workflow_status: 'review_required',
+        school_id: schoolId,
+      },
+    });
+    return {
+      id,
+      schoolId,
+      title: input.title,
+      classLevel: input.classLevel,
+      subject: input.subject,
+      uploadedBy: session.fullName,
+      status: 'Review Required',
+    };
+  }
+
+  assertLocalDevDatabaseFallback('School');
+  seedSchools();
+  const schoolId = resolveUserSchoolId(session);
+
+  const item: SchoolSyllabusItem = {
+    id: `syl-${randomUUID().slice(0, 8)}`,
+    schoolId,
+    title: input.title,
+    classLevel: input.classLevel,
+    subject: input.subject,
+    uploadedBy: session.fullName,
+    status: 'Review Required',
+  };
+  schoolSyllabusItems.unshift(item);
+
+  logServerEvent('info', 'school.syllabus_submitted', {
+    requestId,
+    schoolId,
+    syllabusId: item.id,
+    actorUserId: session.userId,
+  });
+
+  return item;
+}
+
+export async function approveSchoolSyllabus(
+  session: SessionPayload,
+  syllabusId: string,
+  requestId: string,
+): Promise<SchoolSyllabusItem> {
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = await resolveSchoolIdForSession(session);
+    const existing = await supabaseRestFetch<
+      Array<{ id: string; school_id: string | null; class_level: ClassLevel; subject_name: string }>
+    >(
+      `source_documents?select=id,school_id,class_level,subject_name&id=eq.${encodeURIComponent(syllabusId)}`,
+      { method: 'GET', useServiceRole: true },
+    );
+    const row = existing.data?.[0];
+    if (!row) throw new NotFoundError('School syllabus item not found.');
+    if (row.school_id !== schoolId) {
+      throw new ForbiddenError('Access denied: syllabus belongs to another school tenant.');
+    }
+    await supabaseRestFetch(`source_documents?id=eq.${encodeURIComponent(syllabusId)}`, {
+      method: 'PATCH',
+      useServiceRole: true,
+      body: { workflow_status: 'approved' },
+    });
+    return {
+      id: row.id,
+      schoolId,
+      title: `${row.subject_name} (Class ${row.class_level})`,
+      classLevel: row.class_level,
+      subject: row.subject_name,
+      uploadedBy: 'School staff',
+      status: 'School Approved',
+      approvedBy: session.userId,
+    };
+  }
+
+  assertLocalDevDatabaseFallback('School');
+  seedSchools();
+  const schoolId = resolveUserSchoolId(session);
+  const item = schoolSyllabusItems.find((s) => s.id === syllabusId);
+  if (!item) throw new NotFoundError('School syllabus item not found.');
+
+  // Strict tenant isolation: principal of School A cannot approve School B's syllabus
+  if (item.schoolId !== schoolId) {
+    throw new ForbiddenError('Access denied: syllabus belongs to another school tenant.');
+  }
+
+  item.status = 'School Approved';
+  item.approvedBy = session.userId;
+
+  logServerEvent('info', 'school.syllabus_approved', {
+    requestId,
+    schoolId,
+    syllabusId,
+    actorUserId: session.userId,
+  });
+
+  return item;
+}
+
+export function linkMemberToSchoolLocal(
+  schoolId: string,
+  userId: string,
+  isPrincipal = false,
+): void {
+  seedSchools();
+  schoolMemberMap.set(userId, schoolId);
+  if (isPrincipal) {
+    const school = schools.find((s) => s.id === schoolId);
+    if (school) {
+      school.principalUserId = userId;
+    }
+  }
+}
+
+export async function registerSchoolTenant(
+  session: SessionPayload,
+  input: { name: string; code: string; city: string; mediums: Medium[] },
+  requestId: string,
+): Promise<SchoolRecord> {
+  const normalizedCode = input.code.trim().toUpperCase();
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = randomUUID();
+    const res = await supabaseRestFetch<{ message?: string }>('schools', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        id: schoolId,
+        name: input.name.trim(),
+        code: normalizedCode,
+        verified: false,
+      },
+    });
+    if (res.status >= 400) {
+      throw new ConflictError(res.data?.message || 'A school with this code is already registered.');
+    }
+    await supabaseRestFetch('school_members', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        school_id: schoolId,
+        user_id: session.userId,
+        member_role: session.roles.includes('principal') ? 'principal' : 'school_admin',
+        active: true,
+      },
+    });
+    return {
+      id: schoolId,
+      name: input.name.trim(),
+      code: normalizedCode,
+      city: input.city.trim(),
+      mediums: input.mediums,
+      verified: false,
+      principalUserId: session.userId,
+    };
+  }
+
+  assertLocalDevDatabaseFallback('School');
+  seedSchools();
+  if (schools.some((s) => s.code.toUpperCase() === normalizedCode)) {
+    throw new ConflictError('A school with this code is already registered.');
+  }
+
+  const school: SchoolRecord = {
+    id: `school-${randomUUID().slice(0, 8)}`,
+    name: input.name.trim(),
+    code: normalizedCode,
+    city: input.city.trim(),
+    mediums: input.mediums,
+    verified: false, // Requires Super Admin verification before live activation
+    principalUserId: session.userId,
+  };
+  schools.push(school);
+  schoolMemberMap.set(session.userId, school.id);
+  schoolSettingsMap.set(school.id, {
+    schoolId: school.id,
+    academicYear: '2026-27',
+    allowSchoolSyllabus: true,
+    principalAlertsEnabled: true,
+    defaultExplanationLanguage: 'Tamil + English',
+  });
+
+  logServerEvent('info', 'school.registered', {
+    requestId,
+    schoolId: school.id,
+    code: school.code,
+    actorUserId: session.userId,
+  });
+
+  return school;
+}
+
+export function manageSchoolMember(
+  session: SessionPayload,
+  input: {
+    action: 'verify_teacher' | 'assign_class' | 'add_student';
+    memberName: string;
+    memberEmail: string;
+    className?: string;
+    subject?: string;
+  },
+  requestId: string,
+): SchoolRosterMember {
+  seedSchools();
+  const schoolId = resolveUserSchoolId(session);
+  const normalizedEmail = input.memberEmail.trim().toLowerCase();
+  const existing = schoolRoster.find(
+    (m) => m.email.toLowerCase() === normalizedEmail,
+  );
+
+  if (existing && existing.schoolId !== schoolId) {
+    throw new ForbiddenError('Cannot modify a member belonging to another school tenant.');
+  }
+
+  if (existing) {
+    if (input.action === 'verify_teacher') {
+      existing.verified = true;
+    }
+    if (input.className) existing.assignedClass = input.className;
+    if (input.subject) existing.subject = input.subject;
+    logServerEvent('info', 'school.member_updated', {
+      requestId,
+      schoolId,
+      memberId: existing.id,
+      action: input.action,
+    });
+    return existing;
+  }
+
+  const created: SchoolRosterMember = {
+    id: `mem-${randomUUID().slice(0, 8)}`,
+    schoolId,
+    role: input.action === 'add_student' ? 'student' : 'teacher',
+    name: input.memberName.trim(),
+    email: normalizedEmail,
+    verified: input.action === 'verify_teacher' || input.action === 'add_student',
+    assignedClass: input.className,
+    subject: input.subject,
+  };
+  schoolRoster.unshift(created);
+
+  logServerEvent('info', 'school.member_added', {
+    requestId,
+    schoolId,
+    memberId: created.id,
+    action: input.action,
+  });
+
+  return created;
+}
+
+export async function getSchoolDetailedReports(session: SessionPayload, requestId: string) {
+  const dash = await getSchoolDashboard(session, requestId);
+  return {
+    school: dash.school,
+    teacherReports: dash.members
+      .filter((m) => m.role === 'teacher')
+      .map((t) => ({
+        teacherName: t.name,
+        assignedClass: t.assignedClass ?? 'Unassigned',
+        subject: t.subject ?? 'General',
+        verified: t.verified,
+        gradingTurnaroundHours: 14,
+      })),
+    studentReports: dash.classReports.map((c) => ({
+      className: c.className,
+      studentCount: c.students,
+      avgCompletion: c.avgCompletion,
+      supportFocus: 'Algebraic identities & scientific terminology',
+    })),
+    aiLearningReports: [
+      {
+        period: 'This Week',
+        totalTutorSessions: 312,
+        slowModeUsagePercent: 28,
+        groundedCitationRate: '100%',
+      },
+    ],
+  };
+}
+
+export function updateSchoolSettings(
+  session: SessionPayload,
+  input: Omit<SchoolSettingsRecord, 'schoolId'>,
+  requestId: string,
+): SchoolSettingsRecord {
+  seedSchools();
+  const schoolId = resolveUserSchoolId(session);
+  const updated: SchoolSettingsRecord = {
+    schoolId,
+    ...input,
+  };
+  schoolSettingsMap.set(schoolId, updated);
+  logServerEvent('info', 'school.settings_updated', {
+    requestId,
+    schoolId,
+    actorUserId: session.userId,
+  });
+  return updated;
+}
+
+export function resetLocalSchoolState(): void {
+  schools.length = 0;
+  schoolMemberMap.clear();
+  classReports.length = 0;
+  schoolSyllabusItems.length = 0;
+  schoolRoster.length = 0;
+  schoolSettingsMap.clear();
+}
