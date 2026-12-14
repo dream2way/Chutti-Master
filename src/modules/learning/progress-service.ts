@@ -74,6 +74,7 @@ export async function getStudentProgressSnapshot(
   }
   const completedSet = new Set(ensureSeededProgress(targetStudentId));
   let examSubmissionsCount = 0;
+  let englishPracticeCount = 0;
   let conversationCount = 0;
 
   if (isSupabaseAdminConfigured()) {
@@ -105,6 +106,8 @@ export async function getStudentProgressSnapshot(
             }
           } else if (ev.event_type === 'exam_submitted') {
             examSubmissionsCount += 1;
+          } else if (ev.event_type === 'english_practice') {
+            englishPracticeCount += 1;
           }
         }
       }
@@ -148,6 +151,7 @@ export async function getStudentProgressSnapshot(
   const practiceSessionsCount =
     (practiceSessionsByStudent.get(targetStudentId) ?? 16) +
     examSubmissionsCount +
+    englishPracticeCount +
     conversationCount;
 
   const badges = [

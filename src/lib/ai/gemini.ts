@@ -551,3 +551,186 @@ export async function transcribeWithGeminiAudio(params: {
       .trim() || null
   );
 }
+
+export type EnglishPracticeTrack = 'speaking' | 'pronunciation' | 'vocabulary' | 'grammar';
+
+export interface GeminiEnglishCoachingResult {
+  encouragement: string;
+  positiveCorrections: string[];
+  improvedVersion: string;
+  pronunciationTip: string;
+  vocabularyNote: string;
+  tamilEncouragement: string;
+  confidenceBadge: string;
+  modelName: string;
+}
+
+export interface EnglishCoachingParams {
+  studentName: string;
+  classLevel: ClassLevel;
+  medium: Medium;
+  track: EnglishPracticeTrack;
+  promptTitle: string;
+  responseText: string;
+}
+
+export function buildEnglishCoachPrompt(params: EnglishCoachingParams): {
+  systemPrompt: string;
+  userPrompt: string;
+} {
+  const gradeLabel = params.classLevel === 'UKG' ? 'UKG' : `Class ${params.classLevel}`;
+  const systemPrompt = [
+    `You are Chutti Master AI, a warm and encouraging bilingual (Tamil + English) English speaking & writing coach for a Tamil Nadu Samacheer Kalvi ${gradeLabel} (${params.medium} medium) student named ${params.studentName}.`,
+    `Focus strictly on the student's selected practice track: "${params.track}".`,
+    'Return valid JSON ONLY (no markdown fences, no extra prose) matching this exact schema:',
+    '{',
+    '  "encouragement": "Warm 1-2 sentence encouragement addressing the student by name and noticing a specific strength in their response.",',
+    '  "positiveCorrections": ["1 to 3 concise, gentle, actionable tips specific to what the student wrote/spoke"],',
+    '  "improvedVersion": "Polished, natural, grade-appropriate rewrite of the student\'s response preserving their exact meaning",',
+    '  "pronunciationTip": "Practical pronunciation / syllable-stress tip using 1-2 words from the student\'s response or prompt",',
+    '  "vocabularyNote": "Vocabulary boost (தமிழ் பொருள்): 2 useful words related to the prompt/response with concise Tamil meanings",',
+    '  "tamilEncouragement": "1 warm encouraging sentence written in natural Tamil script",',
+    '  "confidenceBadge": "Short 2-3 word positive badge (e.g., Fluent Builder, Clear Speaker, Vocab Explorer, Grammar Star)"',
+    '}',
+  ].join('\n');
+
+  const userPrompt = [
+    `Student: ${params.studentName} (${gradeLabel}, ${params.medium} medium)`,
+    `Practice Track: ${params.track}`,
+    `Prompt: ${params.promptTitle}`,
+    `Student Response: ${params.responseText}`,
+  ].join('\n');
+
+  return { systemPrompt, userPrompt };
+}
+
+export function parseEnglishCoachingJson(
+  rawText: string,
+  modelName: string,
+): GeminiEnglishCoachingResult | null {
+  const stripped = rawText
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  const jsonStart = stripped.indexOf('{');
+  const jsonEnd = stripped.lastIndexOf('}');
+  const candidate = jsonStart >= 0 && jsonEnd > jsonStart ? stripped.slice(jsonStart, jsonEnd + 1) : stripped;
+
+  try {
+    const parsed = JSON.parse(candidate) as Record<string, unknown>;
+    const str = (key: string) => (typeof parsed[key] === 'string' ? parsed[key].trim() : '');
+    const encouragement = str('encouragement');
+    const improvedVersion = str('improvedVersion');
+    const pronunciationTip = str('pronunciationTip');
+    const vocabularyNote = str('vocabularyNote');
+    const tamilEncouragement = str('tamilEncouragement');
+    const confidenceBadge = str('confidenceBadge') || 'Fluent Builder';
+    const rawCorrections = Array.isArray(parsed.positiveCorrections)
+      ? parsed.positiveCorrections
+          .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+          .map((item) => item.trim())
+          .slice(0, 3)
+      : [];
+
+    if (!encouragement || !improvedVersion || rawCorrections.length === 0) {
+      return null;
+    }
+
+    return {
+      encouragement,
+      positiveCorrections: rawCorrections,
+      improvedVersion,
+      pronunciationTip,
+      vocabularyNote,
+      tamilEncouragement,
+      confidenceBadge,
+      modelName,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function generateGeminiEnglishFeedback(
+  params: EnglishCoachingParams,
+): Promise<GeminiEnglishCoachingResult | null> {
+  if (!isGeminiConfigured()) {
+    return null;
+  }
+
+  const env = getServerEnv();
+  const primaryModel = env.geminiModel || 'gemini-3.8-flash';
+  const coachModels = Array.from(
+    new Set([
+      primaryModel,
+      'gemini-3.8-flash',
+      'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-3-flash-preview',
+    ]),
+  );
+  const { systemPrompt, userPrompt } = buildEnglishCoachPrompt(params);
+  const now = Date.now();
+
+  for (const modelName of coachModels) {
+    if ((textRateLimitedUntil.get(modelName) ?? 0) > now) {
+      continue;
+    }
+
+    const genConfig: Record<string, unknown> = {
+      temperature: 0.4,
+      maxOutputTokens: 700,
+      responseMimeType: 'application/json',
+    };
+    if (!modelName.includes('flash-lite') && !modelName.includes('preview')) {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    try {
+      const attemptRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+            generationConfig: genConfig,
+          }),
+        },
+      );
+
+      if (attemptRes.status === 429) {
+        textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
+        continue;
+      }
+      if (!attemptRes.ok) {
+        if (attemptRes.status === 503) {
+          continue;
+        }
+        return null;
+      }
+
+      const data = (await attemptRes.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text ?? '')
+        .join('')
+        .trim();
+      if (!rawText) {
+        continue;
+      }
+      const parsed = parseEnglishCoachingJson(rawText, modelName);
+      if (parsed) {
+        return parsed;
+      }
+    } catch {
+      // Try next failover model or caller fallback cleanly
+    }
+  }
+
+  return null;
+}

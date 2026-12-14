@@ -5,6 +5,7 @@ import { resetRateLimitBuckets } from '@/lib/security/rate-limit';
 import { resetLocalMediaStore } from '@/lib/storage/media';
 import { resetLocalProfileState } from '@/modules/users/profile-service';
 import { resetLocalCurriculumState } from '@/modules/curriculum/repository';
+import { resetLocalEnglishPracticeHistory } from '@/modules/ai-teacher/multimodal';
 import {
   autosaveExamAnswers,
   resetLocalExamState,
@@ -12,7 +13,7 @@ import {
 } from '@/modules/assessments/exam-service';
 import { POST as homeworkPost } from '@/app/api/v1/ai/homework/route';
 import { POST as voicePost } from '@/app/api/v1/ai/voice/route';
-import { POST as englishPost } from '@/app/api/v1/ai/english/route';
+import { GET as englishGet, POST as englishPost } from '@/app/api/v1/ai/english/route';
 import { DELETE as mediaDelete } from '@/app/api/v1/ai/media/[id]/route';
 import { POST as examGeneratePost } from '@/app/api/v1/exams/generate/route';
 import { POST as examApprovePost } from '@/app/api/v1/exams/[id]/approve/route';
@@ -48,6 +49,7 @@ describe('Phase 7 & 8: Multimodal AI, Media Retention, Timed Exams & Teacher Gra
     resetLocalMediaStore();
     resetLocalProfileState();
     resetLocalCurriculumState();
+    resetLocalEnglishPracticeHistory();
     resetLocalExamState();
   });
 
@@ -143,13 +145,69 @@ describe('Phase 7 & 8: Multimodal AI, Media Retention, Timed Exams & Teacher Gra
         body: JSON.stringify({
           track: 'speaking',
           promptTitle: 'Introduce yourself',
-          responseText: 'My name is Ananya and I enjoy learning Science and Mathematics.',
+          responseText: 'my name is Ananya and i enjoy learning Science and Mathematics',
         }),
       }),
     );
     expect(engRes.status).toBe(200);
-    const engJson = (await engRes.json()) as { data: { encouragement: string } };
+    const engJson = (await engRes.json()) as {
+      data: {
+        encouragement: string;
+        improvedVersion?: string;
+        tamilEncouragement?: string;
+        pronunciationTip: string;
+        vocabularyNote: string;
+      };
+    };
     expect(engJson.data.encouragement).toContain('Ananya');
+    expect(engJson.data.improvedVersion).toBe(
+      'My name is Ananya and I enjoy learning Science and Mathematics.',
+    );
+    expect(engJson.data.tamilEncouragement).toMatch(/[\u0B80-\u0BFF]/);
+
+    const grammarRes = await englishPost(
+      new NextRequest('http://localhost:3000/api/v1/ai/english', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+        body: JSON.stringify({
+          track: 'grammar',
+          promptTitle: 'Yesterday at school',
+          responseText: 'Yesterday I solved five algebra problems neatly.',
+        }),
+      }),
+    );
+    expect(grammarRes.status).toBe(200);
+    const grammarJson = (await grammarRes.json()) as {
+      data: { pronunciationTip: string; vocabularyNote: string; confidenceBadge: string };
+    };
+    expect(grammarJson.data.vocabularyNote).not.toBe(engJson.data.vocabularyNote);
+    expect(grammarJson.data.confidenceBadge).toBe('Grammar Star');
+
+    // Practice history is persisted per student and isolated from other students
+    const historyRes = await englishGet(
+      new NextRequest('http://localhost:3000/api/v1/ai/english', {
+        method: 'GET',
+        headers: { Cookie: studentCookie },
+      }),
+    );
+    expect(historyRes.status).toBe(200);
+    const historyJson = (await historyRes.json()) as {
+      data: { turns: Array<{ track: string; promptTitle: string }>; totalSessions: number };
+    };
+    expect(historyJson.data.totalSessions).toBe(2);
+    expect(historyJson.data.turns[0].track).toBe('grammar');
+
+    const otherHistoryRes = await englishGet(
+      new NextRequest('http://localhost:3000/api/v1/ai/english', {
+        method: 'GET',
+        headers: { Cookie: otherStudentCookie },
+      }),
+    );
+    expect(otherHistoryRes.status).toBe(200);
+    const otherHistoryJson = (await otherHistoryRes.json()) as {
+      data: { turns: unknown[]; totalSessions: number };
+    };
+    expect(otherHistoryJson.data.turns).toHaveLength(0);
   });
 
   it('enforces AI exam approval gate, server-side timer, autosave, objective scoring & teacher grading review', async () => {

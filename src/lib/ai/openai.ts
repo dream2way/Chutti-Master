@@ -1,6 +1,12 @@
 import { getServerEnv, isOpenAiConfigured } from '@/config/env';
 import type { ClassLevel, Medium, TutorMode } from '@/types/domain';
 import type { CurriculumChunkRecord } from '@/modules/curriculum/repository';
+import {
+  buildEnglishCoachPrompt,
+  parseEnglishCoachingJson,
+  type EnglishCoachingParams,
+  type GeminiEnglishCoachingResult,
+} from './gemini';
 import { buildTutorSystemPrompt } from './prompt-builder';
 
 export interface OpenAiTutorCompletion {
@@ -71,4 +77,52 @@ export async function generateOpenAiTutorResponse(params: {
     completionTokens,
     estimatedCostInr,
   };
+}
+
+export async function generateOpenAiEnglishFeedback(
+  params: EnglishCoachingParams,
+): Promise<GeminiEnglishCoachingResult | null> {
+  if (!isOpenAiConfigured()) {
+    return null;
+  }
+
+  const env = getServerEnv();
+  const modelName = 'gpt-4o-mini';
+  const { systemPrompt, userPrompt } = buildEnglishCoachPrompt(params);
+
+  try {
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${env.openAiApiKey}`,
+      },
+      body: JSON.stringify({
+        model: modelName,
+        temperature: 0.4,
+        max_tokens: 700,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const data = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const rawText = data.choices?.[0]?.message?.content?.trim();
+    if (!rawText) {
+      return null;
+    }
+
+    return parseEnglishCoachingJson(rawText, modelName);
+  } catch {
+    return null;
+  }
 }
