@@ -5,7 +5,12 @@ import {
   createPaymentOrder,
   processSignedPaymentWebhook,
 } from '@/modules/billing/billing-service';
-import { applyAdminDecision } from '@/modules/admin/admin-service';
+import {
+  applyAdminDecision,
+  getAdminOverview,
+  resetLocalAdminState,
+  updatePlatformAiConfig,
+} from '@/modules/admin/admin-service';
 import { approveSchoolSyllabus } from '@/modules/schools/school-service';
 import {
   dispatchConsentCheckedNotification,
@@ -86,6 +91,7 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
     resetLocalExamState();
     resetLocalProgressState();
     resetLocalEnglishPracticeHistory();
+    resetLocalAdminState();
     vi.restoreAllMocks();
   });
 
@@ -563,10 +569,34 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
         url.includes('/rest/v1/student_profiles') ||
         url.includes('/rest/v1/learning_preferences') ||
         url.includes('/rest/v1/student_profile_change_requests') ||
-        url.includes('/rest/v1/lesson_progress') ||
-        url.includes('/rest/v1/conversations')
+        url.includes('/rest/v1/lesson_progress')
       ) {
         return new Response(JSON.stringify([]), { status: 200 });
+      }
+      if (url.includes('/rest/v1/learning_events')) {
+        return new Response(
+          JSON.stringify([
+            {
+              event_type: 'chapter_progress',
+              metadata: { chapterId: 'm3', completed: true },
+              created_at: new Date().toISOString(),
+            },
+            {
+              event_type: 'chapter_progress',
+              metadata: { chapterId: 's3', completed: true },
+              created_at: new Date().toISOString(),
+            },
+            {
+              event_type: 'english_practice',
+              metadata: { track: 'speaking' },
+              created_at: new Date().toISOString(),
+            },
+          ]),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/rest/v1/conversations')) {
+        return new Response(JSON.stringify([{ id: 'conv-1' }, { id: 'conv-2' }]), { status: 200 });
       }
 
       if (url.includes('/rest/v1/study_plans')) {
@@ -640,6 +670,10 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
 
     const report = await getParentChildReport(parent, student.userId, 'weekly', 'req-rep-1');
     expect(report.homeworkCompletion).toContain('1/1');
+    expect(report.completedLessons).toBe(2);
+    expect(report.aiTutorSessionsCount).toBe(2);
+    expect(report.englishPracticeCount).toBe(1);
+    expect(report.topicsNeedingSupport.length).toBeGreaterThan(0);
     expect(storedReports).toHaveLength(1);
     expect(storedReports[0].scope).toBe('parent');
 
@@ -1044,5 +1078,81 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
     resetLocalProgressState();
     const progress = await getStudentProgressSnapshot(studentId, student, 'req-eng-prog-1');
     expect(progress.practiceSessionsCount).toBe(17);
+  });
+
+  it('computes live Super Admin Supabase counts, token usage, INR costs, and Gemini config updates', async () => {
+    enableSupabaseMockEnv();
+    resetLocalAdminState();
+
+    globalThis.fetch = vi.fn(async (input) => {
+      const url = String(input);
+      if (url.includes('/rest/v1/schools')) {
+        return new Response(
+          JSON.stringify([
+            { id: 'sch-1', name: 'Bharathi Vidyalaya', code: 'TN-BV-01', verified: true },
+            { id: 'sch-2', name: 'Kaveri High', code: 'TN-KH-02', verified: false },
+          ]),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/rest/v1/profiles')) {
+        return new Response(JSON.stringify([{ id: 'u-1' }, { id: 'u-2' }, { id: 'u-3' }]), {
+          status: 200,
+        });
+      }
+      if (url.includes('/rest/v1/source_documents')) {
+        return new Response(JSON.stringify([{ id: 'doc-1' }, { id: 'doc-2' }]), { status: 200 });
+      }
+      if (url.includes('/rest/v1/curriculum_concepts')) {
+        return new Response(
+          JSON.stringify(Array.from({ length: 90 }, (_, idx) => ({ id: `cc-${idx}` }))),
+          { status: 200 },
+        );
+      }
+      if (url.includes('/rest/v1/exams')) {
+        return new Response(JSON.stringify([{ id: 'ex-1' }, { id: 'ex-2' }]), { status: 200 });
+      }
+      if (url.includes('/rest/v1/ai_requests')) {
+        return new Response(JSON.stringify([{ id: 'ar-1' }, { id: 'ar-2' }, { id: 'ar-3' }]), {
+          status: 200,
+        });
+      }
+      if (url.includes('/rest/v1/ai_usage_events')) {
+        return new Response(
+          JSON.stringify([
+            { estimated_cost_inr: 0.45, prompt_tokens: 1200, completion_tokens: 300 },
+            { estimated_cost_inr: 0.3, prompt_tokens: 800, completion_tokens: 200 },
+          ]),
+          { status: 200 },
+        );
+      }
+      return new Response(JSON.stringify([]), { status: 200 });
+    }) as typeof fetch;
+
+    const admin = makeSession('00000000-0000-4000-8000-000000000006', ['super_admin']);
+    const overview = await getAdminOverview(admin, 'req-adm-telemetry');
+    expect(overview.stats.users).toBe('3');
+    expect(overview.stats.schools).toBe('2');
+    expect(overview.stats.curriculumItems).toBe('92');
+    expect(overview.stats.aiRequests).toBe('3');
+    expect(overview.stats.estimatedAiCostInr).toBe('₹0.75');
+    expect(overview.telemetrySummary.knowledgeBankUnits).toBe(90);
+    expect(overview.telemetrySummary.examsPublished).toBe(2);
+    expect(overview.telemetrySummary.totalTokensUsed).toBe(2500);
+
+    const updated = await updatePlatformAiConfig(
+      admin,
+      {
+        defaultModel: 'gemini-3.8-flash',
+        maxTokensPerTurn: 1200,
+        dailyFreeQuota: 40,
+        strictGroundingRequired: true,
+        confirmed: true,
+        reason: 'Enable Gemini 3.8 Flash primary tuning',
+      },
+      'req-adm-cfg-1',
+    );
+    expect(updated.aiConfig.defaultModel).toBe('gemini-3.8-flash');
+    expect(updated.aiConfig.maxTokensPerTurn).toBe(1200);
   });
 });

@@ -35,6 +35,8 @@ interface ChildReport {
   completedLessons: number;
   studyHours: number;
   homeworkCompletion: string;
+  aiTutorSessionsCount?: number;
+  englishPracticeCount?: number;
   topicsNeedingSupport: string[];
   encouragementSummary: string;
   recentExams?: Array<{
@@ -437,7 +439,7 @@ export default function ParentPortalPage() {
                   </div>
                 }
               >
-                <div className="grid gap-3 text-xs sm:grid-cols-3">
+                <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-xl bg-[var(--bg)] p-3">
                     <div className="text-[var(--muted)]">Report Window</div>
                     <strong className="mt-1 block">
@@ -453,6 +455,12 @@ export default function ParentPortalPage() {
                   <div className="rounded-xl bg-[var(--bg)] p-3">
                     <div className="text-[var(--muted)]">Homework</div>
                     <strong className="mt-1 block">{childReport.homeworkCompletion}</strong>
+                  </div>
+                  <div className="rounded-xl bg-[var(--bg)] p-3">
+                    <div className="text-[var(--muted)]">AI &amp; English Practice</div>
+                    <strong className="mt-1 block">
+                      {childReport.aiTutorSessionsCount ?? 0} AI tutor · {childReport.englishPracticeCount ?? 0} English turns
+                    </strong>
                   </div>
                 </div>
                 <p className="mt-3 text-xs text-[var(--muted)]">

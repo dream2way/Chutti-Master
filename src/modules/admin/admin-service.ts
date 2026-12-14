@@ -8,13 +8,27 @@ import {
 import { NotFoundError } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
 import { listBillingOverviewForAdmin } from '@/modules/billing/billing-service';
+import { getAllBundledClass10Records } from '@/modules/curriculum/knowledge-bank';
 import { DEMO_ADMIN_QUEUE, type AdminApprovalItem } from '@/modules/reports/portals';
 
+export type AdminDefaultAiModel =
+  | 'gemini-3.8-flash'
+  | 'gemini-3.5-flash'
+  | 'gpt-4o-mini'
+  | 'gpt-4.1-mini';
+
 export interface PlatformAiConfig {
-  defaultModel: 'gpt-4o-mini' | 'gpt-4.1-mini';
+  defaultModel: AdminDefaultAiModel;
   maxTokensPerTurn: number;
   dailyFreeQuota: number;
   strictGroundingRequired: boolean;
+}
+
+export interface AdminTelemetrySummary {
+  knowledgeBankUnits: number;
+  examsPublished: number;
+  totalTokensUsed: number;
+  activeAiProvider: AdminDefaultAiModel;
 }
 
 export interface AdminManagedItem extends AdminApprovalItem {
@@ -34,7 +48,7 @@ export interface ImmutableAuditRecord {
 const adminQueue: AdminManagedItem[] = [];
 const adminAuditLogs: ImmutableAuditRecord[] = [];
 let aiConfig: PlatformAiConfig = {
-  defaultModel: 'gpt-4o-mini',
+  defaultModel: 'gemini-3.8-flash',
   maxTokensPerTurn: 700,
   dailyFreeQuota: 30,
   strictGroundingRequired: true,
@@ -60,15 +74,38 @@ function seedAdminState(): void {
 
 export async function getAdminOverview(session: SessionPayload, requestId: string) {
   if (isSupabaseAdminConfigured()) {
-    const [schoolsRes, docsRes, auditsRes, aiReqRes, billingOverview] = await Promise.all([
+    const emptyList = <T,>() => ({ status: 200, data: [] as T[] });
+    const [
+      schoolsRes,
+      docsRes,
+      conceptsRes,
+      profilesRes,
+      examsRes,
+      auditsRes,
+      aiReqRes,
+      usageRes,
+      billingOverview,
+    ] = await Promise.all([
       supabaseRestFetch<Array<{ id: string; name: string; code: string; verified: boolean }>>(
         'schools?select=id,name,code,verified&order=created_at.desc&limit=25',
         { method: 'GET', useServiceRole: true },
-      ),
+      ).catch(() => emptyList<{ id: string; name: string; code: string; verified: boolean }>()),
       supabaseRestFetch<Array<{ id: string }>>('source_documents?select=id', {
         method: 'GET',
         useServiceRole: true,
-      }),
+      }).catch(() => emptyList<{ id: string }>()),
+      supabaseRestFetch<Array<{ id: string }>>('curriculum_concepts?select=id', {
+        method: 'GET',
+        useServiceRole: true,
+      }).catch(() => emptyList<{ id: string }>()),
+      supabaseRestFetch<Array<{ id: string }>>('profiles?select=id', {
+        method: 'GET',
+        useServiceRole: true,
+      }).catch(() => emptyList<{ id: string }>()),
+      supabaseRestFetch<Array<{ id: string }>>('exams?select=id', {
+        method: 'GET',
+        useServiceRole: true,
+      }).catch(() => emptyList<{ id: string }>()),
       supabaseRestFetch<
         Array<{
           id: string;
@@ -81,11 +118,36 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       >('audit_logs?select=*&order=created_at.desc&limit=30', {
         method: 'GET',
         useServiceRole: true,
-      }),
+      }).catch(() =>
+        emptyList<{
+          id: string;
+          actor_user_id: string | null;
+          action: string;
+          resource_id: string | null;
+          metadata: { reason?: string; actorEmail?: string };
+          created_at: string;
+        }>(),
+      ),
       supabaseRestFetch<Array<{ id: string }>>('ai_requests?select=id', {
         method: 'GET',
         useServiceRole: true,
-      }),
+      }).catch(() => emptyList<{ id: string }>()),
+      supabaseRestFetch<
+        Array<{
+          estimated_cost_inr?: number | string | null;
+          prompt_tokens?: number | null;
+          completion_tokens?: number | null;
+        }>
+      >('ai_usage_events?select=estimated_cost_inr,prompt_tokens,completion_tokens&limit=500', {
+        method: 'GET',
+        useServiceRole: true,
+      }).catch(() =>
+        emptyList<{
+          estimated_cost_inr?: number | string | null;
+          prompt_tokens?: number | null;
+          completion_tokens?: number | null;
+        }>(),
+      ),
       listBillingOverviewForAdmin(),
     ]);
 
@@ -108,6 +170,20 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       createdAt: a.created_at,
     }));
 
+    const usageRows = Array.isArray(usageRes.data) ? usageRes.data : [];
+    const totalCostInr = usageRows.reduce(
+      (sum, row) => sum + (Number(row.estimated_cost_inr) || 0),
+      0,
+    );
+    const totalTokensUsed = usageRows.reduce(
+      (sum, row) => sum + (Number(row.prompt_tokens) || 0) + (Number(row.completion_tokens) || 0),
+      0,
+    );
+    const knowledgeBankUnits =
+      Array.isArray(conceptsRes.data) && conceptsRes.data.length > 0
+        ? conceptsRes.data.length
+        : getAllBundledClass10Records().length;
+
     logServerEvent('info', 'admin.overview_read', {
       requestId,
       actorUserId: session.userId,
@@ -116,12 +192,18 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
 
     return {
       stats: {
-        users: 'Live',
+        users: String(profilesRes.data?.length ?? 0),
         schools: String(schoolsRes.data?.length ?? 0),
-        curriculumItems: String(docsRes.data?.length ?? 0),
+        curriculumItems: String((docsRes.data?.length ?? 0) + knowledgeBankUnits),
         aiRequests: String(aiReqRes.data?.length ?? 0),
-        estimatedAiCostInr: 'Live',
+        estimatedAiCostInr: `₹${totalCostInr.toFixed(2)}`,
       },
+      telemetrySummary: {
+        knowledgeBankUnits,
+        examsPublished: examsRes.data?.length ?? 0,
+        totalTokensUsed,
+        activeAiProvider: aiConfig.defaultModel,
+      } satisfies AdminTelemetrySummary,
       queue: liveQueue,
       auditLogs: liveAudits,
       aiConfig: { ...aiConfig },
@@ -131,6 +213,7 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
 
   assertLocalDevDatabaseFallback('Admin');
   seedAdminState();
+  const bundledUnits = getAllBundledClass10Records().length;
   logServerEvent('info', 'admin.overview_read', {
     requestId,
     actorUserId: session.userId,
@@ -140,10 +223,16 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
     stats: {
       users: '12.8K',
       schools: '42',
-      curriculumItems: '3.2K',
+      curriculumItems: String(bundledUnits),
       aiRequests: '86K',
       estimatedAiCostInr: '₹4,210',
     },
+    telemetrySummary: {
+      knowledgeBankUnits: bundledUnits,
+      examsPublished: 9,
+      totalTokensUsed: 0,
+      activeAiProvider: aiConfig.defaultModel,
+    } satisfies AdminTelemetrySummary,
     queue: [...adminQueue],
     auditLogs: [...adminAuditLogs],
     aiConfig: { ...aiConfig },
@@ -285,7 +374,7 @@ export function resetLocalAdminState(): void {
   adminQueue.length = 0;
   adminAuditLogs.length = 0;
   aiConfig = {
-    defaultModel: 'gpt-4o-mini',
+    defaultModel: 'gemini-3.8-flash',
     maxTokensPerTurn: 700,
     dailyFreeQuota: 30,
     strictGroundingRequired: true,

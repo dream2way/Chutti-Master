@@ -31,10 +31,17 @@ interface AuditEntry {
 }
 
 interface PlatformAiConfig {
-  defaultModel: 'gpt-4o-mini' | 'gpt-4.1-mini';
+  defaultModel: 'gemini-3.8-flash' | 'gemini-3.5-flash' | 'gpt-4o-mini' | 'gpt-4.1-mini';
   maxTokensPerTurn: number;
   dailyFreeQuota: number;
   strictGroundingRequired: boolean;
+}
+
+interface TelemetrySummary {
+  knowledgeBankUnits: number;
+  examsPublished: number;
+  totalTokensUsed: number;
+  activeAiProvider: string;
 }
 
 interface BillingOverview {
@@ -55,11 +62,12 @@ export default function SuperAdminPage() {
   const [queue, setQueue] = useState<AdminItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
   const [aiConfig, setAiConfig] = useState<PlatformAiConfig>({
-    defaultModel: 'gpt-4o-mini',
+    defaultModel: 'gemini-3.8-flash',
     maxTokensPerTurn: 700,
     dailyFreeQuota: 30,
     strictGroundingRequired: true,
   });
+  const [telemetrySummary, setTelemetrySummary] = useState<TelemetrySummary | null>(null);
   const [configReason, setConfigReason] = useState('');
   const [billing, setBilling] = useState<BillingOverview>({
     plans: [],
@@ -97,6 +105,7 @@ export default function SuperAdminPage() {
           queue: AdminItem[];
           auditLogs: AuditEntry[];
           aiConfig?: PlatformAiConfig;
+          telemetrySummary?: TelemetrySummary;
           billingOverview?: BillingOverview;
         };
       };
@@ -105,6 +114,7 @@ export default function SuperAdminPage() {
         setQueue(json.data.queue);
         setAuditLogs(json.data.auditLogs);
         if (json.data.aiConfig) setAiConfig(json.data.aiConfig);
+        if (json.data.telemetrySummary) setTelemetrySummary(json.data.telemetrySummary);
         if (json.data.billingOverview) setBilling(json.data.billingOverview);
       }
     } catch {
@@ -241,6 +251,17 @@ export default function SuperAdminPage() {
         />
       </div>
 
+      {telemetrySummary ? (
+        <div className="mb-5 flex flex-wrap items-center gap-2 text-xs">
+          <Badge tone="info">Knowledge Bank: {telemetrySummary.knowledgeBankUnits} units</Badge>
+          <Badge tone="success">Published Exams: {telemetrySummary.examsPublished}</Badge>
+          <Badge tone="neutral">
+            Logged Tokens: {telemetrySummary.totalTokensUsed.toLocaleString()}
+          </Badge>
+          <Badge tone="neutral">Primary AI: {telemetrySummary.activeAiProvider}</Badge>
+        </div>
+      ) : null}
+
       <Panel>
         <Tabs
           ariaLabel="Super admin sections"
@@ -350,8 +371,10 @@ export default function SuperAdminPage() {
                       }))
                     }
                   >
-                    <option value="gpt-4o-mini">gpt-4o-mini</option>
-                    <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+                    <option value="gemini-3.8-flash">Gemini 3.8 Flash (Primary Cloud)</option>
+                    <option value="gemini-3.5-flash">Gemini 3.5 Flash (Failover)</option>
+                    <option value="gpt-4o-mini">OpenAI gpt-4o-mini (Secondary Failover)</option>
+                    <option value="gpt-4.1-mini">OpenAI gpt-4.1-mini</option>
                   </SelectField>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <TextField

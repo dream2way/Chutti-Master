@@ -326,7 +326,7 @@ export const schoolSettingsSchema = z.object({
 });
 
 export const adminAiConfigSchema = z.object({
-  defaultModel: z.enum(['gpt-4o-mini', 'gpt-4.1-mini']),
+  defaultModel: z.enum(['gemini-3.8-flash', 'gemini-3.5-flash', 'gpt-4o-mini', 'gpt-4.1-mini']),
   maxTokensPerTurn: z.number().int().min(150).max(2000),
   dailyFreeQuota: z.number().int().min(5).max(100),
   strictGroundingRequired: z.boolean(),

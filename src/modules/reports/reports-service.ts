@@ -257,6 +257,7 @@ export async function getParentChildReport(
 
   // Reuses verified parent-child link check
   const { profile } = await getStudentProfileForViewer(studentUserId, parentSession, requestId);
+  const eligible = getEligibleSubjectsForProfile(profile);
 
   const now = new Date();
   const days = period === 'weekly' ? 7 : 30;
@@ -267,12 +268,20 @@ export async function getParentChildReport(
   let completedLessons = period === 'weekly' ? 4 : 16;
   let studyHours = period === 'weekly' ? 6.5 : 24.0;
   let homeworkCompletion = 'On track (4/5 submitted)';
+  let aiTutorSessionsCount = 0;
+  let englishPracticeCount = 0;
 
   if (isSupabaseAdminConfigured()) {
     try {
-      const [progressRes, plansRes, convsRes] = await Promise.all([
-        supabaseRestFetch<Array<{ id: string; progress_percent: number }>>(
-          `lesson_progress?select=id,progress_percent&student_user_id=eq.${encodeURIComponent(studentUserId)}`,
+      const [eventsRes, plansRes, convsRes] = await Promise.all([
+        supabaseRestFetch<
+          Array<{
+            event_type: string;
+            metadata?: { chapterId?: unknown; completed?: unknown };
+            created_at?: string;
+          }>
+        >(
+          `learning_events?select=event_type,metadata,created_at&student_user_id=eq.${encodeURIComponent(studentUserId)}&order=created_at.asc&limit=500`,
           { method: 'GET', useServiceRole: true },
         ),
         supabaseRestFetch<Array<{ id: string; duration_minutes: number; completed: boolean }>>(
@@ -285,14 +294,26 @@ export async function getParentChildReport(
         ),
       ]);
 
-      const completedChapters = Array.isArray(progressRes.data)
-        ? progressRes.data.filter((r) => r.progress_percent >= 100).length
-        : 0;
-      const planRows = Array.isArray(plansRes.data) ? plansRes.data : [];
-      const convCount = Array.isArray(convsRes.data) ? convsRes.data.length : 0;
+      const completedChapters = new Set<string>();
+      if (Array.isArray(eventsRes.data)) {
+        for (const ev of eventsRes.data) {
+          if (ev.event_type === 'chapter_progress' && typeof ev.metadata?.chapterId === 'string') {
+            if (ev.metadata.completed === true) {
+              completedChapters.add(ev.metadata.chapterId);
+            } else if (ev.metadata.completed === false) {
+              completedChapters.delete(ev.metadata.chapterId);
+            }
+          } else if (ev.event_type === 'english_practice') {
+            englishPracticeCount += 1;
+          }
+        }
+      }
 
-      if (completedChapters > 0) {
-        completedLessons = completedChapters;
+      const planRows = Array.isArray(plansRes.data) ? plansRes.data : [];
+      aiTutorSessionsCount = Array.isArray(convsRes.data) ? convsRes.data.length : 0;
+
+      if (completedChapters.size > 0) {
+        completedLessons = completedChapters.size;
       }
       if (planRows.length > 0) {
         const doneCount = planRows.filter((p) => p.completed).length;
@@ -300,7 +321,8 @@ export async function getParentChildReport(
           planRows
             .filter((p) => p.completed)
             .reduce((acc, p) => acc + (p.duration_minutes || 0), 0) +
-          convCount * 10;
+          aiTutorSessionsCount * 10 +
+          englishPracticeCount * 8;
         if (totalMinutes > 0) {
           studyHours = Math.round((totalMinutes / 60) * 10) / 10;
         }
@@ -308,8 +330,9 @@ export async function getParentChildReport(
           doneCount === planRows.length
             ? `All ${planRows.length}/${planRows.length} planned tasks completed`
             : `On track (${doneCount}/${planRows.length} study tasks completed)`;
-      } else if (convCount > 0) {
-        studyHours = Math.round(((studyHours * 60 + convCount * 10) / 60) * 10) / 10;
+      } else if (aiTutorSessionsCount > 0 || englishPracticeCount > 0) {
+        const extraMinutes = aiTutorSessionsCount * 10 + englishPracticeCount * 8;
+        studyHours = Math.round(((studyHours * 60 + extraMinutes) / 60) * 10) / 10;
       }
     } catch {
       // Keep baseline defaults if telemetry tables are empty/unavailable
@@ -327,6 +350,28 @@ export async function getParentChildReport(
     submittedAt: item.submittedAt,
   }));
 
+  const supportTopicsSet = new Set<string>();
+  for (const sub of eligible.subjects) {
+    if (sub.needsSupportTopic) {
+      supportTopicsSet.add(`${sub.name}: ${sub.needsSupportTopic}`);
+    }
+  }
+  for (const item of examSubmissions) {
+    const score = item.finalScore ?? item.objectiveScore;
+    if (item.totalMaxScore > 0 && score < item.totalMaxScore) {
+      supportTopicsSet.add(`${item.subject} (${item.examTitle})`);
+    }
+  }
+  const topicsNeedingSupport =
+    supportTopicsSet.size > 0
+      ? Array.from(supportTopicsSet).slice(0, 4)
+      : ['All core subjects on steady revision track'];
+
+  const encouragementSummary =
+    examSubmissions.length > 0 || aiTutorSessionsCount > 0 || englishPracticeCount > 0
+      ? `Active learning momentum: ${aiTutorSessionsCount} AI tutor turns, ${englishPracticeCount} English practice turns, and ${examSubmissions.length} assessment(s) completed.`
+      : 'Steady personal improvement compared with the previous period.';
+
   const report = {
     studentUserId: profile.userId,
     studentName: profile.fullName,
@@ -337,9 +382,10 @@ export async function getParentChildReport(
     completedLessons,
     studyHours,
     homeworkCompletion,
-    topicsNeedingSupport: ['Algebraic identities', 'Photosynthesis light reactions'],
-    encouragementSummary:
-      'Steady personal improvement compared with the previous period.',
+    aiTutorSessionsCount,
+    englishPracticeCount,
+    topicsNeedingSupport,
+    encouragementSummary,
     recentExams,
   };
 
