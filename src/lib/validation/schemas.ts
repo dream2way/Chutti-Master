@@ -209,6 +209,12 @@ export const examGenerateSchema = z.object({
   durationMinutes: z.number().int().min(5).max(180),
 });
 
+export const studentPracticeQuizSchema = z.object({
+  subject: z.string().trim().min(2, 'Select a subject.').max(80),
+  chapterNumber: z.number().int().min(1).max(30).optional(),
+  questionCount: z.number().int().min(3).max(8).default(4),
+});
+
 export const examAutosaveSchema = z.object({
   submissionId: z.string().trim().min(3),
   answers: z.record(z.string(), z.string().max(4000)),

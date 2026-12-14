@@ -18,7 +18,12 @@ import {
   ServiceUnavailableError,
 } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
-import { getStudentProfileForViewer } from '@/modules/users/profile-service';
+import {
+  getEligibleSubjectsForProfile,
+  getStudentProfileForViewer,
+} from '@/modules/users/profile-service';
+import { retrievePermittedChunks } from '@/modules/curriculum/repository';
+import { CLASS_1_EXAMS } from './class1-exams';
 import {
   buildGroundedExamQuestionsFromKnowledgeBank,
   CLASS_10_EXAMS,
@@ -57,6 +62,7 @@ export interface ExamPaper {
   status: 'draft' | 'pending_teacher_approval' | 'published' | 'archived';
   aiGenerated: boolean;
   createdBy?: string;
+  practiceOwnerId?: string;
   schoolId?: string;
   approvedBy?: string;
   questions: ExamQuestion[];
@@ -240,6 +246,10 @@ function seedExams(): void {
       ...e,
       questions: e.questions.map((q) => ({ ...q })),
     })),
+    ...CLASS_1_EXAMS.map((e) => ({
+      ...e,
+      questions: e.questions.map((q) => ({ ...q })),
+    })),
   );
 
   gradingReviews.push({
@@ -276,24 +286,40 @@ function sanitizeQuestions(questions: ExamQuestion[]) {
   }));
 }
 
-async function loadAllExamPapers(): Promise<ExamPaper[]> {
+async function loadAllExamPapers(studentOwnerId?: string): Promise<ExamPaper[]> {
   seedExams();
   const merged = new Map<string, ExamPaper>(examPapers.map((p) => [p.id, p]));
 
   if (isSupabaseAdminConfigured()) {
     let queriedOk = false;
     try {
-      const res = await supabaseRestFetch<
-        Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>>
-      >('reports?select=id,payload&scope=eq.school&order=created_at.desc&limit=500', {
-        method: 'GET',
-        useServiceRole: true,
-      });
-      if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
-        queriedOk = true;
-        for (const row of res.data) {
-          if (row.payload?.kind === 'exam_paper' && row.payload.paper) {
-            merged.set(row.payload.paper.id, row.payload.paper);
+      const queries: Array<Promise<{ status: number; data: Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>> | null }>> = [
+        supabaseRestFetch<
+          Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>>
+        >('reports?select=id,payload&scope=eq.school&order=created_at.desc&limit=500', {
+          method: 'GET',
+          useServiceRole: true,
+        }),
+      ];
+      if (studentOwnerId) {
+        queries.push(
+          supabaseRestFetch<
+            Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>>
+          >(
+            `reports?select=id,payload&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentOwnerId)}&order=created_at.desc&limit=100`,
+            { method: 'GET', useServiceRole: true },
+          ),
+        );
+      }
+
+      const results = await Promise.all(queries);
+      for (const res of results) {
+        if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
+          queriedOk = true;
+          for (const row of res.data) {
+            if (row.payload?.kind === 'exam_paper' && row.payload.paper) {
+              merged.set(row.payload.paper.id, row.payload.paper);
+            }
           }
         }
       }
@@ -340,28 +366,33 @@ async function loadExamSubmission(
 }
 
 export async function listExamsForViewer(session: SessionPayload, requestId: string) {
-  const papers = await loadAllExamPapers();
+  const papers = await loadAllExamPapers(session.userId);
 
   if (session.roles.includes('teacher') || session.roles.includes('super_admin')) {
-    return papers.map((e) => ({
-      id: e.id,
-      examKind: e.examKind,
-      title: e.title,
-      boardCode: e.boardCode,
-      classLevel: e.classLevel,
-      medium: e.medium,
-      subject: e.subject,
-      durationMinutes: e.durationMinutes,
-      status: e.status,
-      aiGenerated: e.aiGenerated,
-      questionCount: e.questions.length,
-      totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
-    }));
+    return papers
+      .filter((e) => !e.practiceOwnerId)
+      .map((e) => ({
+        id: e.id,
+        examKind: e.examKind,
+        title: e.title,
+        boardCode: e.boardCode,
+        classLevel: e.classLevel,
+        medium: e.medium,
+        subject: e.subject,
+        durationMinutes: e.durationMinutes,
+        status: e.status,
+        aiGenerated: e.aiGenerated,
+        questionCount: e.questions.length,
+        totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
+      }));
   }
 
   const { profile } = await getStudentProfileForViewer(session.userId, session, requestId);
   const published = papers.filter(
-    (e) => e.status === 'published' && e.boardCode === profile.boardCode,
+    (e) =>
+      e.status === 'published' &&
+      e.boardCode === profile.boardCode &&
+      (!e.practiceOwnerId || e.practiceOwnerId === session.userId),
   );
   const exactGrade = published.filter((e) => e.classLevel === profile.classLevel);
   const visible =
@@ -378,9 +409,198 @@ export async function listExamsForViewer(session: SessionPayload, requestId: str
     durationMinutes: e.durationMinutes,
     status: e.status,
     aiGenerated: e.aiGenerated,
+    practiceOwnerId: e.practiceOwnerId,
     questionCount: e.questions.length,
     totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
   }));
+}
+
+export async function generateStudentPracticeQuiz(
+  studentSession: SessionPayload,
+  input: {
+    subject: string;
+    chapterNumber?: number;
+    questionCount: number;
+  },
+  requestId: string,
+): Promise<ExamPaper> {
+  seedExams();
+
+  const { profile } = await getStudentProfileForViewer(
+    studentSession.userId,
+    studentSession,
+    requestId,
+  );
+  const eligible = getEligibleSubjectsForProfile(profile);
+  const matchedSubject = eligible.subjects.find(
+    (s) => s.name.toLowerCase() === input.subject.trim().toLowerCase(),
+  );
+  if (!matchedSubject) {
+    throw new ForbiddenError(
+      `Subject "${input.subject}" is not part of your Class ${profile.classLevel} eligible syllabus.`,
+    );
+  }
+
+  const id = randomUUID();
+  const groundedQuestions = buildGroundedExamQuestionsFromKnowledgeBank({
+    classLevel: profile.classLevel,
+    subject: matchedSubject.name,
+    examKind: 'daily_quiz',
+    examId: id,
+    chapterNumber: input.chapterNumber,
+    questionCount: input.questionCount,
+    includeDescriptive: false,
+  });
+
+  const questions: ExamQuestion[] = groundedQuestions ?? [];
+
+  if (questions.length === 0) {
+    const chapterPool =
+      input.chapterNumber && matchedSubject.chapters.some((c) => c.number === input.chapterNumber)
+        ? matchedSubject.chapters.filter((c) => c.number === input.chapterNumber)
+        : matchedSubject.chapters;
+
+    const { chunks } = await retrievePermittedChunks({
+      boardCode: profile.boardCode,
+      academicYear: profile.academicYear,
+      classLevel: profile.classLevel,
+      medium: profile.medium,
+      subject: matchedSubject.name,
+      question: chapterPool.map((c) => `${c.title} ${c.topics.join(' ')}`).join(' ') || matchedSubject.name,
+    }).catch(() => ({ chunks: [] }));
+
+    const allChapters = matchedSubject.chapters;
+    const targetCount = Math.min(input.questionCount, Math.max(3, chapterPool.length));
+
+    for (let i = 0; i < targetCount; i += 1) {
+      const ch = chapterPool[i % chapterPool.length];
+      const chunk = chunks[i % Math.max(chunks.length, 1)];
+      if (allChapters.length >= 2) {
+        const distractors: string[] = [];
+        for (const cand of allChapters) {
+          if (cand.title !== ch.title && !distractors.includes(cand.title)) {
+            distractors.push(cand.title);
+          }
+          if (distractors.length === 3) break;
+        }
+        const fallbackDistractors = [
+          'General Revision Module',
+          'Foundational Concepts',
+          'Applied Problem Solving',
+        ];
+        for (const fb of fallbackDistractors) {
+          if (distractors.length < 3 && fb !== ch.title && !distractors.includes(fb)) {
+            distractors.push(fb);
+          }
+        }
+        const options = [ch.title, ...distractors];
+        const rot = i % options.length;
+        const rotated = [...options.slice(rot), ...options.slice(0, rot)];
+        questions.push({
+          id: `${id}-q${i + 1}`,
+          questionType: 'mcq',
+          difficulty: i === 0 ? 'easy' : 'medium',
+          chapterTitle: ch.title,
+          learningObjective: ch.topics[0] ?? ch.title,
+          prompt: `Which Class ${profile.classLevel} ${matchedSubject.name} chapter focuses on: ${ch.topics.join(', ')}?`,
+          options: rotated,
+          answerKey: ch.title,
+          marks: 1,
+          explanation:
+            chunk?.content.slice(0, 220) ||
+            `"${ch.title}" covers ${ch.topics.join(', ')} in Class ${profile.classLevel} ${matchedSubject.name}.`,
+        });
+      } else {
+        const topic = ch?.topics[i % Math.max(ch.topics.length, 1)] ?? matchedSubject.name;
+        const options = [
+          topic,
+          'Unrelated Historical Date',
+          'Non-Syllabus Topic',
+          'General Trivia',
+        ];
+        const rot = i % options.length;
+        questions.push({
+          id: `${id}-q${i + 1}`,
+          questionType: 'mcq',
+          difficulty: 'easy',
+          chapterTitle: ch?.title ?? matchedSubject.name,
+          learningObjective: topic,
+          prompt: `Which topic is included in Class ${profile.classLevel} ${matchedSubject.name} (${ch?.title ?? 'Unit 1'})?`,
+          options: [...options.slice(rot), ...options.slice(0, rot)],
+          answerKey: topic,
+          marks: 1,
+          explanation: `${topic} is part of ${ch?.title ?? matchedSubject.name}.`,
+        });
+      }
+    }
+  }
+
+  const chapterLabel = input.chapterNumber
+    ? `Ch. ${input.chapterNumber} Practice Quiz`
+    : 'Practice Quiz';
+
+  const paper: ExamPaper = {
+    id,
+    examKind: 'daily_quiz',
+    title: `Class ${profile.classLevel} ${matchedSubject.name} — ${chapterLabel}`,
+    boardCode: profile.boardCode,
+    classLevel: profile.classLevel,
+    medium: profile.medium,
+    subject: matchedSubject.name,
+    durationMinutes: Math.max(5, questions.length * 2),
+    status: 'published',
+    aiGenerated: true,
+    createdBy: studentSession.userId,
+    practiceOwnerId: studentSession.userId,
+    questions,
+  };
+
+  let persisted = false;
+  if (isSupabaseAdminConfigured()) {
+    try {
+      const profileReady = await ensureSupabaseUserProfile(studentSession, requestId);
+      if (profileReady) {
+        const today = new Date().toISOString().slice(0, 10);
+        const reportRes = await supabaseRestFetch('reports', {
+          method: 'POST',
+          useServiceRole: true,
+          prefer: 'return=minimal',
+          body: {
+            id,
+            scope: 'student',
+            owner_user_id: studentSession.userId,
+            period_start: today,
+            period_end: today,
+            payload: { kind: 'exam_paper', paper },
+          },
+        });
+        if (reportRes.status >= 200 && reportRes.status < 300) {
+          persisted = true;
+        }
+      }
+    } catch {
+      // Fall through
+    }
+    if (!persisted) {
+      assertLocalDevDatabaseFallback('Exams');
+    }
+  }
+
+  if (!persisted) {
+    examPapers.unshift(paper);
+  }
+
+  logServerEvent('info', 'exams.student_practice_created', {
+    requestId,
+    examId: paper.id,
+    studentUserId: studentSession.userId,
+    subject: matchedSubject.name,
+    chapterNumber: input.chapterNumber ?? null,
+    questionCount: questions.length,
+    persisted,
+  });
+
+  return paper;
 }
 
 export async function generateExamPaperDraft(
@@ -594,11 +814,18 @@ export async function startExamSubmission(
   requestId: string,
   nowMs = Date.now(),
 ) {
-  const papers = await loadAllExamPapers();
+  const papers = await loadAllExamPapers(studentSession.userId);
   const paper = papers.find((e) => e.id === examId);
   if (!paper) throw new NotFoundError('Exam not found.');
   if (paper.status !== 'published') {
     throw new ForbiddenError('This exam is awaiting teacher approval and is not published yet.');
+  }
+  if (
+    paper.practiceOwnerId &&
+    paper.practiceOwnerId !== studentSession.userId &&
+    !studentSession.roles.includes('super_admin')
+  ) {
+    throw new ForbiddenError('This practice quiz belongs to another student.');
   }
 
   if (!studentSession.roles.includes('super_admin')) {
@@ -800,7 +1027,7 @@ export async function submitExamAttempt(
   nowMs = Date.now(),
 ) {
   const [papers, loaded] = await Promise.all([
-    loadAllExamPapers(),
+    loadAllExamPapers(studentSession.userId),
     loadExamSubmission(submissionId),
   ]);
   const paper = papers.find((e) => e.id === examId);
@@ -1210,7 +1437,7 @@ export interface StudentExamHistoryItem {
 export async function listStudentExamSubmissions(
   studentUserId: string,
 ): Promise<StudentExamHistoryItem[]> {
-  const papers = await loadAllExamPapers();
+  const papers = await loadAllExamPapers(studentUserId);
   const paperMap = new Map<string, ExamPaper>(papers.map((p) => [p.id, p]));
 
   const submissionMap = new Map<string, ExamSubmission>();
