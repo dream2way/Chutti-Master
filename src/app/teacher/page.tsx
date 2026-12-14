@@ -87,7 +87,7 @@ export default function TeacherPortalPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [examTitle, setExamTitle] = useState('');
   const [examSubject, setExamSubject] = useState('Mathematics');
-  const [examClassLevel, setExamClassLevel] = useState<'8' | '10'>('10');
+  const [examClassLevel, setExamClassLevel] = useState<'1' | '8' | '10'>('10');
   const [examMedium, setExamMedium] = useState<'tamil' | 'english'>('tamil');
   const [examKind, setExamKind] = useState<'daily_quiz' | 'weekly_test' | 'model_exam'>('weekly_test');
 
@@ -613,10 +613,11 @@ export default function TeacherPortalPage() {
             <SelectField
               label="Class"
               value={examClassLevel}
-              onChange={(e) => setExamClassLevel(e.target.value as '8' | '10')}
+              onChange={(e) => setExamClassLevel(e.target.value as '1' | '8' | '10')}
             >
               <option value="10">Class 10</option>
               <option value="8">Class 8</option>
+              <option value="1">Class 1</option>
             </SelectField>
             <SelectField
               label="Medium"
@@ -645,6 +646,7 @@ export default function TeacherPortalPage() {
           >
             <option value="Mathematics">Mathematics</option>
             <option value="Science">Science</option>
+            <option value="Environmental Studies">Environmental Studies</option>
             <option value="Social Science">Social Science</option>
             <option value="English">English</option>
             <option value="Tamil">Tamil</option>
