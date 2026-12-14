@@ -117,6 +117,8 @@ export default function PrincipalPortalPage() {
         setMembers(json.data.members ?? []);
         if (json.data.settings) setSettings(json.data.settings);
         setAlerts(json.data.principalAlerts ?? []);
+      } else {
+        setBanner({ tone: 'danger', text: 'Unable to load school dashboard.' });
       }
 
       let canReadReports = false;
@@ -163,18 +165,27 @@ export default function PrincipalPortalPage() {
     event.preventDefault();
     if (title.trim().length < 3) return;
     setBusy(true);
+    setLastInviteToken(null);
     try {
       const res = await fetch('/api/v1/schools/syllabus', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: title.trim(), classLevel, subject }),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: 'School syllabus queued for principal approval.' });
         setTitle('');
         setUploadOpen(false);
         await loadDashboard();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to submit school syllabus.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while submitting school syllabus.' });
     } finally {
       setBusy(false);
     }
@@ -182,12 +193,21 @@ export default function PrincipalPortalPage() {
 
   async function approveSyllabus(id: string) {
     setBusy(true);
+    setLastInviteToken(null);
     try {
       const res = await fetch(`/api/v1/schools/syllabus/${id}/approve`, { method: 'POST' });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: 'School syllabus approved for own school students only.' });
         await loadDashboard();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to approve syllabus.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while approving syllabus.' });
     } finally {
       setBusy(false);
     }
@@ -195,6 +215,7 @@ export default function PrincipalPortalPage() {
 
   async function verifyTeacher(member: SchoolMember) {
     setBusy(true);
+    setLastInviteToken(null);
     try {
       const res = await fetch('/api/v1/schools/members', {
         method: 'POST',
@@ -207,10 +228,18 @@ export default function PrincipalPortalPage() {
           subject: member.subject,
         }),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: `${member.name} verified for ${member.assignedClass ?? 'school'}.` });
         await loadDashboard();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to verify teacher.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while verifying teacher.' });
     } finally {
       setBusy(false);
     }
@@ -219,6 +248,7 @@ export default function PrincipalPortalPage() {
   async function handleInviteStaff(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
+    setLastInviteToken(null);
     try {
       const res = await fetch('/api/v1/invitations', {
         method: 'POST',
@@ -244,6 +274,8 @@ export default function PrincipalPortalPage() {
         tone: 'success',
         text: `Invitation generated for ${inviteRole}. Share token securely via /accept-invite.`,
       });
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while generating staff invitation.' });
     } finally {
       setBusy(false);
     }
@@ -252,15 +284,24 @@ export default function PrincipalPortalPage() {
   async function handleSaveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
+    setLastInviteToken(null);
     try {
       const res = await fetch('/api/v1/schools/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(settings),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: 'School academic and AI settings updated.' });
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to update school settings.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while saving school settings.' });
     } finally {
       setBusy(false);
     }

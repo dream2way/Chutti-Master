@@ -180,12 +180,114 @@ function seedTeacherState(): void {
   });
 }
 
-function getAssignedClassesForTeacher(session: SessionPayload): TeacherAssignedClass[] {
+async function resolveTeacherClassesAndVerification(session: SessionPayload): Promise<{
+  isVerified: boolean;
+  assignedClasses: TeacherAssignedClass[];
+}> {
   seedTeacherState();
   if (session.roles.includes('super_admin')) {
-    return [...teacherClasses];
+    return { isVerified: true, assignedClasses: [...teacherClasses] };
   }
-  return teacherClasses.filter((c) => c.teacherUserId === session.userId);
+
+  if (isSupabaseAdminConfigured()) {
+    const [memberRes, assignRes] = await Promise.all([
+      supabaseRestFetch<Array<{ school_id: string; active: boolean }>>(
+        `school_members?select=school_id,active&user_id=eq.${encodeURIComponent(session.userId)}&member_role=eq.teacher&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => ({ status: 200, data: [] as Array<{ school_id: string; active: boolean }> })),
+      supabaseRestFetch<
+        Array<{
+          id: string;
+          school_id: string;
+          class_id: string;
+          subject_name: string;
+        }>
+      >(
+        `teacher_assignments?select=id,school_id,class_id,subject_name&teacher_user_id=eq.${encodeURIComponent(session.userId)}`,
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => ({
+        status: 200,
+        data: [] as Array<{ id: string; school_id: string; class_id: string; subject_name: string }>,
+      })),
+    ]);
+
+    const memberRow = memberRes.data?.[0];
+    const dbAssignments = assignRes.data ?? [];
+    if (memberRow || dbAssignments.length > 0) {
+      const classIds = Array.from(new Set(dbAssignments.map((a) => a.class_id)));
+      const classMap = new Map<string, { class_level: string; section_name: string }>();
+      const studentsByClass = new Map<string, TeacherAssignedClass['students']>();
+
+      if (classIds.length > 0) {
+        const [classesRes, enrollmentsRes] = await Promise.all([
+          supabaseRestFetch<Array<{ id: string; class_level: string; section_name: string }>>(
+            `school_classes?select=id,class_level,section_name&id=in.(${classIds.map((id) => encodeURIComponent(id)).join(',')})`,
+            { method: 'GET', useServiceRole: true },
+          ).catch(() => ({
+            status: 200,
+            data: [] as Array<{ id: string; class_level: string; section_name: string }>,
+          })),
+          supabaseRestFetch<Array<{ class_id: string; student_user_id: string }>>(
+            `student_enrollments?select=class_id,student_user_id&class_id=in.(${classIds.map((id) => encodeURIComponent(id)).join(',')})&active=eq.true`,
+            { method: 'GET', useServiceRole: true },
+          ).catch(() => ({
+            status: 200,
+            data: [] as Array<{ class_id: string; student_user_id: string }>,
+          })),
+        ]);
+        for (const c of classesRes.data ?? []) {
+          classMap.set(c.id, { class_level: c.class_level, section_name: c.section_name });
+        }
+        const stuIds = Array.from(
+          new Set((enrollmentsRes.data ?? []).map((e) => e.student_user_id)),
+        );
+        const stuNameMap = new Map<string, string>();
+        if (stuIds.length > 0) {
+          const profRes = await supabaseRestFetch<Array<{ id: string; full_name: string }>>(
+            `profiles?select=id,full_name&id=in.(${stuIds.map((id) => encodeURIComponent(id)).join(',')})`,
+            { method: 'GET', useServiceRole: true },
+          ).catch(() => ({ status: 200, data: [] as Array<{ id: string; full_name: string }> }));
+          for (const p of profRes.data ?? []) {
+            stuNameMap.set(p.id, p.full_name);
+          }
+        }
+        for (const enr of enrollmentsRes.data ?? []) {
+          const arr = studentsByClass.get(enr.class_id) ?? [];
+          arr.push({
+            id: enr.student_user_id,
+            name: stuNameMap.get(enr.student_user_id) ?? 'Student',
+            rollNo: `${arr.length + 1}`.padStart(2, '0'),
+            completionPercent: 0,
+            supportFocus: 'Aligned with school syllabus',
+          });
+          studentsByClass.set(enr.class_id, arr);
+        }
+      }
+
+      const assignedClasses: TeacherAssignedClass[] = dbAssignments.map((a) => {
+        const cls = classMap.get(a.class_id);
+        const students = studentsByClass.get(a.class_id) ?? [];
+        return {
+          id: a.class_id,
+          schoolId: a.school_id,
+          className: cls ? `Class ${cls.class_level}${cls.section_name || ''}` : 'Assigned Class',
+          subject: a.subject_name,
+          teacherUserId: session.userId,
+          studentCount: students.length,
+          students,
+        };
+      });
+      return {
+        isVerified: Boolean(memberRow?.active),
+        assignedClasses,
+      };
+    }
+  }
+
+  return {
+    isVerified: verifiedTeachers.has(session.userId),
+    assignedClasses: teacherClasses.filter((c) => c.teacherUserId === session.userId),
+  };
 }
 
 export async function getTeacherPortalData(
@@ -193,10 +295,7 @@ export async function getTeacherPortalData(
   requestId: string,
   requestedClassId?: string,
 ) {
-  seedTeacherState();
-  const isVerified =
-    verifiedTeachers.has(session.userId) || session.roles.includes('super_admin');
-  const assignedClasses = getAssignedClassesForTeacher(session);
+  const { isVerified, assignedClasses } = await resolveTeacherClassesAndVerification(session);
 
   if (requestedClassId) {
     const allowed = assignedClasses.some((c) => c.id === requestedClassId);
@@ -213,7 +312,7 @@ export async function getTeacherPortalData(
     let queriedOk = false;
     try {
       const res = await supabaseRestFetch<SupabaseTeacherReportRow[]>(
-        'reports?select=id,owner_user_id,payload,created_at&scope=eq.teacher&order=created_at.desc&limit=50',
+        'reports?select=id,owner_user_id,payload,created_at&scope=eq.teacher&order=created_at.desc&limit=500',
         { method: 'GET', useServiceRole: true },
       );
       if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
@@ -284,8 +383,7 @@ export async function createTeacherAssignment(
   },
   requestId: string,
 ): Promise<TeacherAssignmentRecord> {
-  seedTeacherState();
-  const assignedClasses = getAssignedClassesForTeacher(session);
+  const { assignedClasses } = await resolveTeacherClassesAndVerification(session);
   const targetClass = assignedClasses.find((c) => c.id === input.classId);
   if (!targetClass) {
     throw new ForbiddenError(
@@ -368,8 +466,7 @@ export async function reviewHomeworkSubmission(
   },
   requestId: string,
 ): Promise<TeacherAssignmentRecord> {
-  seedTeacherState();
-  const assignedClasses = getAssignedClassesForTeacher(session);
+  const { assignedClasses } = await resolveTeacherClassesAndVerification(session);
 
   if (isSupabaseAdminConfigured()) {
     let queriedOk = false;

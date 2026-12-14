@@ -7,6 +7,7 @@ import { CLASS_8_SUBJECTS } from '@/modules/curriculum/data';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
 import { Panel, StatCard } from '@/components/ui/Card';
+import { Alert } from '@/components/ui/Feedback';
 import { ProgressBar } from '@/components/ui/Progress';
 
 interface ProgressState {
@@ -70,17 +71,28 @@ const FALLBACK_PROGRESS: ProgressState = {
 export default function ProgressPage() {
   const [progress, setProgress] = useState<ProgressState>(FALLBACK_PROGRESS);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     fetch('/api/v1/progress', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: { ok?: boolean; data?: ProgressState } | null) => {
-        if (active && json?.ok && json.data) {
+      .then(async (res) => {
+        const json = (await res.json().catch(() => null)) as {
+          ok?: boolean;
+          data?: ProgressState;
+          error?: { message?: string };
+        } | null;
+        if (!active) return;
+        if (res.ok && json?.ok && json.data) {
           setProgress(json.data);
+          setLoadError(null);
+        } else {
+          setLoadError(json?.error?.message || 'Unable to load live progress data.');
         }
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (active) setLoadError('Network error while loading live progress data.');
+      })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -97,6 +109,12 @@ export default function ProgressPage() {
         description="Celebrate your own improvement over time. Chutti Master AI never ranks or labels students as weak."
         action={<Badge tone="success">Self-referenced growth</Badge>}
       />
+
+      {loadError ? (
+        <Alert tone="danger" title="Progress sync notice" className="mb-5">
+          {loadError}
+        </Alert>
+      ) : null}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

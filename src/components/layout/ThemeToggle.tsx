@@ -31,6 +31,7 @@ export function applyColorScheme(setting: ColorSchemeSetting) {
   } catch {
     // Ignore storage access errors
   }
+  window.dispatchEvent(new CustomEvent('chutti-theme-change', { detail: setting }));
 }
 
 export function ThemeToggle() {
@@ -43,19 +44,14 @@ export function ThemeToggle() {
     setSystemDark(mq.matches);
 
     const onMediaChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === 'color-scheme') {
-        const next = e.newValue === 'light' || e.newValue === 'dark' ? e.newValue : 'system';
-        setSetting(next);
-        applyColorScheme(next);
-      }
-    };
-
+    const onThemeSync = () => setSetting(readStoredScheme());
     mq.addEventListener('change', onMediaChange);
-    window.addEventListener('storage', onStorage);
+    window.addEventListener('chutti-theme-change', onThemeSync);
+    window.addEventListener('storage', onThemeSync);
     return () => {
       mq.removeEventListener('change', onMediaChange);
-      window.removeEventListener('storage', onStorage);
+      window.removeEventListener('chutti-theme-change', onThemeSync);
+      window.removeEventListener('storage', onThemeSync);
     };
   }, []);
 
@@ -90,8 +86,15 @@ export function ThemePreferenceControl() {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     setSystemDark(mq.matches);
     const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    const onThemeSync = () => setSetting(readStoredScheme());
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    window.addEventListener('chutti-theme-change', onThemeSync);
+    window.addEventListener('storage', onThemeSync);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      window.removeEventListener('chutti-theme-change', onThemeSync);
+      window.removeEventListener('storage', onThemeSync);
+    };
   }, []);
 
   function selectSetting(next: ColorSchemeSetting) {

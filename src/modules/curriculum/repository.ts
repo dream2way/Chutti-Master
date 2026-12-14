@@ -10,10 +10,12 @@ import { getServerEnv, isSupabaseAdminConfigured } from '@/config/env';
 import {
   computeDeterministicEmbedding,
   cosineSimilarity,
-  generateEmbedding,
 } from '@/lib/ai/embeddings';
 import { filterPermittedSources, type GroundedSourceCandidate } from '@/lib/ai/grounding';
-import { supabaseRestFetch } from '@/lib/database/supabase';
+import {
+  assertLocalDevDatabaseFallback,
+  supabaseRestFetch,
+} from '@/lib/database/supabase';
 import { validatePdfPayload } from '@/lib/storage/media';
 import {
   BadRequestError,
@@ -22,7 +24,11 @@ import {
 } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
 import { TEXTBOOK_CATALOGUE_SEED, type TextbookCatalogueRow } from './data';
-import { getBundledClass10AllChunks, resolveSubjectMedium } from './knowledge-bank';
+import {
+  getBundledClass10AllChunks,
+  isBilingualStemKnowledgeSubject,
+  resolveSubjectMedium,
+} from './knowledge-bank';
 
 export interface CurriculumChunkRecord extends GroundedSourceCandidate {
   id: string;
@@ -174,7 +180,7 @@ export async function createCatalogueDraft(
 ): Promise<TextbookCatalogueRow> {
   if (isSupabaseAdminConfigured()) {
     const id = randomUUID();
-    await supabaseRestFetch('source_documents', {
+    const docRes = await supabaseRestFetch('source_documents', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -190,6 +196,9 @@ export async function createCatalogueDraft(
         workflow_status: 'draft',
       },
     });
+    if (docRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to create curriculum draft in Supabase.');
+    }
     await supabaseRestFetch('audit_logs', {
       method: 'POST',
       useServiceRole: true,
@@ -200,7 +209,7 @@ export async function createCatalogueDraft(
         resource_id: id,
         metadata: input,
       },
-    });
+    }).catch(() => undefined);
 
     return {
       id,
@@ -728,12 +737,18 @@ export async function retrievePermittedChunks(params: {
   question: string;
 }): Promise<{ chunks: CurriculumChunkRecord[]; citations: SourceCitation[] }> {
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
+  const acceptBilingualClass10Stem =
+    params.classLevel === '10' &&
+    effectiveMedium === 'english' &&
+    isBilingualStemKnowledgeSubject(params.subject);
   let candidates: CurriculumChunkRecord[] = [];
   const queryText = `${params.subject} ${params.question}`;
-  const queryEmbedding = await generateEmbedding(queryText);
   const localQueryEmbedding = computeDeterministicEmbedding(queryText);
 
   if (isSupabaseAdminConfigured()) {
+    const mediumFilter = acceptBilingualClass10Stem
+      ? `medium=in.(english,tamil)`
+      : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
     const res = await supabaseRestFetch<
       Array<{
         id: string;
@@ -749,7 +764,7 @@ export async function retrievePermittedChunks(params: {
         workflow_status: CurriculumWorkflowStatus;
       }>
     >(
-      `curriculum_chunks?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&medium=eq.${encodeURIComponent(effectiveMedium)}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=100`,
+      `curriculum_chunks?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=250`,
       { method: 'GET', useServiceRole: true },
     );
 
@@ -782,9 +797,11 @@ export async function retrievePermittedChunks(params: {
       if (candidates.length === 0 && params.classLevel === '10') {
         candidates = getBundledClass10AllChunks();
       }
-    } else if (res.status === 404 && getServerEnv().nodeEnv !== 'production') {
+    } else if (getServerEnv().nodeEnv !== 'production') {
       seedLocalCurriculum();
       candidates = [...localChunks, ...getBundledClass10AllChunks()];
+    } else {
+      assertLocalDevDatabaseFallback('Curriculum chunks');
     }
   } else {
     seedLocalCurriculum();
@@ -800,16 +817,14 @@ export async function retrievePermittedChunks(params: {
         c.boardCode === params.boardCode &&
         c.academicYear === params.academicYear &&
         c.classLevel === params.classLevel &&
-        c.medium === effectiveMedium,
+        (c.medium === effectiveMedium || (acceptBilingualClass10Stem && c.medium === 'tamil')),
     )
     .map((chunk) => {
       const vec =
         chunk.embedding ?? computeDeterministicEmbedding(`${chunk.chapterTitle} ${chunk.content}`);
-      const activeQueryVec =
-        vec.length === queryEmbedding.length ? queryEmbedding : localQueryEmbedding;
       return {
         chunk,
-        similarity: cosineSimilarity(activeQueryVec, vec),
+        similarity: cosineSimilarity(localQueryEmbedding, vec),
       };
     })
     .sort((a, b) => b.similarity - a.similarity)

@@ -1,5 +1,5 @@
 import type { SessionPayload } from '@/lib/auth/session';
-import { isSupabaseAdminConfigured } from '@/config/env';
+import { getServerEnv, isSupabaseAdminConfigured } from '@/config/env';
 import {
   ensureSupabaseUserProfile,
   resetVerifiedSupabaseProfiles,
@@ -8,7 +8,7 @@ import {
   assertLocalDevDatabaseFallback,
   supabaseRestFetch,
 } from '@/lib/database/supabase';
-import { ForbiddenError } from '@/lib/security/api-response';
+import { ForbiddenError, ServiceUnavailableError } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
 import {
   getEligibleSubjectsForProfile,
@@ -72,12 +72,17 @@ export async function getStudentProgressSnapshot(
   if (!isSupabaseAdminConfigured()) {
     assertLocalDevDatabaseFallback('Learning progress');
   }
-  const completedSet = new Set(ensureSeededProgress(targetStudentId));
+  const isProdSupabase = isSupabaseAdminConfigured() && getServerEnv().nodeEnv === 'production';
+  const completedSet = isProdSupabase
+    ? new Set<string>()
+    : new Set(ensureSeededProgress(targetStudentId));
   let examSubmissionsCount = 0;
   let englishPracticeCount = 0;
   let conversationCount = 0;
+  const activeDays = new Set<string>();
 
   if (isSupabaseAdminConfigured()) {
+    let queriedOk = false;
     try {
       const [eventsRes, convsRes] = await Promise.all([
         supabaseRestFetch<
@@ -87,17 +92,19 @@ export async function getStudentProgressSnapshot(
             created_at?: string;
           }>
         >(
-          `learning_events?select=event_type,metadata,created_at&student_user_id=eq.${encodeURIComponent(targetStudentId)}&order=created_at.asc&limit=500`,
+          `learning_events?select=event_type,metadata,created_at&student_user_id=eq.${encodeURIComponent(targetStudentId)}&event_type=in.(chapter_progress,exam_submitted,english_practice)&order=created_at.asc&limit=2000`,
           { method: 'GET', useServiceRole: true },
         ),
-        supabaseRestFetch<Array<{ id: string }>>(
-          `conversations?select=id&student_user_id=eq.${encodeURIComponent(targetStudentId)}&limit=200`,
+        supabaseRestFetch<Array<{ id: string; created_at?: string }>>(
+          `conversations?select=id,created_at&student_user_id=eq.${encodeURIComponent(targetStudentId)}&limit=500`,
           { method: 'GET', useServiceRole: true },
         ),
       ]);
 
-      if (Array.isArray(eventsRes.data)) {
+      if (eventsRes.status < 400 && Array.isArray(eventsRes.data)) {
+        queriedOk = true;
         for (const ev of eventsRes.data) {
+          if (ev.created_at) activeDays.add(ev.created_at.slice(0, 10));
           if (ev.event_type === 'chapter_progress' && typeof ev.metadata?.chapterId === 'string') {
             if (ev.metadata.completed === true) {
               completedSet.add(ev.metadata.chapterId);
@@ -112,11 +119,17 @@ export async function getStudentProgressSnapshot(
         }
       }
 
-      if (Array.isArray(convsRes.data)) {
+      if (convsRes.status < 400 && Array.isArray(convsRes.data)) {
         conversationCount = convsRes.data.length;
+        for (const c of convsRes.data) {
+          if (c.created_at) activeDays.add(c.created_at.slice(0, 10));
+        }
       }
     } catch {
-      // Fall back to local progress state if query fails in non-production
+      // Handled below
+    }
+    if (!queriedOk && isProdSupabase) {
+      assertLocalDevDatabaseFallback('Learning progress');
     }
   }
   const profileData = await getStudentProfileForViewer(targetStudentId, viewer, requestId);
@@ -150,24 +163,25 @@ export async function getStudentProgressSnapshot(
     }));
 
   const lessonsCompletedCount = subjects.reduce((sum, s) => sum + s.chaptersCompleted, 0);
+  const baselineSessions = isProdSupabase
+    ? 0
+    : (practiceSessionsByStudent.get(targetStudentId) ?? 16);
   const practiceSessionsCount =
-    (practiceSessionsByStudent.get(targetStudentId) ?? 16) +
-    examSubmissionsCount +
-    englishPracticeCount +
-    conversationCount;
+    baselineSessions + examSubmissionsCount + englishPracticeCount + conversationCount;
+  const streakDays = isProdSupabase ? activeDays.size : 5;
 
   const badges = [
     {
       id: 'badge-first-step',
       title: 'Curious Questioner',
       description: 'Asked step-by-step doubts with the AI Teacher',
-      unlocked: true,
+      unlocked: isProdSupabase ? conversationCount >= 1 || lessonsCompletedCount >= 1 : true,
     },
     {
       id: 'badge-steady-5',
       title: '5-Day Study Rhythm',
       description: 'Maintained a calm daily learning streak',
-      unlocked: true,
+      unlocked: isProdSupabase ? streakDays >= 5 : true,
     },
     {
       id: 'badge-chapter-master',
@@ -188,7 +202,7 @@ export async function getStudentProgressSnapshot(
     lessonsCompletedCount,
     practiceSessionsCount,
     badgesCount: badges.filter((b) => b.unlocked).length,
-    streakDays: 5,
+    streakDays,
     completedChapterIds: Array.from(completedSet),
     subjects,
     supportTopics,
@@ -203,7 +217,7 @@ export async function toggleLessonCompletion(
 ): Promise<StudentProgressSnapshot> {
   if (isSupabaseAdminConfigured()) {
     await ensureSupabaseUserProfile(viewer, requestId);
-    await supabaseRestFetch('learning_events', {
+    const eventRes = await supabaseRestFetch('learning_events', {
       method: 'POST',
       useServiceRole: true,
       prefer: 'return=minimal',
@@ -216,7 +230,10 @@ export async function toggleLessonCompletion(
           completed: input.completed,
         },
       },
-    }).catch(() => undefined);
+    });
+    if (eventRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to save chapter progress.');
+    }
   } else {
     assertLocalDevDatabaseFallback('Learning progress');
   }

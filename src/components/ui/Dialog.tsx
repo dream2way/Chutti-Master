@@ -33,6 +33,7 @@ export function ModalDialog({
   function handleBackdropClick(event: React.MouseEvent<HTMLDialogElement>) {
     const dialog = dialogRef.current;
     if (!dialog) return;
+    if (event.target !== dialog || event.detail === 0) return;
     const rect = dialog.getBoundingClientRect();
     const clickedOutside =
       event.clientX < rect.left ||

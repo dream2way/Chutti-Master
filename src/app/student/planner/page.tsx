@@ -76,15 +76,25 @@ export default function StudyPlannerPage() {
     }
 
     setError(null);
-    const res = await fetch('/api/v1/study-plans', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(parsed.data),
-    });
-    const json = (await res.json()) as { ok: boolean; data?: { task: StudyTask } };
-    if (res.ok && json.ok && json.data) {
-      setTasks((prev) => [json.data!.task, ...prev]);
-      setTitle('');
+    try {
+      const res = await fetch('/api/v1/study-plans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed.data),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { task: StudyTask };
+        error?: { message?: string };
+      };
+      if (res.ok && json.ok && json.data) {
+        setTasks((prev) => [json.data!.task, ...prev]);
+        setTitle('');
+      } else {
+        setError(json.error?.message || 'Unable to add study task.');
+      }
+    } catch {
+      setError('Network error while adding study task.');
     }
   }
 
@@ -113,18 +123,40 @@ export default function StudyPlannerPage() {
   }
 
   async function toggleTask(id: string) {
-    const res = await fetch(`/api/v1/study-plans/${id}`, { method: 'PATCH' });
-    if (res.ok) {
-      setTasks((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
-      );
+    setError(null);
+    try {
+      const res = await fetch(`/api/v1/study-plans/${id}`, { method: 'PATCH' });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
+      if (res.ok) {
+        setTasks((prev) =>
+          prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
+        );
+      } else {
+        setError(json?.error?.message || 'Unable to update study task.');
+      }
+    } catch {
+      setError('Network error while updating study task.');
     }
   }
 
   async function deleteTask(id: string) {
-    const res = await fetch(`/api/v1/study-plans/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      setTasks((prev) => prev.filter((t) => t.id !== id));
+    setError(null);
+    try {
+      const res = await fetch(`/api/v1/study-plans/${id}`, { method: 'DELETE' });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
+      if (res.ok) {
+        setTasks((prev) => prev.filter((t) => t.id !== id));
+      } else {
+        setError(json?.error?.message || 'Unable to remove study task.');
+      }
+    } catch {
+      setError('Network error while deleting study task.');
     }
   }
 

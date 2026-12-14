@@ -281,12 +281,23 @@ export const studentProfileUpdateSchema = z.object({
     .trim()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD format for date of birth.')
     .refine((value) => {
-      const parsed = new Date(`${value}T00:00:00Z`);
-      if (Number.isNaN(parsed.getTime())) return false;
+      const [yearStr, monthStr, dayStr] = value.split('-');
+      const year = Number(yearStr);
+      const month = Number(monthStr);
+      const day = Number(dayStr);
+      const parsed = new Date(Date.UTC(year, month - 1, day));
+      if (
+        Number.isNaN(parsed.getTime()) ||
+        parsed.getUTCFullYear() !== year ||
+        parsed.getUTCMonth() + 1 !== month ||
+        parsed.getUTCDate() !== day
+      ) {
+        return false;
+      }
       const now = new Date();
       const age = (now.getTime() - parsed.getTime()) / (365.25 * 24 * 60 * 60 * 1000);
       return age >= 3 && age <= 25;
-    }, 'Student age must be between 3 and 25 years.'),
+    }, 'Enter a valid date of birth (student age must be between 3 and 25 years).'),
 });
 
 export const teacherAssignmentCreateSchema = z.object({

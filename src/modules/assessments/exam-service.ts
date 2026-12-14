@@ -15,6 +15,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  ServiceUnavailableError,
 } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
 import { getStudentProfileForViewer } from '@/modules/users/profile-service';
@@ -55,6 +56,8 @@ export interface ExamPaper {
   durationMinutes: number;
   status: 'draft' | 'pending_teacher_approval' | 'published' | 'archived';
   aiGenerated: boolean;
+  createdBy?: string;
+  schoolId?: string;
   approvedBy?: string;
   questions: ExamQuestion[];
 }
@@ -282,7 +285,7 @@ async function loadAllExamPapers(): Promise<ExamPaper[]> {
     try {
       const res = await supabaseRestFetch<
         Array<SupabaseReportPayloadRow<{ kind?: string; paper?: ExamPaper }>>
-      >('reports?select=id,payload&scope=eq.school&order=created_at.desc&limit=50', {
+      >('reports?select=id,payload&scope=eq.school&order=created_at.desc&limit=500', {
         method: 'GET',
         useServiceRole: true,
       });
@@ -402,6 +405,15 @@ export async function generateExamPaperDraft(
     examId: id,
   });
 
+  let teacherSchoolId: string | undefined;
+  if (isSupabaseAdminConfigured()) {
+    const memberRes = await supabaseRestFetch<Array<{ school_id: string }>>(
+      `school_members?select=school_id&user_id=eq.${encodeURIComponent(teacherSession.userId)}&active=eq.true&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    ).catch(() => ({ status: 200, data: [] as Array<{ school_id: string }> }));
+    teacherSchoolId = memberRes.data?.[0]?.school_id;
+  }
+
   const paper: ExamPaper = {
     id,
     examKind: input.examKind,
@@ -413,6 +425,8 @@ export async function generateExamPaperDraft(
     durationMinutes: input.durationMinutes,
     status: 'pending_teacher_approval',
     aiGenerated: true,
+    createdBy: teacherSession.userId,
+    schoolId: teacherSchoolId,
     questions: groundedQuestions ?? [
       {
         id: `${id}-q1`,
@@ -513,6 +527,21 @@ export async function approveExamPaper(
   const found = papers.find((e) => e.id === examId);
   if (!found) throw new NotFoundError('Exam paper not found.');
 
+  const isAdmin = teacherSession.roles.includes('super_admin');
+  if (!isAdmin && found.createdBy && found.createdBy !== teacherSession.userId) {
+    let sameSchool = false;
+    if (found.schoolId && isSupabaseAdminConfigured()) {
+      const memberRes = await supabaseRestFetch<Array<{ school_id: string }>>(
+        `school_members?select=school_id&user_id=eq.${encodeURIComponent(teacherSession.userId)}&school_id=eq.${encodeURIComponent(found.schoolId)}&active=eq.true&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => ({ status: 200, data: [] as Array<{ school_id: string }> }));
+      sameSchool = (memberRes.data?.length ?? 0) > 0;
+    }
+    if (!sameSchool) {
+      throw new ForbiddenError('Access denied: you can approve only exams created by you or your school.');
+    }
+  }
+
   const paper: ExamPaper = {
     ...found,
     status: 'published',
@@ -528,7 +557,7 @@ export async function approveExamPaper(
   if (isSupabaseAdminConfigured()) {
     try {
       await ensureSupabaseUserProfile(teacherSession, requestId);
-      await supabaseRestFetch(
+      const patchReportRes = await supabaseRestFetch(
         `reports?id=eq.${encodeURIComponent(examId)}&scope=eq.school`,
         {
           method: 'PATCH',
@@ -537,6 +566,9 @@ export async function approveExamPaper(
           body: { payload: { kind: 'exam_paper', paper } },
         },
       );
+      if (patchReportRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to update exam paper status.');
+      }
       await supabaseRestFetch(`exams?id=eq.${encodeURIComponent(examId)}`, {
         method: 'PATCH',
         useServiceRole: true,
@@ -567,6 +599,63 @@ export async function startExamSubmission(
   if (!paper) throw new NotFoundError('Exam not found.');
   if (paper.status !== 'published') {
     throw new ForbiddenError('This exam is awaiting teacher approval and is not published yet.');
+  }
+
+  if (!studentSession.roles.includes('super_admin')) {
+    const { profile } = await getStudentProfileForViewer(
+      studentSession.userId,
+      studentSession,
+      requestId,
+    );
+    if (profile.boardCode !== paper.boardCode || profile.classLevel !== paper.classLevel) {
+      throw new ForbiddenError(
+        `This exam is scoped to ${paper.boardCode} Class ${paper.classLevel}.`,
+      );
+    }
+  }
+
+  // Prevent timer-reset cheating (resume active in_progress attempt) and block retakes on non-daily exams
+  const existingAttempts: ExamSubmission[] = [];
+  if (isSupabaseAdminConfigured()) {
+    const existingRes = await supabaseRestFetch<
+      Array<SupabaseReportPayloadRow<{ kind?: string; submission?: ExamSubmission }>>
+    >(
+      `reports?select=id,payload&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentSession.userId)}&order=created_at.desc&limit=500`,
+      { method: 'GET', useServiceRole: true },
+    ).catch(() => ({ status: 200, data: [] as Array<SupabaseReportPayloadRow<{ kind?: string; submission?: ExamSubmission }>> }));
+    for (const row of existingRes.data ?? []) {
+      if (row.payload?.kind === 'exam_submission' && row.payload.submission?.examId === examId) {
+        existingAttempts.push(row.payload.submission);
+      }
+    }
+  } else {
+    for (const sub of examSubmissions.values()) {
+      if (sub.studentUserId === studentSession.userId && sub.examId === examId) {
+        existingAttempts.push(sub);
+      }
+    }
+  }
+
+  const activeAttempt = existingAttempts.find(
+    (s) => s.status === 'in_progress' && s.expiresAt > nowMs,
+  );
+  if (activeAttempt) {
+    return {
+      submissionId: activeAttempt.id,
+      exam: {
+        id: paper.id,
+        title: paper.title,
+        subject: paper.subject,
+        durationMinutes: paper.durationMinutes,
+        questions: sanitizeQuestions(paper.questions),
+      },
+      startedAt: new Date(activeAttempt.startedAt).toISOString(),
+      expiresAt: new Date(activeAttempt.expiresAt).toISOString(),
+    };
+  }
+
+  if (paper.examKind !== 'daily_quiz' && existingAttempts.length > 0) {
+    throw new ConflictError('You have already attempted or completed this exam.');
   }
 
   const submissionId = randomUUID();
@@ -722,8 +811,16 @@ export async function submitExamAttempt(
   if (submission.studentUserId !== studentSession.userId) {
     throw new ForbiddenError('You cannot submit another student attempt.');
   }
-  if (submission.status === 'submitted' || submission.status === 'graded') {
-    throw new ConflictError('This exam has already been submitted.');
+  if (
+    submission.status === 'submitted' ||
+    submission.status === 'graded' ||
+    submission.status === 'expired'
+  ) {
+    throw new ConflictError(
+      submission.status === 'expired'
+        ? 'Exam time expired on the server before submission.'
+        : 'This exam has already been submitted.',
+    );
   }
 
   const withinGrace = nowMs <= submission.expiresAt + 10_000;
@@ -904,18 +1001,27 @@ export async function submitExamAttempt(
   };
 }
 
-export async function getTeacherWorkspaceQueue() {
+export async function getTeacherWorkspaceQueue(teacherSession?: SessionPayload) {
   const papers = await loadAllExamPapers();
   const mergedReviews = new Map<string, GradingReviewItem>(
     gradingReviews.map((r) => [r.id, r]),
   );
+
+  let teacherSchoolId: string | undefined;
+  if (teacherSession && isSupabaseAdminConfigured()) {
+    const memberRes = await supabaseRestFetch<Array<{ school_id: string }>>(
+      `school_members?select=school_id&user_id=eq.${encodeURIComponent(teacherSession.userId)}&active=eq.true&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    ).catch(() => ({ status: 200, data: [] as Array<{ school_id: string }> }));
+    teacherSchoolId = memberRes.data?.[0]?.school_id;
+  }
 
   if (isSupabaseAdminConfigured()) {
     let queriedOk = false;
     try {
       const res = await supabaseRestFetch<
         Array<SupabaseReportPayloadRow<{ kind?: string; review?: GradingReviewItem }>>
-      >('reports?select=id,payload&scope=eq.teacher&order=created_at.desc&limit=50', {
+      >('reports?select=id,payload&scope=eq.teacher&order=created_at.desc&limit=500', {
         method: 'GET',
         useServiceRole: true,
       });
@@ -935,10 +1041,22 @@ export async function getTeacherWorkspaceQueue() {
     }
   }
 
+  const isAdmin = Boolean(teacherSession?.roles.includes('super_admin'));
+  const paperMap = new Map(papers.map((p) => [p.id, p]));
+  const canAccessPaper = (paper?: ExamPaper) => {
+    if (!teacherSession || isAdmin || !paper) return true;
+    if (paper.schoolId && teacherSchoolId) return paper.schoolId === teacherSchoolId;
+    if (paper.schoolId && !teacherSchoolId) return false;
+    if (paper.createdBy && paper.createdBy !== teacherSession.userId) return false;
+    return true;
+  };
+
   return {
-    gradingReviews: Array.from(mergedReviews.values()),
+    gradingReviews: Array.from(mergedReviews.values()).filter((r) =>
+      canAccessPaper(paperMap.get(r.examId)),
+    ),
     pendingExamApprovals: papers
-      .filter((e) => e.status === 'pending_teacher_approval')
+      .filter((e) => e.status === 'pending_teacher_approval' && canAccessPaper(e))
       .map((e) => ({
         id: e.id,
         title: e.title,
@@ -995,9 +1113,24 @@ export async function approveTeacherGradingReview(
   }
   if (!review) throw new NotFoundError('Grading review item not found.');
 
+  const allPapers = await loadAllExamPapers();
+  const matchedPaper = allPapers.find((paper) => paper.id === review?.examId);
+  if (!teacherSession.roles.includes('super_admin') && matchedPaper) {
+    if (matchedPaper.schoolId && isSupabaseAdminConfigured()) {
+      const memberRes = await supabaseRestFetch<Array<{ school_id: string }>>(
+        `school_members?select=school_id&user_id=eq.${encodeURIComponent(teacherSession.userId)}&school_id=eq.${encodeURIComponent(matchedPaper.schoolId)}&active=eq.true&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => ({ status: 200, data: [] as Array<{ school_id: string }> }));
+      if ((memberRes.data?.length ?? 0) === 0) {
+        throw new ForbiddenError('Access denied: grading review belongs to another school.');
+      }
+    } else if (matchedPaper.createdBy && matchedPaper.createdBy !== teacherSession.userId) {
+      throw new ForbiddenError('Access denied: grading review belongs to another teacher.');
+    }
+  }
+
   const linkedSubmission = fromDb ? await loadExamSubmission(review.submissionId) : null;
   const localSubmission = examSubmissions.get(review.submissionId);
-  const matchedPaper = examPapers.find((paper) => paper.id === review?.examId);
   const paperTotalMarks = matchedPaper
     ? matchedPaper.questions.reduce((sum, q) => sum + q.marks, 0)
     : undefined;
@@ -1093,7 +1226,7 @@ export async function listStudentExamSubmissions(
       const res = await supabaseRestFetch<
         Array<SupabaseReportPayloadRow<{ kind?: string; submission?: ExamSubmission }>>
       >(
-        `reports?select=id,payload,created_at&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentUserId)}&order=created_at.desc&limit=50`,
+        `reports?select=id,payload,created_at&scope=eq.student&owner_user_id=eq.${encodeURIComponent(studentUserId)}&order=created_at.desc&limit=500`,
         { method: 'GET', useServiceRole: true },
       );
       if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {

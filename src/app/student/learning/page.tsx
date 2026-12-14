@@ -54,7 +54,9 @@ export default function LearningPage() {
   const [lessonLang, setLessonLang] = useState<'bilingual' | 'tamil' | 'english'>('bilingual');
   const [speakingSlug, setSpeakingSlug] = useState<string | null>(null);
   const [addedTaskSlugs, setAddedTaskSlugs] = useState<Set<string>>(new Set());
+  const [addingTaskSlug, setAddingTaskSlug] = useState<string | null>(null);
   const [readerError, setReaderError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
 
   const stopReaderAudio = useCallback(() => {
     stopBrowserSpeech();
@@ -99,6 +101,7 @@ export default function LearningPage() {
 
   async function toggleChapterCompleted(chapterId: string, currentlyCompleted: boolean) {
     setSavingChapterId(chapterId);
+    setPageError(null);
     try {
       const res = await fetch('/api/v1/progress', {
         method: 'POST',
@@ -108,11 +111,16 @@ export default function LearningPage() {
       const json = (await res.json()) as {
         ok: boolean;
         data?: { completedChapterIds: string[] };
+        error?: { message?: string };
       };
       if (res.ok && json.ok && json.data) {
         setCompletedIds(new Set(json.data.completedChapterIds));
         setProgressLoaded(true);
+      } else {
+        setPageError(json.error?.message || 'Unable to save chapter progress.');
       }
+    } catch {
+      setPageError('Network error while saving chapter progress.');
     } finally {
       setSavingChapterId(null);
     }
@@ -173,6 +181,8 @@ export default function LearningPage() {
   }
 
   async function handleAddConceptToPlan(concept: LessonConceptCard, subjectName: string) {
+    if (addingTaskSlug === concept.conceptSlug || addedTaskSlugs.has(concept.conceptSlug)) return;
+    setAddingTaskSlug(concept.conceptSlug);
     const rawTitle = `Revise ${concept.conceptTitleEn || concept.conceptTitleTa}`.trim();
     const safeTitle = rawTitle.length <= 116 ? rawTitle : `${rawTitle.slice(0, 113).trimEnd()}...`;
     try {
@@ -187,9 +197,13 @@ export default function LearningPage() {
       });
       if (res.ok) {
         setAddedTaskSlugs((prev) => new Set(prev).add(concept.conceptSlug));
+      } else {
+        setReaderError('Unable to add concept revision to study planner.');
       }
     } catch {
-      // Non-fatal UI action
+      setReaderError('Network error while adding to study planner.');
+    } finally {
+      setAddingTaskSlug(null);
     }
   }
 
@@ -228,6 +242,12 @@ export default function LearningPage() {
         description="Lessons matched to your board, class, medium, and academic year — with grounded bilingual textbook notes."
         action={<Badge tone="info">{scopeNotice}</Badge>}
       />
+
+      {pageError ? (
+        <Alert tone="danger" title="Progress error" className="mb-5">
+          {pageError}
+        </Alert>
+      ) : null}
 
       <Panel className="mb-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -445,7 +465,7 @@ export default function LearningPage() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            disabled={isAdded}
+                            disabled={isAdded || addingTaskSlug === concept.conceptSlug}
                             onClick={() => void handleAddConceptToPlan(concept, selectedSubject.name)}
                           >
                             {isAdded ? (

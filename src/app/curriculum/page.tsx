@@ -250,6 +250,8 @@ export default function CurriculumPage() {
           text: `Created edition ${json.data.newEditionRow.editionYear} while preserving ${json.data.previousRow.editionYear}.`,
         });
       }
+    } catch {
+      setActionNotice({ tone: 'danger', text: 'Network error while creating new textbook edition.' });
     } finally {
       setSubmitting(false);
     }
@@ -263,10 +265,21 @@ export default function CurriculumPage() {
         description="Versioned Tamil Nadu State Board catalogue (Classes 1–12 &amp; UKG) with strict rights and approval controls."
         action={
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => setPdfModalOpen(true)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFormError(null);
+                setPdfModalOpen(true);
+              }}
+            >
               <Upload size={15} aria-hidden="true" /> Upload private PDF
             </Button>
-            <Button onClick={() => setModalOpen(true)}>
+            <Button
+              onClick={() => {
+                setFormError(null);
+                setModalOpen(true);
+              }}
+            >
               <Plus size={15} aria-hidden="true" /> Add draft entry
             </Button>
           </div>
@@ -430,11 +443,20 @@ export default function CurriculumPage() {
 
       <ModalDialog
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setFormError(null);
+          setModalOpen(false);
+        }}
         title="Add curriculum catalogue draft"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFormError(null);
+                setModalOpen(false);
+              }}
+            >
               Cancel
             </Button>
             <Button type="submit" form="curriculum-draft-form" disabled={submitting}>
@@ -504,7 +526,13 @@ export default function CurriculumPage() {
         title="Upload private curriculum PDF"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setPdfModalOpen(false)}>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setFormError(null);
+                setPdfModalOpen(false);
+              }}
+            >
               Cancel
             </Button>
             <Button type="submit" form="curriculum-pdf-form" disabled={submitting}>

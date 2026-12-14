@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { KeyRound } from 'lucide-react';
-import { accountInvitationAcceptSchema } from '@/lib/validation/schemas';
+import { accountInvitationAcceptSchema, verifyOtpSchema } from '@/lib/validation/schemas';
 import { Alert } from '@/components/ui/Feedback';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Card';
@@ -18,6 +18,9 @@ function AcceptInviteForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
+  const [otpToken, setOtpToken] = useState('');
+  const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -41,11 +44,20 @@ function AcceptInviteForm() {
       });
       const json = (await res.json()) as {
         ok: boolean;
-        data?: { redirectTo?: string };
+        data?: {
+          redirectTo?: string;
+          verificationRequired?: boolean;
+          user?: { email?: string };
+        };
         error?: { message?: string };
       };
       if (!res.ok || !json.ok) {
         setError(json.error?.message || 'Unable to accept invitation.');
+        setSubmitting(false);
+        return;
+      }
+      if (json.data?.verificationRequired && json.data.user?.email) {
+        setVerificationEmail(json.data.user.email);
         setSubmitting(false);
         return;
       }
@@ -57,12 +69,48 @@ function AcceptInviteForm() {
     }
   }
 
+  async function handleVerifyOtp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!verificationEmail) return;
+    const parsed = verifyOtpSchema.safeParse({
+      email: verificationEmail,
+      token: otpToken,
+      type: 'signup',
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Enter a valid verification code.');
+      return;
+    }
+
+    setError(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/v1/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed.data),
+      });
+      const json = (await res.json()) as { ok: boolean; error?: { message?: string } };
+      if (!res.ok || !json.ok) {
+        setError(json.error?.message || 'Verification failed.');
+        setSubmitting(false);
+        return;
+      }
+      setVerifyMessage('Email verified! Redirecting to sign in...');
+      setTimeout(() => router.push('/login'), 1000);
+    } catch {
+      setError('Network error during verification.');
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-md py-6">
-      <Panel title="Accept staff or admin invitation">
+      <Panel title={verificationEmail ? 'Verify your invited email' : 'Accept staff or admin invitation'}>
         <p className="mb-4 text-xs text-[var(--muted)]">
-          Activate your invited Principal, School Admin, Teacher, Curriculum Reviewer, or Super Admin
-          account using the invitation token sent by your administrator.
+          {verificationEmail
+            ? `Enter the verification code sent to ${verificationEmail} to complete account activation.`
+            : 'Activate your invited Principal, School Admin, Teacher, Curriculum Reviewer, or Super Admin account using the invitation token sent by your administrator.'}
         </p>
 
         {error ? (
@@ -71,7 +119,28 @@ function AcceptInviteForm() {
           </Alert>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {verifyMessage ? (
+          <Alert tone="success" title="Verified" className="mb-4">
+            {verifyMessage}
+          </Alert>
+        ) : null}
+
+        {verificationEmail ? (
+          <form onSubmit={handleVerifyOtp} className="space-y-4">
+            <TextField
+              label="Verification code"
+              value={otpToken}
+              onChange={(e) => setOtpToken(e.target.value)}
+              inputMode="numeric"
+              placeholder="Enter verification code"
+              required
+            />
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting ? 'Verifying...' : 'Verify email & continue'}
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
           <TextField
             label="Invitation token"
             value={token}
@@ -99,6 +168,7 @@ function AcceptInviteForm() {
             {submitting ? 'Activating account...' : 'Activate invited account'}
           </Button>
         </form>
+        )}
 
         <p className="mt-4 text-center text-xs text-[var(--muted)]">
           Already activated?{' '}

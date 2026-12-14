@@ -162,6 +162,8 @@ export default function EnglishPracticePage() {
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const audioRecorderRef = useRef<AudioClipRecorder | null>(null);
+  const recorderPendingRef = useRef(false);
+  const mountedRef = useRef(true);
 
   const promptsForTrack = TRACK_PROMPTS[selectedTrack];
   const currentPrompt = promptsForTrack[promptIndex % promptsForTrack.length];
@@ -190,8 +192,10 @@ export default function EnglishPracticePage() {
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     void loadHistory();
     return () => {
+      mountedRef.current = false;
       recognitionRef.current?.stop();
       audioRecorderRef.current?.cancel();
       stopAllSpeech();
@@ -216,13 +220,13 @@ export default function EnglishPracticePage() {
     }
   }
 
-  async function toggleVoiceRecording() {
+  async function toggleVoiceRecording(): Promise<string | null> {
     if (listening) {
       if (recognitionRef.current) {
         recognitionRef.current.stop();
         recognitionRef.current = null;
         setListening(false);
-        return;
+        return null;
       }
       if (audioRecorderRef.current) {
         const recorder = audioRecorderRef.current;
@@ -234,11 +238,14 @@ export default function EnglishPracticePage() {
           const clip = await recorder.stop();
           const result = await transcribeAudioClip(clip, 'en-IN');
           if (result.transcript) {
-            setDraftResponse((prev) => (prev ? `${prev} ${result.transcript}` : result.transcript));
+            const combined = draftResponse
+              ? `${draftResponse} ${result.transcript}`
+              : result.transcript;
+            setDraftResponse(combined);
             setVoiceNote('Transcribed cleanly! Review or edit below, then click Get positive feedback.');
-          } else {
-            setVoiceNote('No speech was detected in the clip. Please try again or type below.');
+            return combined;
           }
+          setVoiceNote('No speech was detected in the clip. Please try again or type below.');
         } catch (err) {
           setVoiceNote(
             err instanceof Error
@@ -248,7 +255,7 @@ export default function EnglishPracticePage() {
         } finally {
           setTranscribing(false);
         }
-        return;
+        return null;
       }
     }
 
@@ -257,8 +264,14 @@ export default function EnglishPracticePage() {
 
     const RecognitionCtor = getSpeechRecognitionConstructor();
     if (!RecognitionCtor) {
+      if (recorderPendingRef.current) return null;
+      recorderPendingRef.current = true;
       try {
         const recorder = await createAudioClipRecorder();
+        if (!mountedRef.current) {
+          recorder.cancel();
+          return null;
+        }
         audioRecorderRef.current = recorder;
         setVoiceNote('Recording via server voice capture... Click Stop Recording when finished.');
         setListening(true);
@@ -266,8 +279,10 @@ export default function EnglishPracticePage() {
         setVoiceNote(
           'Live microphone capture is unavailable in this browser. Type your response below and click Get positive feedback.',
         );
+      } finally {
+        recorderPendingRef.current = false;
       }
-      return;
+      return null;
     }
 
     const recognition = new RecognitionCtor();
@@ -300,14 +315,19 @@ export default function EnglishPracticePage() {
     setVoiceNote('Listening in English (en-IN)... Speak clearly at a comfortable pace.');
     setListening(true);
     recognition.start();
+    return null;
   }
 
   async function handleEvaluate() {
+    let activeText = draftResponse;
     if (listening) {
-      await toggleVoiceRecording();
+      const transcribed = await toggleVoiceRecording();
+      if (transcribed) {
+        activeText = transcribed;
+      }
     }
 
-    if (draftResponse.trim().length < 4) {
+    if (activeText.trim().length < 4) {
       setError('Write or speak at least a short sentence so we can give supportive feedback.');
       return;
     }
@@ -321,7 +341,7 @@ export default function EnglishPracticePage() {
         body: JSON.stringify({
           track: selectedTrack,
           promptTitle: currentPrompt.title,
-          responseText: draftResponse.trim(),
+          responseText: activeText.trim(),
         }),
       });
       const json = (await res.json()) as {
@@ -347,6 +367,11 @@ export default function EnglishPracticePage() {
   }
 
   function handleSelectTrack(track: PracticeTrack) {
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
+    audioRecorderRef.current?.cancel();
+    audioRecorderRef.current = null;
+    setListening(false);
     stopAllSpeech();
     setSelectedTrack(track);
     setPromptIndex(0);

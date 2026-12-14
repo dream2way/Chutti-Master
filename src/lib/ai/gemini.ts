@@ -163,33 +163,37 @@ export async function generateGeminiTutorResponse(params: {
       genConfig.thinkingConfig = { thinkingBudget: 0 };
     }
 
-    const attemptRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemPrompt }],
-          },
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: `Subject: ${params.subject}\nQuestion: ${params.question}` }],
+    try {
+      const attemptRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: systemPrompt }],
             },
-          ],
-          generationConfig: genConfig,
-        }),
-      },
-    );
-    response = attemptRes;
-    usedModel = modelName;
-    if (attemptRes.status === 429) {
-      textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text: `Subject: ${params.subject}\nQuestion: ${params.question}` }],
+              },
+            ],
+            generationConfig: genConfig,
+          }),
+        },
+      );
+      response = attemptRes;
+      usedModel = modelName;
+      if (attemptRes.status === 429) {
+        textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
+        continue;
+      }
+      if (attemptRes.ok || ![404, 500, 502, 503].includes(attemptRes.status)) {
+        break;
+      }
+    } catch {
       continue;
-    }
-    if (attemptRes.ok || ![404, 500, 502, 503].includes(attemptRes.status)) {
-      break;
     }
   }
 
@@ -272,65 +276,69 @@ export async function generateGeminiHomeworkResponse(params: {
       genConfig.thinkingConfig = { thinkingBudget: 0 };
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [
-              {
-                text: `You are Chutti Master AI helping a ${gradeLabel} (${params.medium} medium) student with a homework photo in ${params.subject}. Only answer if the question fits ${gradeLabel} ${params.subject}; otherwise politely refuse as outside ${gradeLabel} studies. Explain step by step using hint-first encouragement and do not fabricate textbook citations.`,
-              },
-            ],
-          },
-          contents: [
-            {
-              role: 'user',
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: {
               parts: [
                 {
-                  text:
-                    params.promptNote ||
-                    'Please extract this homework question and guide me step by step.',
-                },
-                {
-                  inlineData: {
-                    mimeType: params.mimeType,
-                    data: cleanBase64,
-                  },
+                  text: `You are Chutti Master AI helping a ${gradeLabel} (${params.medium} medium) student with a homework photo in ${params.subject}. Only answer if the question fits ${gradeLabel} ${params.subject}; otherwise politely refuse as outside ${gradeLabel} studies. Explain step by step using hint-first encouragement and do not fabricate textbook citations.`,
                 },
               ],
             },
-          ],
-          generationConfig: genConfig,
-        }),
-      },
-    );
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    text:
+                      params.promptNote ||
+                      'Please extract this homework question and guide me step by step.',
+                  },
+                  {
+                    inlineData: {
+                      mimeType: params.mimeType,
+                      data: cleanBase64,
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: genConfig,
+          }),
+        },
+      );
 
-    if (response.status === 429) {
-      textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
-      continue;
-    }
-    if (!response.ok) {
-      if ([404, 500, 502, 503].includes(response.status)) {
+      if (response.status === 429) {
+        textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
         continue;
       }
-      return null;
-    }
+      if (!response.ok) {
+        if ([404, 500, 502, 503].includes(response.status)) {
+          continue;
+        }
+        return null;
+      }
 
-    const data = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-    const extracted =
-      data.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text ?? '')
-        .join('')
-        .trim() || null;
-    if (extracted) {
-      return extracted;
+      const data = (await response.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
+      const extracted =
+        data.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text ?? '')
+          .join('')
+          .trim() || null;
+      if (extracted) {
+        return extracted;
+      }
+    } catch {
+      continue;
     }
   }
 
@@ -549,59 +557,63 @@ export async function transcribeWithGeminiAudio(params: {
       continue;
     }
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                {
-                  text: `Transcribe the student's spoken school question verbatim. ${langHint} Return only the exact transcript text with no extra labels or commentary.`,
-                },
-                {
-                  inlineData: {
-                    mimeType: params.mimeType || 'audio/webm',
-                    data: params.audioBuffer.toString('base64'),
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  {
+                    text: `Transcribe the student's spoken school question verbatim. ${langHint} Return only the exact transcript text with no extra labels or commentary.`,
                   },
-                },
-              ],
+                  {
+                    inlineData: {
+                      mimeType: params.mimeType || 'audio/webm',
+                      data: params.audioBuffer.toString('base64'),
+                    },
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 300,
             },
-          ],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 300,
-          },
-        }),
-      },
-    );
+          }),
+        },
+      );
 
-    if (response.status === 429) {
-      textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
-      continue;
-    }
-    if (!response.ok) {
-      if ([404, 500, 502, 503].includes(response.status)) {
+      if (response.status === 429) {
+        textRateLimitedUntil.set(modelName, Date.now() + 10 * 60 * 1000);
         continue;
       }
-      return null;
-    }
+      if (!response.ok) {
+        if ([404, 500, 502, 503].includes(response.status)) {
+          continue;
+        }
+        return null;
+      }
 
-    const data = (await response.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
-    const transcript =
-      data.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text ?? '')
-        .join('')
-        .trim() || null;
-    if (transcript) {
-      return transcript;
+      const data = (await response.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+        }>;
+      };
+      const transcript =
+        data.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text ?? '')
+          .join('')
+          .trim() || null;
+      if (transcript) {
+        return transcript;
+      }
+    } catch {
+      continue;
     }
   }
 

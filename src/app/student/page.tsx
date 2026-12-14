@@ -33,11 +33,11 @@ export default function StudentDashboardPage() {
   const [studentName, setStudentName] = useState('Student');
   const [greeting, setGreeting] = useState('Welcome back');
   const [gradeBadge, setGradeBadge] = useState('Tamil Nadu State Board');
-  const [subjects, setSubjects] = useState<DashboardSubject[]>(CLASS_8_SUBJECTS);
-  const [tasks, setTasks] = useState<StudyTask[]>(INITIAL_STUDY_TASKS);
-  const [lessonsCount, setLessonsCount] = useState(24);
-  const [badgesCount, setBadgesCount] = useState(2);
-  const [streakDays, setStreakDays] = useState(5);
+  const [subjects, setSubjects] = useState<DashboardSubject[]>([]);
+  const [tasks, setTasks] = useState<StudyTask[]>([]);
+  const [lessonsCount, setLessonsCount] = useState(0);
+  const [badgesCount, setBadgesCount] = useState(0);
+  const [streakDays, setStreakDays] = useState(0);
 
   useEffect(() => {
     const hour = new Date().getHours();
@@ -80,13 +80,21 @@ export default function StudentDashboardPage() {
             setLessonsCount(progJson.data.lessonsCompletedCount);
             setBadgesCount(progJson.data.badgesCount);
             setStreakDays(progJson.data.streakDays);
+          } else {
+            setSubjects(CLASS_8_SUBJECTS);
           }
           if (planJson?.ok && Array.isArray(planJson.data?.tasks)) {
             setTasks(planJson.data.tasks);
+          } else {
+            setTasks(INITIAL_STUDY_TASKS);
           }
         },
       )
-      .catch(() => undefined);
+      .catch(() => {
+        if (!active) return;
+        setSubjects(CLASS_8_SUBJECTS);
+        setTasks(INITIAL_STUDY_TASKS);
+      });
     return () => {
       active = false;
     };

@@ -514,12 +514,6 @@ export async function playAudioSpeechWithFallback(
           };
         }
 
-        // Pre-fetch next chunk while current chunk plays for gapless continuation
-        nextBlobPromise =
-          i + 1 < chunkQueue.length
-            ? fetchServerTtsAudioBlob(chunkQueue[i + 1].text, chunkQueue[i + 1].lang, slow)
-            : null;
-
         const playOutcome = await new Promise<'ended' | 'error' | 'autoplay_blocked' | 'stopped'>(
           (resolve) => {
             releaseActiveAudio();
@@ -535,6 +529,13 @@ export async function playAudioSpeechWithFallback(
 
             audio.onplay = () => {
               notifyStart();
+              if (!nextBlobPromise && i + 1 < chunkQueue.length) {
+                nextBlobPromise = fetchServerTtsAudioBlob(
+                  chunkQueue[i + 1].text,
+                  chunkQueue[i + 1].lang,
+                  slow,
+                );
+              }
             };
             audio.onended = () => finish(epoch === playbackEpoch ? 'ended' : 'stopped');
             audio.onerror = () => finish('error');
@@ -542,8 +543,19 @@ export async function playAudioSpeechWithFallback(
               if (epoch !== playbackEpoch) finish('stopped');
             };
 
-            notifyStart();
-            audio.play().catch(() => finish('autoplay_blocked'));
+            audio
+              .play()
+              .then(() => {
+                notifyStart();
+                if (!nextBlobPromise && i + 1 < chunkQueue.length) {
+                  nextBlobPromise = fetchServerTtsAudioBlob(
+                    chunkQueue[i + 1].text,
+                    chunkQueue[i + 1].lang,
+                    slow,
+                  );
+                }
+              })
+              .catch(() => finish('autoplay_blocked'));
           },
         );
 

@@ -171,20 +171,30 @@ export default function ParentPortalPage() {
       ...notifPrefs,
       whatsappConsented: nextVal,
     };
-    const res = await fetch('/api/v1/notifications/preferences', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(nextPrefs),
-    });
-    if (res.ok) {
-      setNotifPrefs(nextPrefs);
-      setWhatsappConsented(nextVal);
-      setBanner({
-        tone: 'success',
-        text: nextVal
-          ? 'WhatsApp alerts consented and enabled.'
-          : 'WhatsApp consent withdrawn; notifications remain in-app/email only.',
+    try {
+      const res = await fetch('/api/v1/notifications/preferences', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(nextPrefs),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
+      if (res.ok) {
+        setNotifPrefs(nextPrefs);
+        setWhatsappConsented(nextVal);
+        setBanner({
+          tone: 'success',
+          text: nextVal
+            ? 'WhatsApp alerts consented and enabled.'
+            : 'WhatsApp consent withdrawn; notifications remain in-app/email only.',
+        });
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to update WhatsApp preferences.' });
+      }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while updating notification preferences.' });
     }
   }
 
@@ -280,6 +290,8 @@ export default function ParentPortalPage() {
       } else {
         setBanner({ tone: 'danger', text: json.error?.message || 'Unable to update subscription.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while updating subscription.' });
     } finally {
       setBusy(false);
     }
@@ -296,13 +308,18 @@ export default function ParentPortalPage() {
       const json = (await res.json()) as {
         ok: boolean;
         data?: { order: { id: string; amountPaise: number } };
+        error?: { message?: string };
       };
       if (res.ok && json.ok && json.data) {
         setBanner({
           tone: 'success',
           text: `Created UPI payment order ${json.data.order.id} (₹${(json.data.order.amountPaise / 100).toFixed(0)}). Confirmation completes via signed gateway webhook.`,
         });
+      } else {
+        setBanner({ tone: 'danger', text: json.error?.message || 'Unable to create upgrade payment order.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while creating payment order.' });
     } finally {
       setBusy(false);
     }
@@ -506,8 +523,20 @@ export default function ParentPortalPage() {
                             </div>
                             <div className="flex items-center gap-2">
                               <span className="font-bold">{ex.scoreLabel}</span>
-                              <Badge tone={ex.status === 'graded' ? 'success' : 'warning'}>
-                                {ex.status === 'graded' ? 'Graded' : 'Awaiting review'}
+                              <Badge
+                                tone={
+                                  ex.status === 'graded'
+                                    ? 'success'
+                                    : ex.status === 'expired'
+                                      ? 'danger'
+                                      : 'warning'
+                                }
+                              >
+                                {ex.status === 'graded'
+                                  ? 'Graded'
+                                  : ex.status === 'expired'
+                                    ? 'Expired'
+                                    : 'Awaiting review'}
                               </Badge>
                             </div>
                           </div>

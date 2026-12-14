@@ -31,6 +31,7 @@ interface SupabaseStudyPlanRow {
 }
 
 const userStudyTasks = new Map<string, StudyTask[]>();
+const seededSupabaseStudyPlanUsers = new Set<string>();
 
 function ensureTasks(userId: string): StudyTask[] {
   const existing = userStudyTasks.get(userId);
@@ -65,7 +66,22 @@ export async function listStudentStudyTasks(session: SessionPayload): Promise<St
 
       if (res.status >= 200 && res.status < 300 && Array.isArray(res.data)) {
         if (res.data.length > 0) {
+          seededSupabaseStudyPlanUsers.add(session.userId);
           return res.data.map(mapSupabaseStudyPlan);
+        }
+
+        if (seededSupabaseStudyPlanUsers.has(session.userId)) {
+          return [];
+        }
+
+        const markerRes = await supabaseRestFetch<Array<{ id: string }>>(
+          `learning_events?select=id&student_user_id=eq.${encodeURIComponent(session.userId)}&event_type=eq.study_plan_initialized&limit=1`,
+          { method: 'GET', useServiceRole: true },
+        ).catch(() => ({ status: 200, data: [] as Array<{ id: string }> }));
+
+        if (Array.isArray(markerRes.data) && markerRes.data.length > 0) {
+          seededSupabaseStudyPlanUsers.add(session.userId);
+          return [];
         }
 
         const profileReady = await ensureSupabaseUserProfile(session, 'study-plans-seed');
@@ -87,10 +103,21 @@ export async function listStudentStudyTasks(session: SessionPayload): Promise<St
             body: seedRows,
           });
           if (seedRes.status >= 200 && seedRes.status < 300) {
+            seededSupabaseStudyPlanUsers.add(session.userId);
+            await supabaseRestFetch('learning_events', {
+              method: 'POST',
+              useServiceRole: true,
+              prefer: 'return=minimal',
+              body: {
+                student_user_id: session.userId,
+                event_type: 'study_plan_initialized',
+                subject_name: 'planner',
+                metadata: { seededCount: seedRows.length },
+              },
+            }).catch(() => undefined);
             return seedRows.map(mapSupabaseStudyPlan);
           }
         }
-        return INITIAL_STUDY_TASKS.map((t) => ({ ...t }));
       }
     } catch {
       // Fall through to non-production guard
@@ -273,6 +300,7 @@ export async function getParentChildReport(
 
   if (isSupabaseAdminConfigured()) {
     try {
+      const startIso = start.toISOString();
       const [eventsRes, plansRes, convsRes] = await Promise.all([
         supabaseRestFetch<
           Array<{
@@ -281,15 +309,15 @@ export async function getParentChildReport(
             created_at?: string;
           }>
         >(
-          `learning_events?select=event_type,metadata,created_at&student_user_id=eq.${encodeURIComponent(studentUserId)}&order=created_at.asc&limit=500`,
+          `learning_events?select=event_type,metadata,created_at&student_user_id=eq.${encodeURIComponent(studentUserId)}&created_at=gte.${encodeURIComponent(startIso)}&order=created_at.asc&limit=500`,
           { method: 'GET', useServiceRole: true },
         ),
         supabaseRestFetch<Array<{ id: string; duration_minutes: number; completed: boolean }>>(
-          `study_plans?select=id,duration_minutes,completed&student_user_id=eq.${encodeURIComponent(studentUserId)}`,
+          `study_plans?select=id,duration_minutes,completed&student_user_id=eq.${encodeURIComponent(studentUserId)}&created_at=gte.${encodeURIComponent(startIso)}`,
           { method: 'GET', useServiceRole: true },
         ),
         supabaseRestFetch<Array<{ id: string }>>(
-          `conversations?select=id&student_user_id=eq.${encodeURIComponent(studentUserId)}`,
+          `conversations?select=id&student_user_id=eq.${encodeURIComponent(studentUserId)}&created_at=gte.${encodeURIComponent(startIso)}`,
           { method: 'GET', useServiceRole: true },
         ),
       ]);
@@ -391,20 +419,27 @@ export async function getParentChildReport(
 
   if (isSupabaseAdminConfigured()) {
     try {
-      const profileReady = await ensureSupabaseUserProfile(parentSession, requestId);
-      if (profileReady) {
-        await supabaseRestFetch('reports', {
-          method: 'POST',
-          useServiceRole: true,
-          prefer: 'return=minimal',
-          body: {
-            scope: 'parent',
-            owner_user_id: parentSession.userId,
-            period_start: periodStart,
-            period_end: periodEnd,
-            payload: report,
-          },
-        }).catch(() => undefined);
+      const existingSnap = await supabaseRestFetch<Array<{ id: string }>>(
+        `reports?select=id&scope=eq.parent&owner_user_id=eq.${encodeURIComponent(parentSession.userId)}&period_start=eq.${encodeURIComponent(periodStart)}&period_end=eq.${encodeURIComponent(periodEnd)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => ({ status: 200, data: [] as Array<{ id: string }> }));
+
+      if ((existingSnap.data?.length ?? 0) === 0) {
+        const profileReady = await ensureSupabaseUserProfile(parentSession, requestId);
+        if (profileReady) {
+          await supabaseRestFetch('reports', {
+            method: 'POST',
+            useServiceRole: true,
+            prefer: 'return=minimal',
+            body: {
+              scope: 'parent',
+              owner_user_id: parentSession.userId,
+              period_start: periodStart,
+              period_end: periodEnd,
+              payload: report,
+            },
+          }).catch(() => undefined);
+        }
       }
     } catch {
       // Snapshot failure should not break report display

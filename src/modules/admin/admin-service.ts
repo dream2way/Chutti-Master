@@ -5,7 +5,7 @@ import {
   assertLocalDevDatabaseFallback,
   supabaseRestFetch,
 } from '@/lib/database/supabase';
-import { NotFoundError } from '@/lib/security/api-response';
+import { NotFoundError, ServiceUnavailableError } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
 import { listBillingOverviewForAdmin } from '@/modules/billing/billing-service';
 import { getAllBundledClass10Records } from '@/modules/curriculum/knowledge-bank';
@@ -88,25 +88,29 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       auditsRes,
       aiReqRes,
       usageRes,
+      aiConfigAuditRes,
       billingOverview,
     ] = await Promise.all([
       supabaseRestFetch<Array<{ id: string; name: string; code: string; verified: boolean }>>(
-        'schools?select=id,name,code,verified&order=created_at.desc&limit=25',
+        'schools?select=id,name,code,verified&order=created_at.desc&limit=200',
         { method: 'GET', useServiceRole: true },
       ).catch(() => emptyList<{ id: string; name: string; code: string; verified: boolean }>()),
       supabaseRestFetch<Array<{ id: string }>>('source_documents?select=id', {
         method: 'GET',
         useServiceRole: true,
       }).catch(() => emptyList<{ id: string }>()),
-      supabaseRestFetch<Array<{ id: string }>>('curriculum_concepts?select=id', {
-        method: 'GET',
-        useServiceRole: true,
-      }).catch(() => emptyList<{ id: string }>()),
+      supabaseRestFetch<Array<{ id: string }>>(
+        'curriculum_concepts?select=id&workflow_status=eq.published&licence_status=eq.cleared&limit=500',
+        {
+          method: 'GET',
+          useServiceRole: true,
+        },
+      ).catch(() => emptyList<{ id: string }>()),
       supabaseRestFetch<Array<{ id: string }>>('profiles?select=id', {
         method: 'GET',
         useServiceRole: true,
       }).catch(() => emptyList<{ id: string }>()),
-      supabaseRestFetch<Array<{ id: string }>>('exams?select=id', {
+      supabaseRestFetch<Array<{ id: string }>>('exams?select=id&status=eq.published&limit=500', {
         method: 'GET',
         useServiceRole: true,
       }).catch(() => emptyList<{ id: string }>()),
@@ -152,17 +156,42 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
           completion_tokens?: number | null;
         }>(),
       ),
+      supabaseRestFetch<Array<{ metadata?: { aiConfig?: PlatformAiConfig } }>>(
+        'audit_logs?select=metadata&action=eq.admin.ai_config.updated&order=created_at.desc&limit=1',
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => emptyList<{ metadata?: { aiConfig?: PlatformAiConfig } }>()),
       listBillingOverviewForAdmin(),
     ]);
 
-    const liveQueue: AdminManagedItem[] = (schoolsRes.data ?? []).map((s) => ({
-      id: s.id,
-      category: 'School Verification',
-      title: s.name,
-      details: `School code: ${s.code}`,
-      status: s.verified ? 'Approved' : 'Pending',
-      suspended: false,
-    }));
+    const persistedAiConfig = aiConfigAuditRes.data?.[0]?.metadata?.aiConfig;
+    if (persistedAiConfig && typeof persistedAiConfig.defaultModel === 'string') {
+      aiConfig = {
+        defaultModel: persistedAiConfig.defaultModel,
+        maxTokensPerTurn: Number(persistedAiConfig.maxTokensPerTurn) || aiConfig.maxTokensPerTurn,
+        dailyFreeQuota: Number(persistedAiConfig.dailyFreeQuota) || aiConfig.dailyFreeQuota,
+        strictGroundingRequired: Boolean(persistedAiConfig.strictGroundingRequired),
+      };
+    }
+
+    const latestSchoolQueueDecision = new Map<string, string>();
+    for (const a of auditsRes.data ?? []) {
+      if (a.resource_id && a.action.startsWith('admin.queue.') && !latestSchoolQueueDecision.has(a.resource_id)) {
+        latestSchoolQueueDecision.set(a.resource_id, a.action);
+      }
+    }
+
+    const liveQueue: AdminManagedItem[] = (schoolsRes.data ?? []).map((s) => {
+      const lastAction = latestSchoolQueueDecision.get(s.id);
+      const isSuspended = !s.verified && lastAction === 'admin.queue.suspend';
+      return {
+        id: s.id,
+        category: 'School Verification',
+        title: s.name,
+        details: `School code: ${s.code}`,
+        status: s.verified ? 'Approved' : 'Pending',
+        suspended: isSuspended,
+      };
+    });
 
     const liveAudits: ImmutableAuditRecord[] = (auditsRes.data ?? []).map((a) => ({
       id: a.id,
@@ -267,7 +296,7 @@ export async function updatePlatformAiConfig(
   };
 
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('audit_logs', {
+    const auditRes = await supabaseRestFetch('audit_logs', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -278,6 +307,9 @@ export async function updatePlatformAiConfig(
         metadata: { actorEmail: session.email, reason: input.reason, aiConfig },
       },
     });
+    if (auditRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to persist AI configuration audit entry.');
+    }
   } else {
     assertLocalDevDatabaseFallback('Admin');
     seedAdminState();
@@ -315,12 +347,15 @@ export async function applyAdminDecision(
 
   if (isSupabaseAdminConfigured()) {
     const verifiedFlag = input.action === 'approve' || input.action === 'reinstate';
-    await supabaseRestFetch(`schools?id=eq.${encodeURIComponent(itemId)}`, {
+    const patchRes = await supabaseRestFetch(`schools?id=eq.${encodeURIComponent(itemId)}`, {
       method: 'PATCH',
       useServiceRole: true,
       body: { verified: verifiedFlag },
     });
-    await supabaseRestFetch('audit_logs', {
+    if (patchRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to update school verification status.');
+    }
+    const auditRes = await supabaseRestFetch('audit_logs', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -331,6 +366,9 @@ export async function applyAdminDecision(
         metadata: { actorEmail: session.email, reason: input.reason },
       },
     });
+    if (auditRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to record admin decision in audit logs.');
+    }
     return {
       item: {
         id: itemId,

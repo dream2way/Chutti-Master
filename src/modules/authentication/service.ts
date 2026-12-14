@@ -250,7 +250,7 @@ export async function registerAccount(
 
     const userId = signupRes.data.user.id;
     if (isSupabaseAdminConfigured()) {
-      await supabaseRestFetch('profiles?on_conflict=id', {
+      const profileRes = await supabaseRestFetch('profiles?on_conflict=id', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=merge-duplicates',
@@ -260,7 +260,11 @@ export async function registerAccount(
           email: normalizedEmail,
         },
       });
-      await supabaseRestFetch('user_roles?on_conflict=user_id,role', {
+      if (profileRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to provision account profile in database.');
+      }
+
+      const roleRes = await supabaseRestFetch('user_roles?on_conflict=user_id,role', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=ignore-duplicates',
@@ -269,8 +273,12 @@ export async function registerAccount(
           role,
         },
       });
+      if (roleRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to assign account role in database.');
+      }
+
       if (role === 'student') {
-        await supabaseRestFetch('student_profiles?on_conflict=user_id', {
+        const spRes = await supabaseRestFetch('student_profiles?on_conflict=user_id', {
           method: 'POST',
           useServiceRole: true,
           prefer: 'resolution=ignore-duplicates',
@@ -282,7 +290,11 @@ export async function registerAccount(
             medium: 'english',
           },
         });
-        await supabaseRestFetch('consent_records', {
+        if (spRes.status >= 400) {
+          throw new ServiceUnavailableError('Unable to initialize student curriculum profile.');
+        }
+
+        const consentRes = await supabaseRestFetch('consent_records', {
           method: 'POST',
           useServiceRole: true,
           body: {
@@ -292,6 +304,9 @@ export async function registerAccount(
             granted_at: new Date().toISOString(),
           },
         });
+        if (consentRes.status >= 400) {
+          throw new ServiceUnavailableError('Unable to persist guardian consent record.');
+        }
       }
     }
 
@@ -592,6 +607,22 @@ export async function createAccountInvitation(
   const expiresAt = new Date(now.getTime() + 72 * 3600_000).toISOString();
 
   if (isSupabaseAdminConfigured()) {
+    let dbSchoolId = resolvedSchoolId ?? null;
+    if (
+      dbSchoolId &&
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(dbSchoolId)
+    ) {
+      const schoolLookup = await supabaseRestFetch<Array<{ id: string }>>(
+        `schools?select=id&code=eq.${encodeURIComponent(dbSchoolId)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      if (schoolLookup.data?.[0]?.id) {
+        dbSchoolId = schoolLookup.data[0].id;
+      } else {
+        throw new BadRequestError('School ID must be a valid school UUID or registered school code.');
+      }
+    }
+
     const insertRes = await supabaseRestFetch<
       Array<{
         id: string;
@@ -610,7 +641,7 @@ export async function createAccountInvitation(
       body: {
         email: normalizedEmail,
         target_role: input.targetRole,
-        school_id: resolvedSchoolId ?? null,
+        school_id: dbSchoolId,
         invited_by: actor.userId,
         token_hash: tokenHash,
         expires_at: expiresAt,
@@ -775,7 +806,7 @@ export async function acceptAccountInvitation(
     }
 
     const userId = signupRes.data.user.id;
-    await Promise.all([
+    const [profileRes, roleRes, inviteRes] = await Promise.all([
       supabaseRestFetch('profiles?on_conflict=id', {
         method: 'POST',
         useServiceRole: true,
@@ -789,7 +820,7 @@ export async function acceptAccountInvitation(
         body: { user_id: userId, role: inv.target_role },
       }),
       supabaseRestFetch(
-        `account_invitations?id=eq.${encodeURIComponent(inv.id)}`,
+        `account_invitations?id=eq.${encodeURIComponent(inv.id)}&accepted_at=is.null`,
         {
           method: 'PATCH',
           useServiceRole: true,
@@ -797,6 +828,9 @@ export async function acceptAccountInvitation(
         },
       ),
     ]);
+    if (profileRes.status >= 400 || roleRes.status >= 400 || inviteRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to finalize invited account in database.');
+    }
 
     if (
       inv.school_id &&
@@ -804,7 +838,7 @@ export async function acceptAccountInvitation(
         inv.target_role === 'school_admin' ||
         inv.target_role === 'teacher')
     ) {
-      await supabaseRestFetch('school_members?on_conflict=school_id,user_id,member_role', {
+      const memberRes = await supabaseRestFetch('school_members?on_conflict=school_id,user_id,member_role', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=ignore-duplicates',
@@ -815,6 +849,9 @@ export async function acceptAccountInvitation(
           active: true,
         },
       });
+      if (memberRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to assign school membership for invited account.');
+      }
     }
 
     await writeAuditEntry({

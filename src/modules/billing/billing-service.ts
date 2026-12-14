@@ -117,7 +117,7 @@ export async function createPaymentOrder(
   const nowIso = new Date().toISOString();
 
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('payment_orders', {
+    const insertRes = await supabaseRestFetch('payment_orders', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -129,6 +129,9 @@ export async function createPaymentOrder(
         status: 'created',
       },
     });
+    if (insertRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to create payment order.');
+    }
   } else {
     assertLocalDevDatabaseFallback('Billing');
   }
@@ -212,7 +215,7 @@ export async function processSignedPaymentWebhook(
       throw new NotFoundError('Referenced payment order not found.');
     }
 
-    await supabaseRestFetch('payment_events', {
+    const eventInsertRes = await supabaseRestFetch('payment_events', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -222,6 +225,9 @@ export async function processSignedPaymentWebhook(
         payload,
       },
     });
+    if (eventInsertRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to record payment webhook event.');
+    }
 
     const nextStatus =
       payload.eventType === 'payment.paid'
@@ -230,7 +236,7 @@ export async function processSignedPaymentWebhook(
           ? 'failed'
           : 'refunded';
 
-    await supabaseRestFetch(
+    const orderPatchRes = await supabaseRestFetch(
       `payment_orders?id=eq.${encodeURIComponent(dbOrder.id)}`,
       {
         method: 'PATCH',
@@ -238,16 +244,33 @@ export async function processSignedPaymentWebhook(
         body: { status: nextStatus },
       },
     );
+    if (orderPatchRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to update payment order status.');
+    }
 
     if (payload.eventType === 'payment.paid') {
-      const planCode = payload.planCode ?? 'student-monthly';
+      const requestedPlan = payload.planCode
+        ? PLAN_CATALOG.find((p) => p.code === payload.planCode)
+        : PLAN_CATALOG.find((p) => p.priceInr * 100 === dbOrder.amount_paise);
+      if (payload.planCode && (!requestedPlan || requestedPlan.priceInr * 100 !== dbOrder.amount_paise)) {
+        throw new BadRequestError('Webhook plan does not match payment order amount.');
+      }
+      const planCode = requestedPlan?.code ?? inferPlanCodeFromAmount(dbOrder.amount_paise);
       const planRes = await supabaseRestFetch<Array<{ id: string }>>(
         `plans?select=id&code=eq.${encodeURIComponent(planCode)}`,
         { method: 'GET', useServiceRole: true },
       );
       const planId = planRes.data?.[0]?.id;
       if (planId) {
-        await supabaseRestFetch('subscriptions', {
+        await supabaseRestFetch(
+          `subscriptions?subscriber_user_id=eq.${encodeURIComponent(dbOrder.payer_user_id)}&status=eq.active`,
+          {
+            method: 'PATCH',
+            useServiceRole: true,
+            body: { status: 'expired' },
+          },
+        ).catch(() => undefined);
+        const subInsertRes = await supabaseRestFetch('subscriptions', {
           method: 'POST',
           useServiceRole: true,
           body: {
@@ -256,8 +279,11 @@ export async function processSignedPaymentWebhook(
             status: 'active',
           },
         });
+        if (subInsertRes.status >= 400) {
+          throw new ServiceUnavailableError('Unable to activate subscription.');
+        }
       }
-      await supabaseRestFetch('invoices', {
+      const invInsertRes = await supabaseRestFetch('invoices', {
         method: 'POST',
         useServiceRole: true,
         body: {
@@ -267,8 +293,11 @@ export async function processSignedPaymentWebhook(
           amount_paise: dbOrder.amount_paise,
         },
       });
+      if (invInsertRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to record invoice.');
+      }
     } else if (payload.eventType === 'payment.refunded') {
-      await supabaseRestFetch(
+      const cancelSubRes = await supabaseRestFetch(
         `subscriptions?subscriber_user_id=eq.${encodeURIComponent(dbOrder.payer_user_id)}&status=eq.active`,
         {
           method: 'PATCH',
@@ -276,6 +305,9 @@ export async function processSignedPaymentWebhook(
           body: { status: 'cancelled' },
         },
       );
+      if (cancelSubRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to cancel refunded subscription.');
+      }
     }
 
     logServerEvent('info', 'billing.webhook_processed', {
@@ -433,6 +465,26 @@ export async function manageUserSubscription(
   if (isSupabaseAdminConfigured()) {
     const nextStatus = input.action === 'renew' ? 'active' : 'cancelled';
     let refundedOrderId: string | undefined;
+    let targetSubscriberId = session.userId;
+
+    if (input.action === 'renew') {
+      const [subRes, paidOrderRes] = await Promise.all([
+        supabaseRestFetch<Array<{ id: string; status: string }>>(
+          `subscriptions?select=id,status&subscriber_user_id=eq.${encodeURIComponent(session.userId)}&order=created_at.desc&limit=1`,
+          { method: 'GET', useServiceRole: true },
+        ),
+        supabaseRestFetch<Array<{ id: string; status: string }>>(
+          `payment_orders?select=id,status&payer_user_id=eq.${encodeURIComponent(session.userId)}&status=eq.paid&order=created_at.desc&limit=1`,
+          { method: 'GET', useServiceRole: true },
+        ),
+      ]);
+      const currentSub = subRes.data?.[0];
+      if (!currentSub || currentSub.status === 'cancelled' || (paidOrderRes.data?.length ?? 0) === 0) {
+        throw new BadRequestError(
+          'Cannot renew without an active paid subscription. Please complete a new payment order.',
+        );
+      }
+    }
 
     if (input.action === 'refund') {
       const orderQuery = input.orderId
@@ -451,7 +503,7 @@ export async function manageUserSubscription(
       if (targetOrder.status !== 'paid') {
         throw new BadRequestError(`Cannot refund an order in "${targetOrder.status}" state.`);
       }
-      await supabaseRestFetch(
+      const patchOrderRes = await supabaseRestFetch(
         `payment_orders?id=eq.${encodeURIComponent(targetOrder.id)}`,
         {
           method: 'PATCH',
@@ -459,19 +511,26 @@ export async function manageUserSubscription(
           body: { status: 'refunded' },
         },
       );
+      if (patchOrderRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to update payment order for refund.');
+      }
       refundedOrderId = targetOrder.gateway_order_id;
+      targetSubscriberId = targetOrder.payer_user_id;
     }
 
-    await supabaseRestFetch(
-      `subscriptions?subscriber_user_id=eq.${encodeURIComponent(session.userId)}`,
+    const patchSubRes = await supabaseRestFetch(
+      `subscriptions?subscriber_user_id=eq.${encodeURIComponent(targetSubscriberId)}`,
       {
         method: 'PATCH',
         useServiceRole: true,
         body: { status: nextStatus },
       },
     );
+    if (patchSubRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to update subscription status.');
+    }
 
-    const summary = await getUserBillingSummary(session);
+    const summary = await getUserBillingSummary({ ...session, userId: targetSubscriberId });
     return {
       subscription: {
         ...summary.subscription,
@@ -492,6 +551,14 @@ export async function manageUserSubscription(
   };
 
   if (input.action === 'renew') {
+    const hasPaidOrder = Array.from(paymentOrders.values()).some(
+      (o) => o.payerUserId === session.userId && o.status === 'paid',
+    );
+    if (existingSub.status === 'cancelled' || (existingSub.planCode !== 'free-starter' && !hasPaidOrder)) {
+      throw new BadRequestError(
+        'Cannot renew a cancelled or refunded subscription without a new payment.',
+      );
+    }
     existingSub.status = 'active';
     existingSub.renewedAt = new Date().toISOString();
     userSubscriptions.set(session.userId, existingSub);
@@ -531,9 +598,16 @@ export async function manageUserSubscription(
   }
 
   targetOrder.status = 'refunded';
-  existingSub.status = 'cancelled';
-  existingSub.cancelledAt = new Date().toISOString();
-  userSubscriptions.set(targetOrder.payerUserId, existingSub);
+  const subscriberSub = userSubscriptions.get(targetOrder.payerUserId) ?? {
+    id: `sub_${randomUUID().slice(0, 10)}`,
+    userId: targetOrder.payerUserId,
+    planCode: targetOrder.planCode,
+    status: 'cancelled' as const,
+    activatedAt: new Date().toISOString(),
+  };
+  subscriberSub.status = 'cancelled';
+  subscriberSub.cancelledAt = new Date().toISOString();
+  userSubscriptions.set(targetOrder.payerUserId, subscriberSub);
 
   logServerEvent('info', 'billing.payment_refunded', {
     requestId,
@@ -542,7 +616,7 @@ export async function manageUserSubscription(
     reason: input.reason ?? 'refund_requested',
   });
 
-  return { subscription: existingSub, refundedOrderId: targetOrder.id };
+  return { subscription: subscriberSub, refundedOrderId: targetOrder.id };
 }
 
 export async function listBillingOverviewForAdmin() {

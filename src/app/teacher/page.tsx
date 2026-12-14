@@ -126,6 +126,8 @@ export default function TeacherPortalPage() {
       if (queueRes.ok && queueJson.ok && queueJson.data) {
         setReviews(queueJson.data.gradingReviews);
         setPendingExams(queueJson.data.pendingExamApprovals);
+      } else {
+        setBanner({ tone: 'danger', text: 'Unable to load teacher review queue.' });
       }
       if (classRes.ok && classJson.ok && classJson.data) {
         setVerified(classJson.data.verified);
@@ -135,6 +137,8 @@ export default function TeacherPortalPage() {
         if (!selectedClassId && classJson.data.assignedClasses[0]) {
           setSelectedClassId(classJson.data.assignedClasses[0].id);
         }
+      } else {
+        setBanner({ tone: 'danger', text: 'Unable to load assigned classes.' });
       }
     } catch {
       setBanner({ tone: 'danger', text: 'Unable to load teacher portal data.' });
@@ -173,11 +177,19 @@ export default function TeacherPortalPage() {
           teacherNotes: gradingNotes.trim() || 'Reviewed and approved by assigned teacher.',
         }),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: `Approved final score (${numericScore}) for ${gradingTarget.studentAlias}.` });
         setGradingTarget(null);
         await loadAll();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to approve grading review.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while approving grading review.' });
     } finally {
       setBusy(false);
     }
@@ -202,6 +214,10 @@ export default function TeacherPortalPage() {
           durationMinutes,
         }),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({
           tone: 'success',
@@ -210,7 +226,11 @@ export default function TeacherPortalPage() {
         setExamTitle('');
         setCreateOpen(false);
         await loadAll();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to generate exam paper.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while generating exam paper.' });
     } finally {
       setBusy(false);
     }
@@ -220,10 +240,18 @@ export default function TeacherPortalPage() {
     setBusy(true);
     try {
       const res = await fetch(`/api/v1/exams/${examId}/approve`, { method: 'POST' });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: 'Exam paper approved and published to eligible students.' });
         await loadAll();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to approve exam paper.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while approving exam paper.' });
     } finally {
       setBusy(false);
     }
@@ -247,13 +275,21 @@ export default function TeacherPortalPage() {
           instructions: asgInstructions.trim() || 'Complete the chapter worksheet step by step.',
         }),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: `Assignment "${asgTitle.trim()}" assigned to ${activeCls.className}.` });
         setAsgTitle('');
         setAsgInstructions('');
         setAssignmentOpen(false);
         await loadAll();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to create assignment.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while creating assignment.' });
     } finally {
       setBusy(false);
     }
@@ -271,10 +307,18 @@ export default function TeacherPortalPage() {
           status: 'reviewed',
         }),
       });
+      const json = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: { message?: string };
+      } | null;
       if (res.ok) {
         setBanner({ tone: 'success', text: 'Homework submission marked as reviewed.' });
         await loadAll();
+      } else {
+        setBanner({ tone: 'danger', text: json?.error?.message || 'Unable to review homework submission.' });
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while reviewing homework submission.' });
     } finally {
       setBusy(false);
     }

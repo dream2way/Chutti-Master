@@ -46,6 +46,11 @@ export function resolveSubjectMedium(subject: string, studentMedium: Medium): Me
   return studentMedium;
 }
 
+export function isBilingualStemKnowledgeSubject(subject: string): boolean {
+  const s = subject.trim().toLowerCase();
+  return s === 'mathematics' || s === 'science' || s === 'social science';
+}
+
 function tokenizeBilingual(input: string): string[] {
   return input
     .toLowerCase()
@@ -158,10 +163,15 @@ export async function findMatchingKnowledgeConcept(params: {
   }
 
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
+  const acceptBilingualStemFallback =
+    effectiveMedium === 'english' && isBilingualStemKnowledgeSubject(params.subject);
   let pool: KnowledgeConceptRecord[] = [];
 
   if (isSupabaseAdminConfigured() && !supabaseConceptTableMissing) {
     try {
+      const mediumFilter = acceptBilingualStemFallback
+        ? `medium=in.(english,tamil)`
+        : `medium=eq.${encodeURIComponent(effectiveMedium)}`;
       const res = await supabaseRestFetch<
         Array<{
           source_document_id: string;
@@ -184,7 +194,7 @@ export async function findMatchingKnowledgeConcept(params: {
           page_end?: number;
         }>
       >(
-        `curriculum_concepts?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&medium=eq.${encodeURIComponent(effectiveMedium)}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=100`,
+        `curriculum_concepts?select=*&board_code=eq.${encodeURIComponent(params.boardCode)}&academic_year=eq.${encodeURIComponent(params.academicYear)}&class_level=eq.${encodeURIComponent(params.classLevel)}&${mediumFilter}&subject_name=eq.${encodeURIComponent(params.subject)}&workflow_status=eq.published&licence_status=eq.cleared&limit=100`,
         { method: 'GET', useServiceRole: true },
       );
 
@@ -220,11 +230,13 @@ export async function findMatchingKnowledgeConcept(params: {
   }
 
   if (pool.length === 0) {
-    pool = getAllBundledClass10Records().filter(
-      (r) =>
-        (r.subjectName ?? 'Mathematics').toLowerCase() === params.subject.toLowerCase() &&
-        (r.medium ?? effectiveMedium) === effectiveMedium,
-    );
+    pool = getAllBundledClass10Records().filter((r) => {
+      if ((r.subjectName ?? 'Mathematics').toLowerCase() !== params.subject.toLowerCase()) {
+        return false;
+      }
+      const recordMedium = r.medium ?? effectiveMedium;
+      return recordMedium === effectiveMedium || (acceptBilingualStemFallback && recordMedium === 'tamil');
+    });
   }
   if (pool.length === 0) return null;
 

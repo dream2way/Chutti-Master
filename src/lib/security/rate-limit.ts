@@ -16,10 +16,15 @@ function pruneRateLimitBuckets(now: number): void {
       buckets.delete(key);
     }
   }
-  while (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
-    const oldestKey = buckets.keys().next().value;
-    if (!oldestKey) break;
-    buckets.delete(oldestKey);
+  // If still full, evict lowest-hit buckets with earliest reset first so active rate-limit blocks aren't evicted by flood requests
+  if (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+    const candidates = Array.from(buckets.entries()).sort(
+      (a, b) => a[1].count - b[1].count || a[1].resetAt - b[1].resetAt,
+    );
+    const excess = buckets.size - MAX_RATE_LIMIT_BUCKETS + 1;
+    for (let i = 0; i < excess && i < candidates.length; i += 1) {
+      buckets.delete(candidates[i][0]);
+    }
   }
 }
 

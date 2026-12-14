@@ -80,6 +80,8 @@ export default function SuperAdminPage() {
   const [inviteSchoolId, setInviteSchoolId] = useState('school-bharathi-01');
   const [inviteConfirmed, setInviteConfirmed] = useState(false);
   const [issuedToken, setIssuedToken] = useState<string | null>(null);
+  const [maxTokensText, setMaxTokensText] = useState('700');
+  const [dailyQuotaText, setDailyQuotaText] = useState('30');
 
   const [pendingAction, setPendingAction] = useState<{
     item: AdminItem;
@@ -108,14 +110,26 @@ export default function SuperAdminPage() {
           telemetrySummary?: TelemetrySummary;
           billingOverview?: BillingOverview;
         };
+        error?: { message?: string };
       };
       if (res.ok && json.ok && json.data) {
         setStats(json.data.stats);
         setQueue(json.data.queue);
         setAuditLogs(json.data.auditLogs);
-        if (json.data.aiConfig) setAiConfig(json.data.aiConfig);
+        if (json.data.queue.length > 0) {
+          setInviteSchoolId((prev) =>
+            prev === 'school-bharathi-01' ? json.data!.queue[0].id : prev,
+          );
+        }
+        if (json.data.aiConfig) {
+          setAiConfig(json.data.aiConfig);
+          setMaxTokensText(String(json.data.aiConfig.maxTokensPerTurn));
+          setDailyQuotaText(String(json.data.aiConfig.dailyFreeQuota));
+        }
         if (json.data.telemetrySummary) setTelemetrySummary(json.data.telemetrySummary);
         if (json.data.billingOverview) setBilling(json.data.billingOverview);
+      } else {
+        setBanner({ tone: 'danger', text: json.error?.message || 'Unable to load admin overview.' });
       }
     } catch {
       setBanner({ tone: 'danger', text: 'Unable to load admin overview.' });
@@ -129,6 +143,7 @@ export default function SuperAdminPage() {
   async function confirmAdminAction() {
     if (!pendingAction || reason.trim().length < 3) return;
     setBusy(true);
+    setIssuedToken(null);
     try {
       const res = await fetch(`/api/v1/admin/approvals/${pendingAction.item.id}`, {
         method: 'POST',
@@ -151,6 +166,8 @@ export default function SuperAdminPage() {
         setPendingAction(null);
         await loadOverview();
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while applying admin action.' });
     } finally {
       setBusy(false);
     }
@@ -162,13 +179,18 @@ export default function SuperAdminPage() {
       setBanner({ tone: 'danger', text: 'Provide an audit reason before saving AI configuration.' });
       return;
     }
+    const parsedMaxTokens = Math.max(150, Math.min(2000, Number(maxTokensText) || 700));
+    const parsedQuota = Math.max(5, Math.min(100, Number(dailyQuotaText) || 30));
     setBusy(true);
+    setIssuedToken(null);
     try {
       const res = await fetch('/api/v1/admin/config', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...aiConfig,
+          maxTokensPerTurn: parsedMaxTokens,
+          dailyFreeQuota: parsedQuota,
           confirmed: true,
           reason: configReason.trim(),
         }),
@@ -181,6 +203,8 @@ export default function SuperAdminPage() {
         setConfigReason('');
         await loadOverview();
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while saving AI configuration.' });
     } finally {
       setBusy(false);
     }
@@ -214,6 +238,8 @@ export default function SuperAdminPage() {
         setBanner({ tone: 'success', text: `Invitation created for ${inviteRole}.` });
         await loadOverview();
       }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while generating invitation.' });
     } finally {
       setBusy(false);
     }
@@ -382,20 +408,26 @@ export default function SuperAdminPage() {
                       type="number"
                       min={150}
                       max={2000}
-                      value={String(aiConfig.maxTokensPerTurn)}
-                      onChange={(e) =>
-                        setAiConfig((c) => ({ ...c, maxTokensPerTurn: Number(e.target.value) || 700 }))
-                      }
+                      value={maxTokensText}
+                      onChange={(e) => setMaxTokensText(e.target.value)}
+                      onBlur={() => {
+                        const clamped = Math.max(150, Math.min(2000, Number(maxTokensText) || 700));
+                        setMaxTokensText(String(clamped));
+                        setAiConfig((c) => ({ ...c, maxTokensPerTurn: clamped }));
+                      }}
                     />
                     <TextField
                       label="Free plan monthly quota"
                       type="number"
                       min={5}
                       max={100}
-                      value={String(aiConfig.dailyFreeQuota)}
-                      onChange={(e) =>
-                        setAiConfig((c) => ({ ...c, dailyFreeQuota: Number(e.target.value) || 30 }))
-                      }
+                      value={dailyQuotaText}
+                      onChange={(e) => setDailyQuotaText(e.target.value)}
+                      onBlur={() => {
+                        const clamped = Math.max(5, Math.min(100, Number(dailyQuotaText) || 30));
+                        setDailyQuotaText(String(clamped));
+                        setAiConfig((c) => ({ ...c, dailyFreeQuota: clamped }));
+                      }}
                     />
                   </div>
                   <label className="flex items-center gap-2.5 text-xs">

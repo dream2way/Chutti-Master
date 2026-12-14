@@ -57,6 +57,7 @@ export const POST = withApiHandler(async (request, { requestId }) => {
   const rawLang = String(formData.get('language') ?? 'auto').trim().toLowerCase();
 
   // 1. Primary STT when OpenAI key is configured: gpt-4o-mini-transcribe
+  let openAiErrorStatus: number | null = null;
   if (isOpenAiConfigured()) {
     const env = getServerEnv();
     const upstreamForm = new FormData();
@@ -73,26 +74,29 @@ export const POST = withApiHandler(async (request, { requestId }) => {
       upstreamForm.append('language', 'en');
     }
 
-    const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.openAiApiKey}`,
-      },
-      body: upstreamForm,
-    });
+    try {
+      const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.openAiApiKey}`,
+        },
+        body: upstreamForm,
+      });
 
-    if (!response.ok) {
-      throw new ServiceUnavailableError(`Speech transcription provider error (${response.status}).`);
+      if (response.ok) {
+        const json = (await response.json()) as { text?: string };
+        return jsonSuccess(
+          {
+            mode: 'gpt-4o-mini-transcribe',
+            transcript: json.text?.trim() ?? '',
+          },
+          { status: 200, requestId },
+        );
+      }
+      openAiErrorStatus = response.status;
+    } catch {
+      openAiErrorStatus = 503;
     }
-
-    const json = (await response.json()) as { text?: string };
-    return jsonSuccess(
-      {
-        mode: 'gpt-4o-mini-transcribe',
-        transcript: json.text?.trim() ?? '',
-      },
-      { status: 200, requestId },
-    );
   }
 
   // 2. Fallback server STT when Gemini key is configured: Gemini 3.8 Flash multimodal audio
@@ -112,6 +116,10 @@ export const POST = withApiHandler(async (request, { requestId }) => {
         { status: 200, requestId },
       );
     }
+  }
+
+  if (openAiErrorStatus !== null) {
+    throw new ServiceUnavailableError(`Speech transcription provider error (${openAiErrorStatus}).`);
   }
 
   return jsonSuccess(

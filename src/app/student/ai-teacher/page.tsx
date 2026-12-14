@@ -123,6 +123,8 @@ export default function AITeacherPage() {
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const mediaRecorderRef = useRef<AudioClipRecorder | null>(null);
+  const recorderPendingRef = useRef(false);
+  const mountedRef = useRef(true);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const [messages, setMessages] = useState<ChatEntry[]>([
@@ -153,19 +155,25 @@ export default function AITeacherPage() {
       const slow = slowVoicePace || mode === 'slow';
 
       const segments: Array<{ text?: string; lang: 'en-IN' | 'ta-IN' }> = [];
+      const cleanTamil = tamilText?.trim() ?? '';
+      const cleanEnglish = englishText?.trim() ?? '';
       if (targetLang === 'ta-IN') {
-        if (tamilText?.trim()) {
-          segments.push({ text: tamilText, lang: 'ta-IN' });
-        } else {
-          segments.push({ text: englishText, lang: 'en-IN' });
+        if (cleanTamil) {
+          segments.push({ text: cleanTamil, lang: 'ta-IN' });
+        } else if (cleanEnglish) {
+          segments.push({ text: cleanEnglish, lang: 'en-IN' });
         }
       } else if (targetLang === 'en-IN') {
-        segments.push({ text: englishText, lang: 'en-IN' });
-      } else {
-        if (tamilText?.trim()) {
-          segments.push({ text: tamilText, lang: 'ta-IN' });
+        if (cleanEnglish) {
+          segments.push({ text: cleanEnglish, lang: 'en-IN' });
         }
-        segments.push({ text: englishText, lang: 'en-IN' });
+      } else {
+        if (cleanTamil) {
+          segments.push({ text: cleanTamil, lang: 'ta-IN' });
+        }
+        if (cleanEnglish && cleanEnglish !== cleanTamil) {
+          segments.push({ text: cleanEnglish, lang: 'en-IN' });
+        }
       }
 
       const result = await playAudioSpeechWithFallback(segments, {
@@ -340,10 +348,12 @@ export default function AITeacherPage() {
       }
     }
 
+    mountedRef.current = true;
     void loadStudentGate();
 
     return () => {
       active = false;
+      mountedRef.current = false;
       recognitionRef.current?.stop();
       mediaRecorderRef.current?.cancel();
       stopSpeaking();
@@ -406,10 +416,17 @@ export default function AITeacherPage() {
     }
 
     if (serverSttAvailable) {
+      if (recorderPendingRef.current) return;
+      recorderPendingRef.current = true;
       stopSpeaking();
       setModalError(null);
       void createAudioClipRecorder()
         .then((recorder) => {
+          recorderPendingRef.current = false;
+          if (!mountedRef.current) {
+            recorder.cancel();
+            return;
+          }
           mediaRecorderRef.current = recorder;
           setListeningTarget(target);
           setVoiceStatusNote(
@@ -417,6 +434,7 @@ export default function AITeacherPage() {
           );
         })
         .catch((err) => {
+          recorderPendingRef.current = false;
           const msg =
             err instanceof Error
               ? err.message

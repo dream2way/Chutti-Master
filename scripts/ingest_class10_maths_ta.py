@@ -242,13 +242,20 @@ RAW PDF EXCERPT:
     if not text:
         raise RuntimeError(f"LLM failed after retries: {last_err}")
 
-    parsed = json.loads(text)
+    clean_text = text.strip()
+    if clean_text.startswith("```"):
+        clean_text = re.sub(r"^```(?:json)?\s*|\s*```$", "", clean_text, flags=re.DOTALL).strip()
+    parsed = json.loads(clean_text)
     if isinstance(parsed, list):
+        if not parsed:
+            raise RuntimeError("LLM returned empty JSON array")
         parsed = parsed[0]
     parsed["chapterNumber"] = chapter["chapterNumber"]
     parsed["chapterTitleTa"] = chapter["titleTa"]
     parsed["chapterTitleEn"] = chapter["titleEn"]
     parsed["sectionCode"] = sec_code
+    parsed.setdefault("pageStart", page_start)
+    parsed.setdefault("pageEnd", page_end)
     return parsed
 
 
@@ -328,12 +335,33 @@ def main() -> None:
                 excerpt,
             )
             results.append(item)
+            results.sort(key=lambda r: (r.get("chapterNumber", 0), r.get("pageStart", 1)))
+            OUT_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+            OUT_JSON_PATH.write_text(
+                json.dumps(
+                    {
+                        "sourceDocumentId": SEED_DOC_ID,
+                        "boardCode": "TN_STATE",
+                        "academicYear": "2026-27",
+                        "classLevel": "10",
+                        "medium": "tamil",
+                        "subjectName": "Mathematics",
+                        "textbookTitle": "TN State Board Class 10 Mathematics (Tamil Medium)",
+                        "edition": "2026-27",
+                        "totalPdfPages": len(doc),
+                        "concepts": results,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
             print(f"  [OK] Ch.{ch['chapterNumber']} Sec {sec_code}: {item.get('conceptTitleEn', '')[:60]}", flush=True)
         except Exception as exc:
             print(f"  [WARN] Ch.{ch['chapterNumber']} Sec {sec_code} failed: {exc}", flush=True)
         time.sleep(8.0)
 
-    results.sort(key=lambda r: (r["chapterNumber"], r["pageStart"]))
+    results.sort(key=lambda r: (r.get("chapterNumber", 0), r.get("pageStart", 1)))
 
     knowledge_bundle = {
         "sourceDocumentId": SEED_DOC_ID,
@@ -377,9 +405,6 @@ def main() -> None:
         )
         print("Upsert source_documents:", st)
 
-        # Clear old chunks for SEED_DOC_ID then insert fresh numbered chunks
-        supabase_rest(sb_url, sb_key, f"curriculum_chunks?source_document_id=eq.{SEED_DOC_ID}", method="DELETE")
-
         chunk_rows = []
         for idx, c in enumerate(results, start=1):
             chunk_rows.append(
@@ -406,11 +431,20 @@ def main() -> None:
         st_c, out_c = supabase_rest(
             sb_url,
             sb_key,
-            "curriculum_chunks",
+            "curriculum_chunks?on_conflict=id",
             method="POST",
-            prefer="return=minimal",
+            prefer="resolution=merge-duplicates,return=minimal",
             body=chunk_rows,
         )
+        if 200 <= st_c < 300:
+            new_chunk_ids = ",".join(row["id"] for row in chunk_rows)
+            if new_chunk_ids:
+                supabase_rest(
+                    sb_url,
+                    sb_key,
+                    f"curriculum_chunks?source_document_id=eq.{SEED_DOC_ID}&id=not.in.({new_chunk_ids})",
+                    method="DELETE",
+                )
         print(f"Inserted {len(chunk_rows)} curriculum_chunks -> status {st_c}", out_c or "")
 
         concept_rows = []

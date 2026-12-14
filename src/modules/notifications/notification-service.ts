@@ -142,7 +142,11 @@ export async function getUserNotifications(session: SessionPayload) {
         timeLabel: row.created_at.slice(0, 10),
         unread: !row.read_at,
         href: row.href ?? undefined,
-        deliveryStatus: (row.delivery_status === 'sent' ? 'sent' : 'queued') as NotificationRecord['deliveryStatus'],
+        deliveryStatus: (row.delivery_status === 'sent'
+          ? 'sent'
+          : row.delivery_status === 'cancelled' || row.delivery_status === 'failed'
+            ? 'blocked_no_consent'
+            : 'queued') as NotificationRecord['deliveryStatus'],
       })),
       preferences: prefRow
         ? {
@@ -227,10 +231,48 @@ export async function markAllUserNotificationsRead(
   return list;
 }
 
-export function markNotificationRead(
+export async function markNotificationRead(
   session: SessionPayload,
   notificationId: string,
-): NotificationRecord {
+): Promise<NotificationRecord> {
+  if (isSupabaseAdminConfigured()) {
+    const patchRes = await supabaseRestFetch<
+      Array<{
+        id: string;
+        user_id: string;
+        channel: 'in_app' | 'email' | 'whatsapp' | 'push';
+        title: string;
+        body: string;
+        href?: string | null;
+        delivery_status: string;
+        created_at: string;
+      }>
+    >(
+      `notifications?id=eq.${encodeURIComponent(notificationId)}&user_id=eq.${encodeURIComponent(session.userId)}`,
+      {
+        method: 'PATCH',
+        useServiceRole: true,
+        prefer: 'return=representation',
+        body: { read_at: new Date().toISOString() },
+      },
+    );
+    const row = patchRes.data?.[0];
+    if (!row) {
+      throw new NotFoundError('Notification not found.');
+    }
+    return {
+      id: row.id,
+      userId: row.user_id,
+      channel: row.channel,
+      title: row.title,
+      detail: row.body,
+      timeLabel: row.created_at.slice(0, 10),
+      unread: false,
+      href: row.href ?? undefined,
+      deliveryStatus: row.delivery_status === 'sent' ? 'sent' : 'blocked_no_consent',
+    };
+  }
+
   assertLocalDevDatabaseFallback('Notifications');
   const list = ensureSeeded(session.userId);
   const target = list.find((n) => n.id === notificationId);
@@ -287,7 +329,9 @@ export async function dispatchConsentCheckedNotification(
   }
 
   let deliveryStatus: NotificationRecord['deliveryStatus'] = 'sent';
-  if (input.channel === 'whatsapp' && !prefs.whatsappConsented) {
+  if (input.channel === 'in_app' && !prefs.inAppEnabled) {
+    deliveryStatus = 'blocked_no_consent';
+  } else if (input.channel === 'whatsapp' && !prefs.whatsappConsented) {
     deliveryStatus = 'blocked_no_consent';
   } else if (input.channel === 'email' && !prefs.emailEnabled) {
     deliveryStatus = 'blocked_no_consent';

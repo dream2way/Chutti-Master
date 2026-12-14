@@ -5,6 +5,6 @@ import { getTeacherWorkspaceQueue } from '@/modules/assessments/exam-service';
 export const GET = withApiHandler(async (request, { requestId }) => {
   const session = await requireRequestSession(request);
   assertPermission(session, 'teacher:read_assigned_classes');
-  const queue = await getTeacherWorkspaceQueue();
+  const queue = await getTeacherWorkspaceQueue(session);
   return jsonSuccess(queue, { status: 200, requestId });
 });

@@ -81,11 +81,12 @@ export async function supabaseRestFetch<T>(
   } = {},
 ): Promise<{ status: number; data: T }> {
   const env = getServerEnv();
-  if (!isSupabaseAuthConfigured()) {
+  if (options.useServiceRole) {
+    if (!isSupabaseAdminConfigured()) {
+      throw new ServiceUnavailableError('Supabase service-role key is not configured.');
+    }
+  } else if (!isSupabaseAuthConfigured()) {
     throw new ServiceUnavailableError('Supabase database connection is not configured.');
-  }
-  if (options.useServiceRole && !isSupabaseAdminConfigured()) {
-    throw new ServiceUnavailableError('Supabase service-role key is not configured.');
   }
 
   const apiKey = options.useServiceRole ? env.supabaseServiceRoleKey : env.supabaseAnonKey;
@@ -135,11 +136,8 @@ export async function supabaseStorageUpload(
   contentType: string,
 ): Promise<{ status: number }> {
   const env = getServerEnv();
-  if (!isSupabaseAuthConfigured()) {
-    throw new ServiceUnavailableError('Supabase storage connection is not configured.');
-  }
   if (!isSupabaseAdminConfigured()) {
-    throw new ServiceUnavailableError('Supabase service-role key is not configured.');
+    throw new ServiceUnavailableError('Supabase storage service-role key is not configured.');
   }
 
   const baseUrl = env.supabaseUrl.replace(/\/$/, '');
@@ -173,11 +171,8 @@ export async function supabaseStorageDelete(
   objectPath: string,
 ): Promise<{ status: number }> {
   const env = getServerEnv();
-  if (!isSupabaseAuthConfigured()) {
-    throw new ServiceUnavailableError('Supabase storage connection is not configured.');
-  }
   if (!isSupabaseAdminConfigured()) {
-    throw new ServiceUnavailableError('Supabase service-role key is not configured.');
+    throw new ServiceUnavailableError('Supabase storage service-role key is not configured.');
   }
 
   const baseUrl = env.supabaseUrl.replace(/\/$/, '');

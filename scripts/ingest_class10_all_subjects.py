@@ -379,7 +379,6 @@ def sync_to_supabase(env: dict[str, str], records: list[dict[str, Any]]) -> None
             },
         )
 
-        supabase_rest(sb_url, sb_key, f"curriculum_chunks?source_document_id=eq.{doc_id}", method="DELETE")
         chunk_rows = [
             {
                 "id": str(uuid.uuid5(uuid.NAMESPACE_DNS, f"{doc_id}:chunk:{r['conceptSlug']}")),
@@ -397,7 +396,23 @@ def sync_to_supabase(env: dict[str, str], records: list[dict[str, Any]]) -> None
             }
             for idx, r in enumerate(sub_records, start=1)
         ]
-        st_ch, _ = supabase_rest(sb_url, sb_key, "curriculum_chunks", method="POST", prefer="return=minimal", body=chunk_rows)
+        st_ch, _ = supabase_rest(
+            sb_url,
+            sb_key,
+            "curriculum_chunks?on_conflict=id",
+            method="POST",
+            prefer="resolution=merge-duplicates,return=minimal",
+            body=chunk_rows,
+        )
+        if 200 <= st_ch < 300:
+            new_chunk_ids = ",".join(row["id"] for row in chunk_rows)
+            if new_chunk_ids:
+                supabase_rest(
+                    sb_url,
+                    sb_key,
+                    f"curriculum_chunks?source_document_id=eq.{doc_id}&id=not.in.({new_chunk_ids})",
+                    method="DELETE",
+                )
 
         concept_rows = [
             {
@@ -459,11 +474,13 @@ def main() -> None:
     records: list[dict[str, Any]] = []
 
     # PASS A: Instant clean local PyMuPDF extraction across all 4 books (64 units total)
+    processed_subjects: set[str] = set()
     for spec in BOOK_SPECS:
         pdf_path = spec["pdfPath"]
         if not pdf_path.exists():
             print(f"[SKIP] Missing PDF: {pdf_path}")
             continue
+        processed_subjects.add(spec["subject"])
         doc = pymupdf.open(str(pdf_path))
         spans = extract_unit_spans(doc, spec["subject"], len(spec["unitTitles"]))
         print(f"Loaded {spec['subject']} ({len(doc)} pages, {len(spans)} units)")
@@ -515,6 +532,11 @@ def main() -> None:
                     "llmEnriched": False,
                 }
                 records.append(rec)
+
+    # Preserve previously extracted/enriched records for any skipped PDFs
+    for prev_item in existing_map.values():
+        if prev_item.get("subjectName") not in processed_subjects:
+            records.append(prev_item)
 
     save_bundle(records)
     print(f"Pass A complete: {len(records)} units saved -> {OUT_JSON_PATH}")

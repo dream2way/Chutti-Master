@@ -471,7 +471,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {notifications.map((n) => (
                   <li key={n.id} className="px-4 py-3 text-xs">
                     {n.href ? (
-                      <Link href={n.href} className="block hover:opacity-85">
+                      <Link
+                        href={n.href}
+                        onClick={() => {
+                          const el = document.getElementById(popoverId) as
+                            | (HTMLElement & { hidePopover?: () => void })
+                            | null;
+                          el?.hidePopover?.();
+                        }}
+                        className="block hover:opacity-85"
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <span className="font-bold text-[var(--text)]">{n.title}</span>
                           <span className="shrink-0 text-[11px] text-[var(--muted)]">{n.timeLabel}</span>

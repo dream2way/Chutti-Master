@@ -154,6 +154,7 @@ export async function validateAndStoreHomeworkImage(params: {
         if (metaRes.status >= 200 && metaRes.status < 300) {
           persisted = true;
         } else {
+          await supabaseStorageDelete('homework-uploads', storagePath).catch(() => undefined);
           logServerEvent('warn', 'media.metadata_persist_failed', {
             requestId: params.requestId,
             mediaId: record.id,
@@ -195,13 +196,17 @@ export async function validateAndStoreHomeworkImage(params: {
   return record;
 }
 
-export async function listStudentMedia(ownerUserId: string): Promise<PrivateMediaRecord[]> {
+export async function listStudentMedia(
+  ownerUserId: string,
+  options?: { limit?: number },
+): Promise<PrivateMediaRecord[]> {
   const nowMs = Date.now();
+  const limit = Math.max(1, Math.min(options?.limit ?? 50, 500));
 
   if (isSupabaseAdminConfigured()) {
     try {
       const res = await supabaseRestFetch<SupabaseMediaEventRow[]>(
-        `learning_events?select=id,student_user_id,metadata,created_at&student_user_id=eq.${encodeURIComponent(ownerUserId)}&event_type=eq.media_homework_upload&order=created_at.desc&limit=50`,
+        `learning_events?select=id,student_user_id,metadata,created_at&student_user_id=eq.${encodeURIComponent(ownerUserId)}&event_type=eq.media_homework_upload&order=created_at.desc&limit=${limit}`,
         { method: 'GET', useServiceRole: true },
       );
 

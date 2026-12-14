@@ -228,7 +228,10 @@ export function resolveUserSchoolId(session: SessionPayload): string {
   return schoolId;
 }
 
-export async function resolveSchoolIdForSession(session: SessionPayload): Promise<string> {
+export async function resolveSchoolIdForSession(
+  session: SessionPayload,
+  options?: { allowUnverified?: boolean },
+): Promise<string> {
   if (isSupabaseAdminConfigured()) {
     const res = await supabaseRestFetch<Array<{ school_id: string }>>(
       `school_members?select=school_id&user_id=eq.${encodeURIComponent(session.userId)}&active=eq.true&limit=1`,
@@ -238,6 +241,15 @@ export async function resolveSchoolIdForSession(session: SessionPayload): Promis
     if (!schoolId) {
       throw new ForbiddenError('Your account is not linked to a verified school tenant.');
     }
+    if (!options?.allowUnverified) {
+      const schoolRes = await supabaseRestFetch<Array<{ verified: boolean }>>(
+        `schools?select=verified&id=eq.${encodeURIComponent(schoolId)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      if (schoolRes.data && schoolRes.data[0] && schoolRes.data[0].verified === false) {
+        throw new ForbiddenError('School tenant is awaiting Super Admin verification.');
+      }
+    }
     return schoolId;
   }
   return resolveUserSchoolId(session);
@@ -245,8 +257,8 @@ export async function resolveSchoolIdForSession(session: SessionPayload): Promis
 
 export async function getSchoolDashboard(session: SessionPayload, requestId: string) {
   if (isSupabaseAdminConfigured()) {
-    const schoolId = await resolveSchoolIdForSession(session);
-    const [schoolRes, membersRes, classesRes, syllabusRes] = await Promise.all([
+    const schoolId = await resolveSchoolIdForSession(session, { allowUnverified: true });
+    const [schoolRes, membersRes, classesRes, syllabusRes, settingsReportsRes] = await Promise.all([
       supabaseRestFetch<Array<{ id: string; name: string; code: string; verified: boolean }>>(
         `schools?select=id,name,code,verified&id=eq.${encodeURIComponent(schoolId)}`,
         { method: 'GET', useServiceRole: true },
@@ -267,13 +279,36 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
         `source_documents?select=id,class_level,subject_name,workflow_status&school_id=eq.${encodeURIComponent(schoolId)}`,
         { method: 'GET', useServiceRole: true },
       ),
+      supabaseRestFetch<
+        Array<{ payload?: { kind?: string; settings?: SchoolSettingsRecord } }>
+      >(
+        `reports?select=payload&scope=eq.school&school_id=eq.${encodeURIComponent(schoolId)}&order=created_at.desc&limit=50`,
+        { method: 'GET', useServiceRole: true },
+      ),
     ]);
 
     const schoolRow = schoolRes.data?.[0];
     if (!schoolRow) throw new NotFoundError('School not found.');
     const memberRows = membersRes.data ?? [];
+    const memberUserIds = Array.from(new Set(memberRows.map((m) => m.user_id)));
+    const profileMap = new Map<string, { fullName: string; email: string }>();
+    if (memberUserIds.length > 0) {
+      const profilesRes = await supabaseRestFetch<
+        Array<{ id: string; full_name: string; email: string }>
+      >(
+        `profiles?select=id,full_name,email&id=in.(${memberUserIds.map((id) => encodeURIComponent(id)).join(',')})`,
+        { method: 'GET', useServiceRole: true },
+      );
+      for (const p of profilesRes.data ?? []) {
+        profileMap.set(p.id, { fullName: p.full_name, email: p.email });
+      }
+    }
+
     const teacherCount = memberRows.filter((m) => m.member_role === 'teacher').length;
     const studentCount = memberRows.filter((m) => m.member_role === 'student').length;
+    const savedSettings = (settingsReportsRes.data ?? []).find(
+      (r) => r.payload?.kind === 'school_settings' && r.payload.settings,
+    )?.payload?.settings;
 
     return {
       school: {
@@ -309,17 +344,20 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
           ? 'School Approved'
           : 'Review Required') as SchoolSyllabusItem['status'],
       })),
-      members: memberRows.map((m): SchoolRosterMember => ({
-        id: m.id,
-        schoolId,
-        role: m.member_role,
-        name: m.user_id,
-        email: '',
-        verified: m.active,
-        assignedClass: undefined,
-        subject: undefined,
-      })),
-      settings: {
+      members: memberRows.map((m): SchoolRosterMember => {
+        const prof = profileMap.get(m.user_id);
+        return {
+          id: m.id,
+          schoolId,
+          role: m.member_role,
+          name: prof?.fullName ?? m.user_id,
+          email: prof?.email ?? '',
+          verified: m.active,
+          assignedClass: undefined,
+          subject: undefined,
+        };
+      }),
+      settings: savedSettings ?? {
         schoolId,
         academicYear: '2026-27',
         allowSchoolSyllabus: true,
@@ -460,11 +498,14 @@ export async function approveSchoolSyllabus(
     if (row.school_id !== schoolId) {
       throw new ForbiddenError('Access denied: syllabus belongs to another school tenant.');
     }
-    await supabaseRestFetch(`source_documents?id=eq.${encodeURIComponent(syllabusId)}`, {
+    const patchRes = await supabaseRestFetch(`source_documents?id=eq.${encodeURIComponent(syllabusId)}`, {
       method: 'PATCH',
       useServiceRole: true,
-      body: { workflow_status: 'approved' },
+      body: { workflow_status: 'published' },
     });
+    if (patchRes.status >= 400) {
+      throw new ForbiddenError('Unable to approve school syllabus.');
+    }
     return {
       id: row.id,
       schoolId,
@@ -615,91 +656,118 @@ export async function manageSchoolMember(
       { method: 'GET', useServiceRole: true },
     );
     const matchedProfile = profileRes.data?.[0];
-
-    if (matchedProfile) {
-      const existingMemberRes = await supabaseRestFetch<
-        Array<{ id: string; school_id: string; member_role: string; active: boolean }>
-      >(
-        `school_members?select=id,school_id,member_role,active&user_id=eq.${encodeURIComponent(matchedProfile.id)}&limit=1`,
-        { method: 'GET', useServiceRole: true },
-      );
-      const existingMember = existingMemberRes.data?.[0];
-      if (existingMember && existingMember.school_id !== schoolId) {
-        throw new ForbiddenError('Cannot modify a member belonging to another school tenant.');
-      }
-
-      if (existingMember) {
-        if (input.action === 'verify_teacher') {
-          await supabaseRestFetch(
-            `school_members?id=eq.${encodeURIComponent(existingMember.id)}`,
-            {
-              method: 'PATCH',
-              useServiceRole: true,
-              body: { active: true },
-            },
-          );
-        }
-        return {
-          id: existingMember.id,
-          schoolId,
-          role,
-          name: matchedProfile.full_name || input.memberName.trim(),
-          email: normalizedEmail,
-          verified: input.action === 'verify_teacher' ? true : existingMember.active,
-          assignedClass: input.className,
-          subject: input.subject,
-        };
-      }
-
-      const memberId = randomUUID();
-      await supabaseRestFetch('school_members?on_conflict=school_id,user_id,member_role', {
-        method: 'POST',
-        useServiceRole: true,
-        prefer: 'resolution=merge-duplicates',
-        body: {
-          id: memberId,
-          school_id: schoolId,
-          user_id: matchedProfile.id,
-          member_role: role,
-          active: input.action === 'verify_teacher' || input.action === 'add_student',
-        },
-      });
-      return {
-        id: memberId,
-        schoolId,
-        role,
-        name: matchedProfile.full_name || input.memberName.trim(),
-        email: normalizedEmail,
-        verified: input.action === 'verify_teacher' || input.action === 'add_student',
-        assignedClass: input.className,
-        subject: input.subject,
-      };
+    if (!matchedProfile) {
+      throw new NotFoundError('No registered account found with that email address.');
     }
 
-    await supabaseRestFetch('audit_logs', {
-      method: 'POST',
-      useServiceRole: true,
-      body: {
-        actor_user_id: session.userId,
-        action: `school.member.${input.action}`,
-        resource_type: 'school_member',
-        resource_id: schoolId,
-        metadata: {
-          memberName: input.memberName.trim(),
-          memberEmail: normalizedEmail,
-          className: input.className,
-          subject: input.subject,
+    const existingMemberRes = await supabaseRestFetch<
+      Array<{ id: string; school_id: string; member_role: string; active: boolean }>
+    >(
+      `school_members?select=id,school_id,member_role,active&user_id=eq.${encodeURIComponent(matchedProfile.id)}&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    );
+    const existingMember = existingMemberRes.data?.[0];
+    if (existingMember && existingMember.school_id !== schoolId) {
+      throw new ForbiddenError('Cannot modify a member belonging to another school tenant.');
+    }
+
+    let memberId = existingMember?.id;
+    let verified = existingMember?.active ?? false;
+    if (existingMember) {
+      if (input.action === 'verify_teacher' && !existingMember.active) {
+        const patchRes = await supabaseRestFetch(
+          `school_members?id=eq.${encodeURIComponent(existingMember.id)}`,
+          {
+            method: 'PATCH',
+            useServiceRole: true,
+            body: { active: true },
+          },
+        );
+        if (patchRes.status >= 400) {
+          throw new ForbiddenError('Unable to verify teacher membership.');
+        }
+        verified = true;
+      }
+    } else {
+      memberId = randomUUID();
+      verified = input.action === 'verify_teacher' || input.action === 'add_student';
+      const insertMemberRes = await supabaseRestFetch(
+        'school_members?on_conflict=school_id,user_id,member_role',
+        {
+          method: 'POST',
+          useServiceRole: true,
+          prefer: 'resolution=merge-duplicates',
+          body: {
+            id: memberId,
+            school_id: schoolId,
+            user_id: matchedProfile.id,
+            member_role: role,
+            active: verified,
+          },
         },
-      },
-    }).catch(() => undefined);
+      );
+      if (insertMemberRes.status >= 400) {
+        throw new ForbiddenError('Unable to add school member.');
+      }
+    }
+
+    if ((input.action === 'assign_class' || input.action === 'add_student') && input.className) {
+      const classMatch = input.className.trim().match(/(\d{1,2}|UKG)\s*([A-Za-z]*)/i);
+      const classLevel = (classMatch?.[1]?.toUpperCase() || '8') as ClassLevel;
+      const sectionName = (classMatch?.[2] || 'A').toUpperCase();
+      const classRes = await supabaseRestFetch<Array<{ id: string }>>(
+        `school_classes?select=id&school_id=eq.${encodeURIComponent(schoolId)}&class_level=eq.${encodeURIComponent(classLevel)}&section_name=eq.${encodeURIComponent(sectionName)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      );
+      let classId = classRes.data?.[0]?.id;
+      if (!classId) {
+        classId = randomUUID();
+        await supabaseRestFetch('school_classes', {
+          method: 'POST',
+          useServiceRole: true,
+          body: {
+            id: classId,
+            school_id: schoolId,
+            academic_year: '2026-27',
+            class_level: classLevel,
+            section_name: sectionName,
+          },
+        });
+      }
+      if (input.action === 'assign_class') {
+        await supabaseRestFetch('teacher_assignments', {
+          method: 'POST',
+          useServiceRole: true,
+          body: {
+            school_id: schoolId,
+            teacher_user_id: matchedProfile.id,
+            class_id: classId,
+            subject_name: input.subject?.trim() || 'General',
+          },
+        });
+      } else {
+        await supabaseRestFetch('student_enrollments?on_conflict=school_id,student_user_id,academic_year', {
+          method: 'POST',
+          useServiceRole: true,
+          prefer: 'resolution=merge-duplicates',
+          body: {
+            school_id: schoolId,
+            student_user_id: matchedProfile.id,
+            class_id: classId,
+            academic_year: '2026-27',
+            active: true,
+          },
+        });
+      }
+    }
 
     return {
-      id: `mem-${randomUUID().slice(0, 8)}`,
+      id: memberId ?? randomUUID(),
       schoolId,
       role,
-      name: input.memberName.trim(),
+      name: matchedProfile.full_name || input.memberName.trim(),
       email: normalizedEmail,
-      verified: input.action === 'verify_teacher' || input.action === 'add_student',
+      verified,
       assignedClass: input.className,
       subject: input.subject,
     };

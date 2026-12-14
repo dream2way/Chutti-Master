@@ -195,6 +195,12 @@ async function getOrCreateProfileForSessionUser(session: SessionPayload): Promis
   return created;
 }
 
+export interface PendingParentLink {
+  parentUserId: string;
+  parentName: string;
+  parentEmail?: string;
+}
+
 export async function getStudentProfileForViewer(
   targetStudentId: string,
   viewer: SessionPayload,
@@ -203,6 +209,7 @@ export async function getStudentProfileForViewer(
   profile: StudentProfileRecord;
   pendingRequests: ProfileChangeRequestRecord[];
   history: ProfileHistoryEntry[];
+  pendingParentLinks?: PendingParentLink[];
 }> {
   const isOwner = viewer.userId === targetStudentId;
   const isAdmin = viewer.roles.includes('super_admin');
@@ -222,7 +229,7 @@ export async function getStudentProfileForViewer(
       }
     }
 
-    const [profileRes, spRes, prefRes, reqRes] = await Promise.all([
+    const [profileRes, spRes, prefRes, reqRes, parentLinksRes] = await Promise.all([
       supabaseRestFetch<Array<{ id: string; full_name: string; email: string }>>(
         `profiles?select=id,full_name,email&id=eq.${encodeURIComponent(targetStudentId)}`,
         { method: 'GET', useServiceRole: true },
@@ -268,11 +275,22 @@ export async function getStudentProfileForViewer(
         `student_profile_change_requests?select=*&student_user_id=eq.${encodeURIComponent(targetStudentId)}&order=created_at.desc`,
         { method: 'GET', useServiceRole: true },
       ),
+      supabaseRestFetch<Array<{ parent_user_id: string; verified: boolean }>>(
+        `parent_child_links?select=parent_user_id,verified&student_user_id=eq.${encodeURIComponent(targetStudentId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
     ]);
+
+    if (profileRes.status === 400) {
+      throw new BadRequestError('Invalid student identifier.');
+    }
 
     const baseUser = profileRes.data?.[0];
     const sp = spRes.data?.[0];
     const pref = prefRes.data?.[0];
+    if (!baseUser && !sp && !isOwner) {
+      throw new NotFoundError('Student profile not found.');
+    }
     if (!sp && getServerEnv().nodeEnv !== 'production') {
       seedLocalProfiles();
       const localSeed = localProfiles.get(targetStudentId);
@@ -285,6 +303,33 @@ export async function getStudentProfileForViewer(
       }
     }
     const fullName = baseUser?.full_name ?? viewer.fullName;
+
+    const rawParentLinks = Array.isArray(parentLinksRes.data)
+      ? parentLinksRes.data.filter((l) => typeof l.parent_user_id === 'string' && l.parent_user_id)
+      : [];
+    const parentIds = Array.from(new Set(rawParentLinks.map((l) => l.parent_user_id)));
+    const parentNameMap = new Map<string, { fullName: string; email?: string }>();
+    if (parentIds.length > 0) {
+      const parentProfilesRes = await supabaseRestFetch<
+        Array<{ id: string; full_name: string; email?: string }>
+      >(
+        `profiles?select=id,full_name,email&id=in.(${parentIds.map((id) => encodeURIComponent(id)).join(',')})`,
+        { method: 'GET', useServiceRole: true },
+      );
+      for (const pp of parentProfilesRes.data ?? []) {
+        parentNameMap.set(pp.id, { fullName: pp.full_name, email: pp.email });
+      }
+    }
+    const verifiedParentNames = rawParentLinks
+      .filter((l) => l.verified)
+      .map((l) => parentNameMap.get(l.parent_user_id)?.fullName ?? 'Verified Guardian');
+    const pendingParentLinks: PendingParentLink[] = rawParentLinks
+      .filter((l) => !l.verified)
+      .map((l) => ({
+        parentUserId: l.parent_user_id,
+        parentName: parentNameMap.get(l.parent_user_id)?.fullName ?? 'Parent / Guardian',
+        parentEmail: parentNameMap.get(l.parent_user_id)?.email,
+      }));
 
     const profile: StudentProfileRecord = {
       userId: targetStudentId,
@@ -303,7 +348,7 @@ export async function getStudentProfileForViewer(
         reduceAnimations: pref?.reduce_animations ?? false,
         preferredExplanationLanguage: pref?.preferred_explanation_language ?? 'Tamil + English',
       },
-      verifiedParentNames: [],
+      verifiedParentNames,
     };
 
     const requests: ProfileChangeRequestRecord[] = (reqRes.data ?? []).map((r) => {
@@ -325,10 +370,25 @@ export async function getStudentProfileForViewer(
       };
     });
 
+    const history: ProfileHistoryEntry[] = requests
+      .filter((r) => r.status !== 'pending')
+      .map((r) => ({
+        id: r.id,
+        studentUserId: r.studentUserId,
+        summary: `${r.status === 'approved' ? 'Approved' : 'Rejected'} change: ${Object.entries(
+          r.requestedChanges,
+        )
+          .map(([k, v]) => `${k}=${String(v)}`)
+          .join(', ') || 'curriculum update'}`,
+        changedBy: r.reviewedBy ? 'Parent / Guardian' : 'System',
+        createdAt: r.reviewedAt ?? r.createdAt,
+      }));
+
     return {
       profile,
       pendingRequests: requests.filter((r) => r.status === 'pending'),
-      history: [],
+      history,
+      pendingParentLinks,
     };
   }
 
@@ -358,6 +418,12 @@ export async function getStudentProfileForViewer(
       (r) => r.studentUserId === targetStudentId && r.status === 'pending',
     ),
     history: localProfileHistory.filter((h) => h.studentUserId === targetStudentId),
+    pendingParentLinks: localParentLinks
+      .filter((l) => l.studentUserId === targetStudentId && !l.verified)
+      .map((l) => ({
+        parentUserId: l.parentUserId,
+        parentName: l.parentName,
+      })),
   };
 }
 
@@ -372,7 +438,7 @@ export async function updateStudentPreferences(
   }
 
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('learning_preferences?on_conflict=student_user_id', {
+    const prefRes = await supabaseRestFetch('learning_preferences?on_conflict=student_user_id', {
       method: 'POST',
       useServiceRole: true,
       prefer: 'resolution=merge-duplicates',
@@ -385,6 +451,9 @@ export async function updateStudentPreferences(
         preferred_explanation_language: preferences.preferredExplanationLanguage,
       },
     });
+    if (prefRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to save learning preferences.');
+    }
     await supabaseRestFetch('audit_logs', {
       method: 'POST',
       useServiceRole: true,
@@ -395,7 +464,7 @@ export async function updateStudentPreferences(
         resource_id: studentUserId,
         metadata: preferences,
       },
-    });
+    }).catch(() => undefined);
     return preferences;
   }
 
@@ -448,7 +517,7 @@ export async function submitProfileChangeRequest(
     }
 
     const id = randomUUID();
-    await supabaseRestFetch('student_profile_change_requests', {
+    const insertReqRes = await supabaseRestFetch('student_profile_change_requests', {
       method: 'POST',
       useServiceRole: true,
       body: {
@@ -459,6 +528,9 @@ export async function submitProfileChangeRequest(
         status: 'pending',
       },
     });
+    if (insertReqRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to submit profile change request.');
+    }
     await supabaseRestFetch('audit_logs', {
       method: 'POST',
       useServiceRole: true,
@@ -469,7 +541,7 @@ export async function submitProfileChangeRequest(
         resource_id: id,
         metadata: requestedChanges,
       },
-    });
+    }).catch(() => undefined);
 
     return {
       id,
@@ -603,7 +675,15 @@ export async function linkChildForParent(
       throw new NotFoundError('No student account found with that email address.');
     }
 
-    await supabaseRestFetch('parent_child_links?on_conflict=parent_user_id,student_user_id', {
+    const roleRes = await supabaseRestFetch<Array<{ role: string }>>(
+      `user_roles?select=role&user_id=eq.${encodeURIComponent(student.id)}&role=eq.student&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    );
+    if (!Array.isArray(roleRes.data) || roleRes.data.length === 0) {
+      throw new BadRequestError('Target account is not registered as a student.');
+    }
+
+    const linkInsertRes = await supabaseRestFetch('parent_child_links?on_conflict=parent_user_id,student_user_id', {
       method: 'POST',
       useServiceRole: true,
       prefer: 'resolution=ignore-duplicates',
@@ -613,6 +693,9 @@ export async function linkChildForParent(
         verified: false,
       },
     });
+    if (linkInsertRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to create parent-child link request.');
+    }
     return { linked: true, studentName: student.full_name, verified: false };
   }
 
@@ -632,20 +715,68 @@ export async function linkChildForParent(
       parentUserId: parentSession.userId,
       parentName: parentSession.fullName,
       studentUserId: target.userId,
-      verified: true,
+      verified: false,
     });
-    if (!target.verifiedParentNames.includes(parentSession.fullName)) {
-      target.verifiedParentNames.push(parentSession.fullName);
-    }
   }
 
-  logServerEvent('info', 'parent.child_linked', {
+  logServerEvent('info', 'parent.child_link_requested', {
     requestId,
     parentUserId: parentSession.userId,
     studentUserId: target.userId,
   });
 
-  return { linked: true, studentName: target.fullName, verified: true };
+  return { linked: true, studentName: target.fullName, verified: existing?.verified ?? false };
+}
+
+export async function verifyLinkedParentForStudent(
+  actor: SessionPayload,
+  input: { parentUserId: string; studentUserId?: string },
+  requestId: string,
+): Promise<{ verified: boolean; parentUserId: string; studentUserId: string }> {
+  const isAdmin = actor.roles.includes('super_admin');
+  const studentUserId = input.studentUserId ?? actor.userId;
+  if (!isAdmin && (!actor.roles.includes('student') || actor.userId !== studentUserId)) {
+    throw new ForbiddenError('Only the student or a Super Admin can verify a guardian link.');
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    const patchRes = await supabaseRestFetch<Array<{ id: string }>>(
+      `parent_child_links?parent_user_id=eq.${encodeURIComponent(input.parentUserId)}&student_user_id=eq.${encodeURIComponent(studentUserId)}`,
+      {
+        method: 'PATCH',
+        useServiceRole: true,
+        prefer: 'return=representation',
+        body: { verified: true },
+      },
+    );
+    if (patchRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to verify guardian link.');
+    }
+    if (!Array.isArray(patchRes.data) || patchRes.data.length === 0) {
+      throw new NotFoundError('Pending guardian link not found.');
+    }
+    return { verified: true, parentUserId: input.parentUserId, studentUserId };
+  }
+
+  assertLocalModeAllowed();
+  seedLocalProfiles();
+  const link = localParentLinks.find(
+    (l) => l.parentUserId === input.parentUserId && l.studentUserId === studentUserId,
+  );
+  if (!link) {
+    throw new NotFoundError('Pending guardian link not found.');
+  }
+  link.verified = true;
+  const studentProfile = localProfiles.get(studentUserId);
+  if (studentProfile && !studentProfile.verifiedParentNames.includes(link.parentName)) {
+    studentProfile.verifiedParentNames.push(link.parentName);
+  }
+  logServerEvent('info', 'parent.child_verified', {
+    requestId,
+    parentUserId: input.parentUserId,
+    studentUserId,
+  });
+  return { verified: true, parentUserId: input.parentUserId, studentUserId };
 }
 
 export async function reviewProfileChangeRequest(
@@ -689,11 +820,12 @@ export async function reviewProfileChangeRequest(
     }
 
     const now = new Date().toISOString();
-    await supabaseRestFetch(
-      `student_profile_change_requests?id=eq.${encodeURIComponent(changeRequestId)}`,
+    const patchRes = await supabaseRestFetch<Array<{ id: string }>>(
+      `student_profile_change_requests?id=eq.${encodeURIComponent(changeRequestId)}&status=eq.pending`,
       {
         method: 'PATCH',
         useServiceRole: true,
+        prefer: 'return=representation',
         body: {
           status: decision,
           reviewed_by: parentSession.userId,
@@ -701,6 +833,17 @@ export async function reviewProfileChangeRequest(
         },
       },
     );
+    if (patchRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to update profile change request.');
+    }
+    if (!Array.isArray(patchRes.data) || patchRes.data.length === 0) {
+      throw new BadRequestError('This request has already been reviewed.');
+    }
+
+    const rawChanges = (record.requested_changes ?? {}) as ProfileChangeRequestRecord['requestedChanges'] & {
+      reason?: string;
+    };
+    const { reason, ...cleanChanges } = rawChanges;
 
     if (decision === 'approved') {
       const existingSpRes = await supabaseRestFetch<
@@ -710,23 +853,26 @@ export async function reviewProfileChangeRequest(
         { method: 'GET', useServiceRole: true },
       );
       const existingSp = existingSpRes.data?.[0];
+      const nextClassLevel = cleanChanges.classLevel ?? existingSp?.class_level ?? '8';
+      const isHigherSecondary = nextClassLevel === '11' || nextClassLevel === '12';
       const updates: Record<string, unknown> = {
         user_id: record.student_user_id,
-        board_code: record.requested_changes.boardCode ?? existingSp?.board_code ?? 'TN_STATE',
-        academic_year: record.requested_changes.academicYear ?? existingSp?.academic_year ?? '2026-27',
-        class_level: record.requested_changes.classLevel ?? existingSp?.class_level ?? '8',
-        medium: record.requested_changes.medium ?? existingSp?.medium ?? 'english',
-        ...(record.requested_changes.subjectGroup
-          ? { subject_group: record.requested_changes.subjectGroup }
-          : {}),
+        board_code: cleanChanges.boardCode ?? existingSp?.board_code ?? 'TN_STATE',
+        academic_year: cleanChanges.academicYear ?? existingSp?.academic_year ?? '2026-27',
+        class_level: nextClassLevel,
+        medium: cleanChanges.medium ?? existingSp?.medium ?? 'english',
+        subject_group: isHigherSecondary ? (cleanChanges.subjectGroup ?? null) : null,
       };
 
-      await supabaseRestFetch('student_profiles?on_conflict=user_id', {
+      const upsertRes = await supabaseRestFetch('student_profiles?on_conflict=user_id', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=merge-duplicates',
         body: updates,
       });
+      if (upsertRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to apply approved student profile changes.');
+      }
     }
 
     await supabaseRestFetch('audit_logs', {
@@ -737,16 +883,22 @@ export async function reviewProfileChangeRequest(
         action: `parent.profile_change.${decision}`,
         resource_type: 'student_profile_change_requests',
         resource_id: changeRequestId,
-        metadata: { studentUserId: record.student_user_id, changes: record.requested_changes },
+        metadata: { studentUserId: record.student_user_id, changes: cleanChanges },
       },
-    });
+    }).catch(() => undefined);
+
+    const studentProfRes = await supabaseRestFetch<Array<{ full_name: string }>>(
+      `profiles?select=full_name&id=eq.${encodeURIComponent(record.student_user_id)}&limit=1`,
+      { method: 'GET', useServiceRole: true },
+    );
 
     return {
       id: record.id,
       studentUserId: record.student_user_id,
-      studentName: 'Student',
+      studentName: studentProfRes.data?.[0]?.full_name ?? 'Student',
       requestedBy: record.requested_by,
-      requestedChanges: record.requested_changes,
+      requestedChanges: cleanChanges,
+      reason: typeof reason === 'string' ? reason : undefined,
       status: decision,
       reviewedBy: parentSession.userId,
       reviewedAt: now,
@@ -848,6 +1000,18 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
             { id: 'ukg-m1', number: 1, title: 'Counting 1–20 & Shapes', topics: ['Circle, square, triangle', 'Counting objects'], completed: true },
           ],
         },
+        {
+          id: 'ukg-env',
+          name: 'Environmental Awareness',
+          icon: '🌿',
+          chaptersTotal: 3,
+          chaptersCompleted: 0,
+          progressPercent: 0,
+          medium: profile.medium,
+          chapters: [
+            { id: 'ukg-ev1', number: 1, title: 'Animals, Plants & Everyday Surroundings', topics: ['Home, nature & good habits'], completed: false },
+          ],
+        },
       ],
     };
   }
@@ -898,23 +1062,28 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
         chapters,
       };
     }
+    const subjectSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const unitTitles = [
+      `Class ${profile.classLevel} ${name} — Unit 1`,
+      `Class ${profile.classLevel} ${name} — Unit 2`,
+      `Class ${profile.classLevel} ${name} — Unit 3`,
+      `Class ${profile.classLevel} ${name} — Unit 4`,
+    ];
     return {
-      id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-cls-${profile.classLevel}`,
+      id: `${subjectSlug}-cls-${profile.classLevel}`,
       name,
       icon: SUBJECT_ICONS[name] ?? '📘',
-      chaptersTotal: existing?.chaptersTotal ?? 6,
+      chaptersTotal: unitTitles.length,
       chaptersCompleted: 0,
       progressPercent: 0,
       medium: subjectMedium,
-      chapters: existing?.chapters ?? [
-        {
-          id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-c1`,
-          number: 1,
-          title: `Class ${profile.classLevel} ${name} — Unit 1`,
-          topics: ['Core concepts from syllabus'],
-          completed: false,
-        },
-      ],
+      chapters: unitTitles.map((title, idx) => ({
+        id: `${subjectSlug}-cls-${profile.classLevel}-c${idx + 1}`,
+        number: idx + 1,
+        title,
+        topics: [`Class ${profile.classLevel} ${name} Unit ${idx + 1} concepts`],
+        completed: false,
+      })),
     };
   });
 
@@ -964,7 +1133,7 @@ export async function updateStudentDateOfBirth(
     );
     const existingSp = existingSpRes.data?.[0];
     if (existingSp) {
-      await supabaseRestFetch(
+      const patchRes = await supabaseRestFetch(
         `student_profiles?user_id=eq.${encodeURIComponent(studentUserId)}`,
         {
           method: 'PATCH',
@@ -972,8 +1141,11 @@ export async function updateStudentDateOfBirth(
           body: { date_of_birth: dateOfBirth },
         },
       );
+      if (patchRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to update student date of birth.');
+      }
     } else {
-      await supabaseRestFetch('student_profiles?on_conflict=user_id', {
+      const insertRes = await supabaseRestFetch('student_profiles?on_conflict=user_id', {
         method: 'POST',
         useServiceRole: true,
         prefer: 'resolution=merge-duplicates',
@@ -986,6 +1158,9 @@ export async function updateStudentDateOfBirth(
           medium: 'english',
         },
       });
+      if (insertRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to save student date of birth.');
+      }
     }
     await supabaseRestFetch('audit_logs', {
       method: 'POST',
@@ -997,7 +1172,7 @@ export async function updateStudentDateOfBirth(
         resource_id: studentUserId,
         metadata: { dateOfBirth },
       },
-    });
+    }).catch(() => undefined);
     return { dateOfBirth };
   }
 

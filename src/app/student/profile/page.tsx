@@ -29,11 +29,19 @@ interface ProfileHistoryItem {
   createdAt: string;
 }
 
+interface PendingParentLinkItem {
+  parentUserId: string;
+  parentName: string;
+  parentEmail?: string;
+}
+
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<StudentProfileRecord | null>(null);
   const [pendingRequests, setPendingRequests] = useState<ProfileChangeRequestRecord[]>([]);
   const [history, setHistory] = useState<ProfileHistoryItem[]>([]);
+  const [pendingParents, setPendingParents] = useState<PendingParentLinkItem[]>([]);
+  const [verifyingParentId, setVerifyingParentId] = useState<string | null>(null);
 
   const [preferSimpleExplanations, setPreferSimpleExplanations] = useState(true);
   const [slowLearningMode, setSlowLearningMode] = useState(false);
@@ -69,6 +77,7 @@ export default function ProfilePage() {
           profile: StudentProfileRecord;
           pendingRequests: ProfileChangeRequestRecord[];
           history: ProfileHistoryItem[];
+          pendingParentLinks?: PendingParentLinkItem[];
         };
         error?: { message?: string };
       };
@@ -77,6 +86,7 @@ export default function ProfilePage() {
         setProfile(p);
         setPendingRequests(json.data.pendingRequests);
         setHistory(json.data.history);
+        setPendingParents(json.data.pendingParentLinks ?? []);
         setPreferSimpleExplanations(p.preferences.preferSimpleExplanations);
         setSlowLearningMode(p.preferences.slowLearningMode);
         setEnableReminders(p.preferences.enableReminders);
@@ -226,7 +236,12 @@ export default function ProfilePage() {
         title="My Profile &amp; Preferences"
         description="View your enrolled curriculum details and customize how your AI Personal Teacher explains lessons."
         action={
-          <Button size="sm" variant="secondary" onClick={() => setChangeModalOpen(true)} disabled={loading}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => setChangeModalOpen(true)}
+            disabled={loading || !profile}
+          >
             Request class / medium change
           </Button>
         }
@@ -241,8 +256,17 @@ export default function ProfilePage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="space-y-5">
           <Panel title="Student curriculum profile">
-            {loading || !profile ? (
+            {loading ? (
               <p className="text-xs text-[var(--muted)]">Loading student profile...</p>
+            ) : !profile ? (
+              <div className="space-y-3">
+                <p className="text-xs text-[var(--muted)]">
+                  Unable to load your student profile right now.
+                </p>
+                <Button size="sm" variant="secondary" onClick={() => void loadProfile()}>
+                  Retry
+                </Button>
+              </div>
             ) : (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -302,6 +326,53 @@ export default function ProfilePage() {
                   Changing board, class, medium, or Class 11–12 subject group requires verified parent/guardian
                   approval and preserves profile-change history.
                 </Alert>
+                {pendingParents.length > 0 ? (
+                  <div className="mt-4 rounded-xl border border-[var(--line)] p-3">
+                    <div className="text-xs font-bold">Pending guardian link verification</div>
+                    <ul className="mt-2 space-y-2">
+                      {pendingParents.map((parent) => (
+                        <li key={parent.parentUserId} className="flex items-center justify-between gap-2 text-xs">
+                          <span>
+                            {parent.parentName}
+                            {parent.parentEmail ? ` (${parent.parentEmail})` : ''}
+                          </span>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            disabled={verifyingParentId === parent.parentUserId}
+                            onClick={async () => {
+                              setVerifyingParentId(parent.parentUserId);
+                              setErrorNotice(null);
+                              try {
+                                const verifyRes = await fetch('/api/v1/parents/children', {
+                                  method: 'PATCH',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({ parentUserId: parent.parentUserId }),
+                                });
+                                if (!verifyRes.ok) {
+                                  const errJson = (await verifyRes.json().catch(() => null)) as {
+                                    error?: { message?: string };
+                                  } | null;
+                                  setErrorNotice(errJson?.error?.message || 'Unable to verify guardian link.');
+                                } else {
+                                  setSavedNotice(`Verified guardian link for ${parent.parentName}.`);
+                                  await loadProfile();
+                                }
+                              } catch {
+                                setErrorNotice('Network error while verifying guardian link.');
+                              } finally {
+                                setVerifyingParentId(null);
+                              }
+                            }}
+                          >
+                            {verifyingParentId === parent.parentUserId ? 'Verifying...' : 'Verify guardian'}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </>
             )}
           </Panel>
@@ -395,7 +466,7 @@ export default function ProfilePage() {
 
             <ThemePreferenceControl />
 
-            <Button type="submit" disabled={savingPrefs || loading}>
+            <Button type="submit" disabled={savingPrefs || loading || !profile}>
               {savingPrefs ? 'Saving...' : 'Save preferences'}
             </Button>
           </form>
@@ -419,13 +490,25 @@ export default function ProfilePage() {
                 size="sm"
                 variant="secondary"
                 onClick={async () => {
-                  const res = await fetch('/api/v1/account/data', {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ confirmed: true, reason: 'student_profile_purge' }),
-                  });
-                  if (res.ok) {
-                    setSavedNotice('AI conversation history and uploaded media metadata deleted.');
+                  setErrorNotice(null);
+                  setSavedNotice(null);
+                  try {
+                    const res = await fetch('/api/v1/account/data', {
+                      method: 'DELETE',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ confirmed: true, reason: 'student_profile_purge' }),
+                    });
+                    const json = (await res.json().catch(() => null)) as {
+                      ok?: boolean;
+                      error?: { message?: string };
+                    } | null;
+                    if (res.ok && json?.ok) {
+                      setSavedNotice('AI conversation history and uploaded media metadata deleted.');
+                    } else {
+                      setErrorNotice(json?.error?.message || 'Unable to delete AI chat & media history.');
+                    }
+                  } catch {
+                    setErrorNotice('Network error while deleting AI chat & media history.');
                   }
                 }}
               >

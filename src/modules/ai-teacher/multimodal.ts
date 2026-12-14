@@ -179,6 +179,7 @@ export async function solveHomeworkPhoto(
   if (!stepByStepExplanation && isOpenAiConfigured()) {
     try {
       const env = getServerEnv();
+      const gradeLabel = profile.classLevel === 'UKG' ? 'UKG' : `Class ${profile.classLevel}`;
       const dataUri = input.base64Data.startsWith('data:')
         ? input.base64Data
         : `data:${input.mimeType};base64,${input.base64Data}`;
@@ -191,11 +192,11 @@ export async function solveHomeworkPhoto(
         },
         body: JSON.stringify({
           model: 'gpt-4o-mini',
-          max_tokens: 450,
+          max_tokens: 900,
           messages: [
             {
               role: 'system',
-              content: `You are Chutti Master AI helping a Class ${profile.classLevel} (${profile.medium} medium) student with a homework photo in ${input.subject}. Extract the question and explain step by step using hint-first encouragement. Do not fabricate textbook citations.`,
+              content: `You are Chutti Master AI helping a ${gradeLabel} (${profile.medium} medium) student with a homework photo in ${input.subject}. Only answer if the question fits ${gradeLabel} ${input.subject}; otherwise politely refuse as outside ${gradeLabel} studies. Extract the question and explain step by step using hint-first encouragement. Do not fabricate textbook citations.`,
             },
             {
               role: 'user',
@@ -222,6 +223,13 @@ export async function solveHomeworkPhoto(
       }
     } catch {
       // Fallback safely below
+    }
+  }
+
+  if (stepByStepExplanation && !input.promptNote?.trim()) {
+    const firstLine = stepByStepExplanation.split('\n')[0]?.trim() ?? '';
+    if (firstLine.length > 6 && firstLine.length <= 180) {
+      extractedQuestion = firstLine;
     }
   }
 
@@ -602,6 +610,7 @@ export async function listEnglishPracticeHistory(
         reason: error instanceof Error ? error.message : 'unknown',
       });
     }
+    assertLocalDevDatabaseFallback('English practice history');
   } else {
     assertLocalDevDatabaseFallback('English practice history');
   }

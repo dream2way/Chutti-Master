@@ -121,11 +121,17 @@ export default function PracticeExamsPage() {
 
   useEffect(() => {
     if (!attempt || result) return;
+    let autoSubmitted = false;
     const interval = setInterval(() => {
       const left = Math.max(0, Math.floor((attempt.expiresAtMs - Date.now()) / 1000));
       setRemainingSeconds(left);
+      if (left === 0 && !autoSubmitted) {
+        autoSubmitted = true;
+        void handleSubmit();
+      }
     }, 1000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attempt, result]);
 
   async function startExam(examId: string) {
@@ -505,8 +511,20 @@ export default function PracticeExamsPage() {
                         <span className="font-bold">
                           {item.finalScore ?? item.objectiveScore} / {item.totalMaxScore} marks
                         </span>
-                        <Badge tone={item.status === 'graded' ? 'success' : 'warning'}>
-                          {item.status === 'graded' ? 'Graded' : 'Awaiting teacher review'}
+                        <Badge
+                          tone={
+                            item.status === 'graded'
+                              ? 'success'
+                              : item.status === 'expired'
+                                ? 'danger'
+                                : 'warning'
+                          }
+                        >
+                          {item.status === 'graded'
+                            ? 'Graded'
+                            : item.status === 'expired'
+                              ? 'Expired'
+                              : 'Awaiting teacher review'}
                         </Badge>
                       </div>
                     </div>

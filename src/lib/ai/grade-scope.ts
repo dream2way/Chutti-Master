@@ -22,7 +22,7 @@ const UKG_SUBJECT_ALIASES = [
 ] as const;
 
 const CLASS_TOKEN_REGEX =
-  /\b(?:class|grade|std|standard)\s*(ukg|lkg|[1-9]|1[0-2])\b|\b(1[0-2]|[1-9])(?:st|nd|rd|th)\s*(?:class|grade|std|standard)\b|\b(plus\s*one|plus\s*two|\+1|\+2)\b/i;
+  /\b(?:class|grade|std|standard)\s*(ukg|lkg|[1-9]|1[0-2])\b|\b(1[0-2]|[1-9])(?:st|nd|rd|th)\s*(?:class|grade|std|standard)\b|(?:^|[\s,(])(plus\s*one|plus\s*two|\+1|\+2)\b/i;
 
 const COMPETITIVE_OR_COLLEGE_REGEX =
   /\b(jee|neet|upsc|ias|ips|gate|cat\s+exam|gmat|gre|ielts|toefl|sat\s+exam|mbbs|b\.?tech|b\.?sc|m\.?sc|phd|college\s+level|university\s+level|postgraduate|undergraduate)\b/i;

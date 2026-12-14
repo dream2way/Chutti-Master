@@ -73,9 +73,19 @@ export const GET = withApiHandler(async (request, { requestId }) => {
       : allRecords;
 
     if (chapterFilter !== null) {
-      const chapterMatches = pool.filter((r) => r.chapterNumber === chapterFilter);
-      if (chapterMatches.length > 0) {
-        pool = chapterMatches;
+      if (matchedSubjectName === 'Social Science') {
+        const rangeBySection: Record<number, [number, number]> = {
+          1: [1, 10],
+          2: [11, 17],
+          3: [18, 22],
+          4: [23, 27],
+        };
+        const range = rangeBySection[chapterFilter];
+        pool = range
+          ? pool.filter((r) => r.chapterNumber >= range[0] && r.chapterNumber <= range[1])
+          : pool.filter((r) => r.chapterNumber === chapterFilter);
+      } else {
+        pool = pool.filter((r) => r.chapterNumber === chapterFilter);
       }
     }
 
@@ -117,18 +127,36 @@ export const GET = withApiHandler(async (request, { requestId }) => {
     }));
   } else {
     const targetSubject = matchedSubjectName || eligible.subjects[0]?.name || 'Mathematics';
+    const chapterHint =
+      chapterFilter !== null
+        ? eligible.subjects
+            .find((s) => s.name === targetSubject)
+            ?.chapters.find((c) => c.number === chapterFilter)?.title ?? `Unit ${chapterFilter}`
+        : '';
     const { chunks } = await retrievePermittedChunks({
       boardCode: profile.boardCode,
       academicYear: profile.academicYear,
       classLevel: profile.classLevel,
       medium: profile.medium,
       subject: targetSubject,
-      question: query || targetSubject || 'lesson',
+      question: [query, chapterHint].filter(Boolean).join(' ') || targetSubject || 'lesson',
     });
 
-    concepts = chunks.map((chunk) => ({
+    const filteredChunks =
+      chapterFilter !== null
+        ? chunks.filter(
+            (chunk) =>
+              chunk.chapterTitle.toLowerCase().includes(`unit ${chapterFilter}`) ||
+              chunk.chapterTitle.toLowerCase().includes(`chapter ${chapterFilter}`) ||
+              (chapterHint &&
+                chunk.chapterTitle.toLowerCase().includes(chapterHint.toLowerCase().slice(0, 12))),
+          )
+        : chunks;
+    const activeChunks = filteredChunks.length > 0 ? filteredChunks : chunks;
+
+    concepts = activeChunks.map((chunk, idx) => ({
       conceptSlug: chunk.id,
-      chapterNumber: 1,
+      chapterNumber: chapterFilter ?? idx + 1,
       chapterTitleTa: chunk.chapterTitle,
       chapterTitleEn: chunk.chapterTitle,
       conceptTitleTa: chunk.chapterTitle,
