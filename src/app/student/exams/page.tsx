@@ -15,6 +15,7 @@ interface ExamSummary {
   id: string;
   examKind: 'daily_quiz' | 'weekly_test' | 'monthly_test' | 'model_exam';
   title: string;
+  classLevel?: string;
   subject: string;
   durationMinutes: number;
   questionCount: number;
@@ -68,6 +69,8 @@ export default function PracticeExamsPage() {
   const [result, setResult] = useState<SubmissionSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState<string>('All');
+  const [selectedKind, setSelectedKind] = useState<string>('all');
 
   async function loadExams() {
     setLoading(true);
@@ -185,6 +188,18 @@ export default function PracticeExamsPage() {
 
   const minutesLeft = Math.floor(remainingSeconds / 60);
   const secondsPart = String(remainingSeconds % 60).padStart(2, '0');
+  const subjectOptions = ['All', ...Array.from(new Set(exams.map((e) => e.subject)))];
+  const kindOptions = [
+    { id: 'all', label: 'All Types' },
+    { id: 'daily_quiz', label: 'Daily Quiz' },
+    { id: 'weekly_test', label: 'Weekly Test' },
+    { id: 'model_exam', label: 'Model Exam' },
+  ];
+  const filteredExams = exams.filter(
+    (exam) =>
+      (selectedSubject === 'All' || exam.subject === selectedSubject) &&
+      (selectedKind === 'all' || exam.examKind === selectedKind),
+  );
 
   return (
     <div>
@@ -233,6 +248,12 @@ export default function PracticeExamsPage() {
                         {m.chapterTitle} · {m.learningObjective}
                       </div>
                       <p className="mt-1 text-[var(--muted)]">{m.explanation}</p>
+                      <Link
+                        href={`/student/ai-teacher?subject=${encodeURIComponent(attempt.exam.subject)}&chapter=${encodeURIComponent(m.chapterTitle)}`}
+                        className="mt-2 inline-flex text-[11px] font-bold text-[var(--blue)] hover:underline"
+                      >
+                        Revise with AI Teacher →
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -359,36 +380,79 @@ export default function PracticeExamsPage() {
           </div>
         </Panel>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {loading ? (
-            <Panel>
-              <p className="text-xs text-[var(--muted)]">Loading assessments...</p>
-            </Panel>
-          ) : (
-            exams.map((exam) => (
-              <Panel key={exam.id} className="flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge tone="info">{exam.examKind.replace('_', ' ')}</Badge>
-                    <span className="text-xs font-semibold text-[var(--muted)]">
-                      {exam.durationMinutes} min
-                    </span>
-                  </div>
-                  <h2 className="mt-3 text-base font-bold">{exam.title}</h2>
-                  <p className="mt-1 text-xs text-[var(--muted)]">
-                    {exam.subject} · {exam.questionCount} questions · {exam.totalMarks} marks
-                  </p>
-                </div>
-                <Button
-                  className="mt-4 w-full"
-                  onClick={() => void startExam(exam.id)}
-                  disabled={busy}
-                >
-                  <Play size={14} aria-hidden="true" /> Start timed attempt
-                </Button>
+        <div>
+          {!loading && exams.length > 0 ? (
+            <div className="mb-5 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                {subjectOptions.map((subj) => (
+                  <button
+                    key={subj}
+                    type="button"
+                    onClick={() => setSelectedSubject(subj)}
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                      selectedSubject === subj
+                        ? 'border-[var(--blue)] bg-[var(--blue)] text-white'
+                        : 'border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--fg)]'
+                    }`}
+                  >
+                    {subj}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {kindOptions.map((k) => (
+                  <button
+                    key={k.id}
+                    type="button"
+                    onClick={() => setSelectedKind(k.id)}
+                    className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                      selectedKind === k.id
+                        ? 'border-[var(--blue)] bg-[var(--blue-soft)] text-[var(--blue)]'
+                        : 'border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)]'
+                    }`}
+                  >
+                    {k.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {loading ? (
+              <Panel>
+                <p className="text-xs text-[var(--muted)]">Loading assessments...</p>
               </Panel>
-            ))
-          )}
+            ) : (
+              filteredExams.map((exam) => (
+                <Panel key={exam.id} className="flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge tone="info">{exam.examKind.replace('_', ' ')}</Badge>
+                        {exam.classLevel ? (
+                          <Badge tone="neutral">Class {exam.classLevel}</Badge>
+                        ) : null}
+                      </div>
+                      <span className="text-xs font-semibold text-[var(--muted)]">
+                        {exam.durationMinutes} min
+                      </span>
+                    </div>
+                    <h2 className="mt-3 text-base font-bold">{exam.title}</h2>
+                    <p className="mt-1 text-xs text-[var(--muted)]">
+                      {exam.subject} · {exam.questionCount} questions · {exam.totalMarks} marks
+                    </p>
+                  </div>
+                  <Button
+                    className="mt-4 w-full"
+                    onClick={() => void startExam(exam.id)}
+                    disabled={busy}
+                  >
+                    <Play size={14} aria-hidden="true" /> Start timed attempt
+                  </Button>
+                </Panel>
+              ))
+            )}
+          </div>
         </div>
       )}
     </div>

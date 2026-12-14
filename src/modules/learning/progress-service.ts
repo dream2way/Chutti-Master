@@ -1,6 +1,10 @@
 import type { SessionPayload } from '@/lib/auth/session';
 import { isSupabaseAdminConfigured } from '@/config/env';
 import {
+  ensureSupabaseUserProfile,
+  resetVerifiedSupabaseProfiles,
+} from '@/lib/database/ensure-profile';
+import {
   assertLocalDevDatabaseFallback,
   supabaseRestFetch,
 } from '@/lib/database/supabase';
@@ -68,18 +72,48 @@ export async function getStudentProgressSnapshot(
   if (!isSupabaseAdminConfigured()) {
     assertLocalDevDatabaseFallback('Learning progress');
   }
-  const completedSet = ensureSeededProgress(targetStudentId);
+  const completedSet = new Set(ensureSeededProgress(targetStudentId));
+  let examSubmissionsCount = 0;
+  let conversationCount = 0;
+
   if (isSupabaseAdminConfigured()) {
-    const res = await supabaseRestFetch<Array<{ chapter_id: string; progress_percent: number }>>(
-      `lesson_progress?select=chapter_id,progress_percent&student_user_id=eq.${encodeURIComponent(targetStudentId)}`,
-      { method: 'GET', useServiceRole: true },
-    );
-    if (Array.isArray(res.data)) {
-      for (const row of res.data) {
-        if (row.progress_percent >= 100) {
-          completedSet.add(row.chapter_id);
+    try {
+      const [eventsRes, convsRes] = await Promise.all([
+        supabaseRestFetch<
+          Array<{
+            event_type: string;
+            metadata?: { chapterId?: unknown; completed?: unknown };
+            created_at?: string;
+          }>
+        >(
+          `learning_events?select=event_type,metadata,created_at&student_user_id=eq.${encodeURIComponent(targetStudentId)}&order=created_at.asc&limit=500`,
+          { method: 'GET', useServiceRole: true },
+        ),
+        supabaseRestFetch<Array<{ id: string }>>(
+          `conversations?select=id&student_user_id=eq.${encodeURIComponent(targetStudentId)}&limit=200`,
+          { method: 'GET', useServiceRole: true },
+        ),
+      ]);
+
+      if (Array.isArray(eventsRes.data)) {
+        for (const ev of eventsRes.data) {
+          if (ev.event_type === 'chapter_progress' && typeof ev.metadata?.chapterId === 'string') {
+            if (ev.metadata.completed === true) {
+              completedSet.add(ev.metadata.chapterId);
+            } else if (ev.metadata.completed === false) {
+              completedSet.delete(ev.metadata.chapterId);
+            }
+          } else if (ev.event_type === 'exam_submitted') {
+            examSubmissionsCount += 1;
+          }
         }
       }
+
+      if (Array.isArray(convsRes.data)) {
+        conversationCount = convsRes.data.length;
+      }
+    } catch {
+      // Fall back to local progress state if query fails in non-production
     }
   }
   const profileData = await getStudentProfileForViewer(targetStudentId, viewer, requestId);
@@ -111,7 +145,10 @@ export async function getStudentProgressSnapshot(
     }));
 
   const lessonsCompletedCount = subjects.reduce((sum, s) => sum + s.chaptersCompleted, 0);
-  const practiceSessionsCount = practiceSessionsByStudent.get(targetStudentId) ?? 16;
+  const practiceSessionsCount =
+    (practiceSessionsByStudent.get(targetStudentId) ?? 16) +
+    examSubmissionsCount +
+    conversationCount;
 
   const badges = [
     {
@@ -131,6 +168,12 @@ export async function getStudentProgressSnapshot(
       title: 'Chapter Finisher',
       description: 'Completed 10+ textbook chapters across subjects',
       unlocked: lessonsCompletedCount >= 10,
+    },
+    {
+      id: 'badge-exam-challenger',
+      title: 'Exam Challenger',
+      description: 'Completed a timed practice quiz or model exam',
+      unlocked: examSubmissionsCount >= 1,
     },
   ];
 
@@ -153,15 +196,19 @@ export async function toggleLessonCompletion(
   requestId: string,
 ): Promise<StudentProgressSnapshot> {
   if (isSupabaseAdminConfigured()) {
-    await supabaseRestFetch('lesson_progress', {
+    await ensureSupabaseUserProfile(viewer, requestId);
+    await supabaseRestFetch('learning_events', {
       method: 'POST',
       useServiceRole: true,
-      prefer: 'resolution=merge-duplicates',
+      prefer: 'return=minimal',
       body: {
         student_user_id: viewer.userId,
-        chapter_id: input.chapterId,
-        progress_percent: input.completed ? 100 : 25,
-        last_studied_at: new Date().toISOString(),
+        event_type: 'chapter_progress',
+        subject_name: 'curriculum',
+        metadata: {
+          chapterId: input.chapterId,
+          completed: input.completed,
+        },
       },
     }).catch(() => undefined);
   } else {
@@ -188,4 +235,5 @@ export async function toggleLessonCompletion(
 export function resetLocalProgressState(): void {
   completedChaptersByStudent.clear();
   practiceSessionsByStudent.clear();
+  resetVerifiedSupabaseProfiles();
 }

@@ -49,6 +49,11 @@ import {
   startExamSubmission,
   submitExamAttempt,
 } from '@/modules/assessments/exam-service';
+import {
+  getStudentProgressSnapshot,
+  resetLocalProgressState,
+  toggleLessonCompletion,
+} from '@/modules/learning/progress-service';
 
 function makeSession(userId: string, roles: SessionPayload['roles']): SessionPayload {
   return {
@@ -74,6 +79,7 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
     resetLocalReportsState();
     resetLocalTeacherState();
     resetLocalExamState();
+    resetLocalProgressState();
     vi.restoreAllMocks();
   });
 
@@ -817,5 +823,101 @@ describe('Supabase REST Persistence Adapter Integration (Mocked Fetch)', () => {
     );
     expect(approvedReview.status).toBe('approved');
     expect(approvedReview.finalScore).toBe(5);
+  });
+
+  it('persists non-UUID chapter progress to learning_events and replays completion + exam badges across restarts', async () => {
+    enableSupabaseMockEnv();
+    resetLocalProgressState();
+
+    const studentId = '00000000-0000-4000-8000-000000000010';
+    const student = makeSession(studentId, ['student']);
+
+    const storedEvents: Array<{
+      id: string;
+      student_user_id: string;
+      event_type: string;
+      subject_name: string;
+      metadata: Record<string, unknown>;
+      created_at: string;
+    }> = [
+      {
+        id: 'evt-exam-seed',
+        student_user_id: studentId,
+        event_type: 'exam_submitted',
+        subject_name: 'Mathematics',
+        metadata: { examId: 'exam-c10-daily-mixed', objectiveScore: 5 },
+        created_at: new Date().toISOString(),
+      },
+    ];
+
+    globalThis.fetch = vi.fn(async (input, init) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+
+      if (url.includes('/rest/v1/profiles')) {
+        return new Response(JSON.stringify(method === 'GET' ? [{ id: studentId }] : []), {
+          status: method === 'GET' ? 200 : 201,
+        });
+      }
+      if (
+        url.includes('/rest/v1/student_profiles') ||
+        url.includes('/rest/v1/learning_preferences') ||
+        url.includes('/rest/v1/student_profile_change_requests') ||
+        url.includes('/rest/v1/conversations')
+      ) {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      if (url.includes('/rest/v1/learning_events')) {
+        if (method === 'POST' && body) {
+          storedEvents.push({
+            id: `evt-${storedEvents.length + 1}`,
+            student_user_id: String((body as { student_user_id: string }).student_user_id),
+            event_type: String((body as { event_type: string }).event_type),
+            subject_name: String((body as { subject_name?: string }).subject_name ?? 'curriculum'),
+            metadata: ((body as { metadata?: Record<string, unknown> }).metadata) ?? {},
+            created_at: new Date().toISOString(),
+          });
+          return new Response(JSON.stringify([]), { status: 201 });
+        }
+        if (method === 'GET') {
+          return new Response(
+            JSON.stringify(storedEvents.filter((e) => e.student_user_id === studentId)),
+            { status: 200 },
+          );
+        }
+      }
+
+      return new Response(JSON.stringify([]), { status: 200 });
+    }) as typeof fetch;
+
+    const afterAdd = await toggleLessonCompletion(
+      student,
+      { chapterId: 'c10-math-ch1', completed: true },
+      'req-prog-add',
+    );
+    expect(afterAdd.completedChapterIds).toContain('c10-math-ch1');
+    expect(storedEvents.some((e) => e.event_type === 'chapter_progress')).toBe(true);
+
+    // Simulate server restart by clearing in-memory cache
+    resetLocalProgressState();
+    const replayed = await getStudentProgressSnapshot(studentId, student, 'req-prog-replay');
+    expect(replayed.completedChapterIds).toContain('c10-math-ch1');
+    expect(replayed.practiceSessionsCount).toBe(17);
+    expect(replayed.badges.find((b) => b.id === 'badge-exam-challenger')?.unlocked).toBe(true);
+
+    // Toggle back to incomplete and confirm chronological replay unchecks it
+    await toggleLessonCompletion(
+      student,
+      { chapterId: 'c10-math-ch1', completed: false },
+      'req-prog-remove',
+    );
+    resetLocalProgressState();
+    const replayedRemoved = await getStudentProgressSnapshot(
+      studentId,
+      student,
+      'req-prog-replay-2',
+    );
+    expect(replayedRemoved.completedChapterIds).not.toContain('c10-math-ch1');
   });
 });

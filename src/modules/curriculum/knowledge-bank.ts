@@ -90,7 +90,7 @@ function scoreConceptMatch(
   return score;
 }
 
-function getAllBundledClass10Records(): KnowledgeConceptRecord[] {
+export function getAllBundledClass10Records(): KnowledgeConceptRecord[] {
   const maths = ((class10MathsBundle.concepts ?? []) as KnowledgeConceptRecord[]).map((c) => ({
     ...c,
     subjectName: 'Mathematics',

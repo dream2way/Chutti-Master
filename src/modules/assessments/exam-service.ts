@@ -18,6 +18,10 @@ import {
 } from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
 import { getStudentProfileForViewer } from '@/modules/users/profile-service';
+import {
+  buildGroundedExamQuestionsFromKnowledgeBank,
+  CLASS_10_EXAMS,
+} from './class10-exams';
 
 interface SupabaseReportPayloadRow<T> {
   id: string;
@@ -229,6 +233,10 @@ function seedExams(): void {
         },
       ],
     },
+    ...CLASS_10_EXAMS.map((e) => ({
+      ...e,
+      questions: e.questions.map((q) => ({ ...q })),
+    })),
   );
 
   gradingReviews.push({
@@ -349,27 +357,27 @@ export async function listExamsForViewer(session: SessionPayload, requestId: str
   }
 
   const { profile } = await getStudentProfileForViewer(session.userId, session, requestId);
-  return papers
-    .filter(
-      (e) =>
-        e.status === 'published' &&
-        e.boardCode === profile.boardCode &&
-        (e.classLevel === profile.classLevel || e.classLevel === '8'),
-    )
-    .map((e) => ({
-      id: e.id,
-      examKind: e.examKind,
-      title: e.title,
-      boardCode: e.boardCode,
-      classLevel: e.classLevel,
-      medium: e.medium,
-      subject: e.subject,
-      durationMinutes: e.durationMinutes,
-      status: e.status,
-      aiGenerated: e.aiGenerated,
-      questionCount: e.questions.length,
-      totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
-    }));
+  const published = papers.filter(
+    (e) => e.status === 'published' && e.boardCode === profile.boardCode,
+  );
+  const exactGrade = published.filter((e) => e.classLevel === profile.classLevel);
+  const visible =
+    exactGrade.length > 0 ? exactGrade : published.filter((e) => e.classLevel === '8');
+
+  return visible.map((e) => ({
+    id: e.id,
+    examKind: e.examKind,
+    title: e.title,
+    boardCode: e.boardCode,
+    classLevel: e.classLevel,
+    medium: e.medium,
+    subject: e.subject,
+    durationMinutes: e.durationMinutes,
+    status: e.status,
+    aiGenerated: e.aiGenerated,
+    questionCount: e.questions.length,
+    totalMarks: e.questions.reduce((acc, q) => acc + q.marks, 0),
+  }));
 }
 
 export async function generateExamPaperDraft(
@@ -387,6 +395,13 @@ export async function generateExamPaperDraft(
   seedExams();
 
   const id = randomUUID();
+  const groundedQuestions = buildGroundedExamQuestionsFromKnowledgeBank({
+    classLevel: input.classLevel,
+    subject: input.subject,
+    examKind: input.examKind,
+    examId: id,
+  });
+
   const paper: ExamPaper = {
     id,
     examKind: input.examKind,
@@ -398,7 +413,7 @@ export async function generateExamPaperDraft(
     durationMinutes: input.durationMinutes,
     status: 'pending_teacher_approval',
     aiGenerated: true,
-    questions: [
+    questions: groundedQuestions ?? [
       {
         id: `${id}-q1`,
         questionType: 'mcq',
