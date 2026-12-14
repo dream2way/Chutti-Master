@@ -58,6 +58,25 @@ interface ChatEntry extends TutorMessage {
   visualDiagramHint?: string;
   spokenSummary?: string;
   outOfGradeScope?: boolean;
+  awaitingExplanationPrompt?: boolean;
+  highlightedAnswers?: string[];
+}
+
+function renderHighlightedText(content: string) {
+  const parts = content.split(/(==[^=\n]{1,160}==)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('==') && part.endsWith('==') && part.length > 4) {
+      return (
+        <mark
+          key={idx}
+          className="rounded-md bg-amber-200/90 px-1.5 py-0.5 font-extrabold text-slate-900 dark:bg-amber-400/25 dark:text-amber-200"
+        >
+          {part.slice(2, -2)}
+        </mark>
+      );
+    }
+    return part;
+  });
 }
 
 interface EligibleSubjectOption {
@@ -131,11 +150,11 @@ export default function AITeacherPage() {
     {
       id: 'welcome',
       role: 'bot',
-      text: 'Welcome! Your AI Teacher teaches strictly from your logged-in grade syllabus. Ask questions by typing, voice microphone, or homework photo.',
+      text: 'Welcome! Ask any question from your grade syllabus — I will give you the direct answer first and ask if you need a step-by-step explanation.',
       spokenSummary:
-        'Welcome! Your AI Teacher teaches strictly from your logged-in grade syllabus. Ask questions by typing or speaking.',
+        'Welcome! Ask any question from your grade syllabus. I will give you the answer first and ask if you need an explanation.',
       tamilPart:
-        'வணக்கம்! 😊 உங்கள் வகுப்புப் பாடத்திட்டத்திற்குள் உள்ள சந்தேகங்களைத் தமிழிலோ ஆங்கிலத்திலோ பேசியோ தட்டச்சு செய்தோ கேட்கலாம்.',
+        'வணக்கம்! 😊 உங்கள் வகுப்புப் பாடத்திட்டத்தில் உள்ள கேள்விகளைக் கேளுங்கள் — முதலில் நேரடி விடையைச் சொல்லி, விளக்கம் தேவையா என்று கேட்பேன்.',
     },
   ]);
 
@@ -514,12 +533,12 @@ export default function AITeacherPage() {
     recognition.start();
   }
 
-  async function submitQuestion() {
+  async function sendTeacherQuestion(rawQuestion: string, restoreOnError = true) {
     if (sending || !isStudentAuthenticated) return;
     stopVoiceRecognition();
 
     const parsed = aiPromptSchema.safeParse({
-      question,
+      question: rawQuestion,
       mode,
       subject,
       chapter: activeChapter ?? undefined,
@@ -538,7 +557,9 @@ export default function AITeacherPage() {
       text: submittedText,
     };
     setMessages((prev) => [...prev, userMessage]);
-    setQuestion('');
+    if (restoreOnError) {
+      setQuestion('');
+    }
     setSending(true);
 
     try {
@@ -557,13 +578,15 @@ export default function AITeacherPage() {
           citations: SourceCitation[];
           evidenceNote?: string;
           outOfGradeScope?: boolean;
+          awaitingExplanationPrompt?: boolean;
+          highlightedAnswers?: string[];
         };
         error?: { message?: string };
       };
 
       if (!res.ok || !json.ok || !json.data) {
         setError(json.error?.message || 'Unable to get a response from AI Teacher.');
-        setQuestion(submittedText);
+        if (restoreOnError) setQuestion(submittedText);
         setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
         setSending(false);
         return;
@@ -582,6 +605,8 @@ export default function AITeacherPage() {
           citations: json.data!.citations,
           evidenceNote: json.data!.evidenceNote,
           outOfGradeScope: json.data!.outOfGradeScope,
+          awaitingExplanationPrompt: json.data!.awaitingExplanationPrompt,
+          highlightedAnswers: json.data!.highlightedAnswers,
         },
       ]);
 
@@ -590,11 +615,15 @@ export default function AITeacherPage() {
       }
     } catch {
       setError('Network error while contacting AI Teacher.');
-      setQuestion(submittedText);
+      if (restoreOnError) setQuestion(submittedText);
       setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
     } finally {
       setSending(false);
     }
+  }
+
+  async function submitQuestion() {
+    await sendTeacherQuestion(question, true);
   }
 
   async function submitVoiceTurn(event: FormEvent<HTMLFormElement>) {
@@ -920,13 +949,28 @@ export default function AITeacherPage() {
                           : 'self-start bg-[var(--blue-soft)] text-[var(--text)]'
                     }`}
                   >
+                    {msg.highlightedAnswers && msg.highlightedAnswers.length > 0 ? (
+                      <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-300/70 bg-amber-100/70 px-2.5 py-1.5 text-xs dark:border-amber-500/40 dark:bg-amber-500/15">
+                        <span className="font-bold text-amber-900 dark:text-amber-200">
+                          ⭐ Key Answer:
+                        </span>
+                        {msg.highlightedAnswers.map((ans) => (
+                          <span
+                            key={ans}
+                            className="rounded-md bg-amber-200 px-2 py-0.5 font-extrabold text-slate-950 dark:bg-amber-400/30 dark:text-amber-100"
+                          >
+                            {ans}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                     {msg.tamilPart ? (
                       <p lang="ta" className="mb-1.5 whitespace-pre-line font-medium">
-                        {msg.tamilPart}
+                        {renderHighlightedText(msg.tamilPart)}
                       </p>
                     ) : null}
                     {msg.text && msg.text !== msg.tamilPart ? (
-                      <p className="whitespace-pre-line">{msg.text}</p>
+                      <p className="whitespace-pre-line">{renderHighlightedText(msg.text)}</p>
                     ) : null}
                     {msg.visualDiagramHint ? (
                       <p className="mt-2 rounded-xl bg-[var(--surface)] px-3 py-2 text-xs text-[var(--muted)]">
@@ -950,6 +994,16 @@ export default function AITeacherPage() {
                     ) : null}
                     {msg.role === 'bot' ? (
                       <div className="mt-2 flex flex-wrap gap-2">
+                        {msg.awaitingExplanationPrompt ? (
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={sending}
+                            onClick={() => void sendTeacherQuestion('Yes, explain', false)}
+                          >
+                            <Sparkles size={13} aria-hidden="true" /> Need explanation · விளக்கம்
+                          </Button>
+                        ) : null}
                         <Button
                           size="sm"
                           variant="ghost"

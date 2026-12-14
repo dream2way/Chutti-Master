@@ -3,6 +3,7 @@ import type { ClassLevel, SourceCitation, TutorMode } from '@/types/domain';
 import type { SessionPayload } from '@/lib/auth/session';
 import { isSupabaseAdminConfigured } from '@/config/env';
 import { checkGradeAndStudyScope } from '@/lib/ai/grade-scope';
+import type { TutorResponseStyle } from '@/lib/ai/prompt-builder';
 import { generateGeminiTutorResponse } from '@/lib/ai/gemini';
 import { generateOpenAiTutorResponse } from '@/lib/ai/openai';
 import { checkStudentInputSafety } from '@/lib/ai/safety';
@@ -104,6 +105,8 @@ export interface AiTeacherReplyResult {
   evidenceNote?: string;
   safetyBlocked?: boolean;
   outOfGradeScope?: boolean;
+  awaitingExplanationPrompt?: boolean;
+  highlightedAnswers?: string[];
   provider: 'gemini' | 'openai' | 'grounded_preview';
   usage: {
     promptTokens: number;
@@ -111,8 +114,102 @@ export interface AiTeacherReplyResult {
   };
 }
 
+const FOLLOW_UP_EXPLANATION_REGEX =
+  /^(?:yes|yeah|yep|yup|ok|okay|please|sure|yes[,\s]+(?:please\s+)?explain(?:\s+(?:it|this|that|please|more|step\s*by\s*step|in\s+detail))?|explain(?:\s+(?:it|this|that|please|more|step\s*by\s*step|in\s+detail))?|need\s+(?:an?\s+)?explain(?:ation)?|i\s+need\s+(?:an?\s+)?explain(?:ation)?|give\s+(?:me\s+)?(?:the\s+)?explanation|full\s+explanation|step\s*by\s*step|why|how|tell\s+me\s+(?:why|how)|ஆமாம்|ஆம்|சரி|விளக்கம்(?:\s+வேண்டும்)?|விளக்குங்கள்|முழு\s+விளக்கம்|தெளிவாக\s+சொல்லுங்கள்|விளக்கம்\s+தேவை)[.!?\s]*$/i;
+
+export function isFollowUpExplanationRequest(question: string): boolean {
+  const trimmed = question.trim();
+  if (!trimmed || trimmed.length > 80) return false;
+  return FOLLOW_UP_EXPLANATION_REGEX.test(trimmed);
+}
+
+function extractConciseAnswer(
+  workedExample?: string | null,
+  explanation?: string | null,
+  lang: 'en' | 'ta' = 'en',
+): string {
+  if (workedExample) {
+    const answerMatch =
+      lang === 'ta'
+        ? workedExample.match(/(?:விடை|தீர்வு)\s*:\s*([^\n]+)/)
+        : workedExample.match(/(?:Answer|Solution)\s*:\s*([^\n]+)/i);
+    if (answerMatch?.[1]?.trim()) {
+      return answerMatch[1].trim().slice(0, 260);
+    }
+  }
+  const source = (explanation || workedExample || '').replace(/\s+/g, ' ').trim();
+  if (!source) return '';
+  const sentences = source.split(/(?<=[.!?।])\s+/);
+  const firstOneOrTwo = sentences.slice(0, 2).join(' ').trim();
+  return (firstOneOrTwo || source).slice(0, 260);
+}
+
+const NEED_EXPLAIN_PROMPT_EN = 'Need an explanation for this answer? (Reply "yes" or "explain")';
+const NEED_EXPLAIN_PROMPT_TA = 'இதற்கு முழு விளக்கம் தேவையா? ("ஆம்" அல்லது "விளக்கம்" எனப் பதிலளிக்கவும்)';
+
 function buildSpokenSummary(replyText: string): string {
-  return replyText.replace(/\[[^\]]+\]\s*/g, '').trim().slice(0, 2400);
+  return replyText
+    .replace(/\[[^\]]+\]\s*/g, '')
+    .replace(/==/g, '')
+    .replace(/\*\*/g, '')
+    .trim()
+    .slice(0, 2400);
+}
+
+function autoHighlightBlankAnswer(question: string, text: string): string {
+  if (!text || text.includes('==')) return text;
+  const blankMatch = question.match(/^(.*?)(?:_{2,}|\.{3,}|…+|\[\s*\])(.*)$/);
+  if (blankMatch) {
+    const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const prefixPattern = blankMatch[1].trim().split(/\s+/).filter(Boolean).slice(-4).map(escapeRe).join('\\s+');
+    const suffixPattern = blankMatch[2].trim().split(/\s+/).filter(Boolean).slice(0, 3).map(escapeRe).join('\\s+');
+    if (prefixPattern && suffixPattern) {
+      const re = new RegExp(`(${prefixPattern}\\s+)([^\\n]{1,80}?)(\\s+${suffixPattern})`, 'i');
+      if (re.test(text)) {
+        return text.replace(re, '$1==$2==$3');
+      }
+    }
+  }
+  const labelledLine = text.match(/^((?:Answer|விடை(?:\s*\([^)]+\))?)\s*:\s*)([^\n]{2,180})/m);
+  if (labelledLine) {
+    const body = labelledLine[2].trim();
+    if (body && !body.includes('==')) {
+      return text.replace(labelledLine[0], `${labelledLine[1]}==${body}==`);
+    }
+  }
+  return text;
+}
+
+function extractHighlightedAnswers(replyText: string, tamilPart?: string): string[] {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  for (const block of [tamilPart ?? '', replyText]) {
+    const matches = block.matchAll(/==([^=\n]{1,160})==/g);
+    for (const m of matches) {
+      const clean = m[1].trim();
+      const key = clean.toLowerCase();
+      if (clean && !seen.has(key)) {
+        seen.add(key);
+        found.push(clean);
+      }
+    }
+  }
+  return found.slice(0, 4);
+}
+
+function deduplicateCitations(list: SourceCitation[]): SourceCitation[] {
+  const seen = new Set<string>();
+  const out: SourceCitation[] = [];
+  for (const c of list) {
+    const key =
+      c.pageNumber !== undefined
+        ? `${c.sourceDocumentId}|p${c.pageNumber}`
+        : `${c.sourceDocumentId}|${c.chapterTitle.trim().toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(c);
+  }
+  return out;
 }
 
 export async function askAiTeacher(
@@ -132,7 +229,40 @@ export async function askAiTeacher(
   const startedAt = Date.now();
   const { profile } = await getStudentProfileForViewer(session.userId, session, requestId);
 
-  const safety = checkStudentInputSafety(input.question);
+  const isFollowUpExplain = isFollowUpExplanationRequest(input.question);
+  let effectiveQuestion = input.question;
+  let effectiveSubject = input.subject;
+  let previousAnswer: string | undefined;
+
+  if (isFollowUpExplain) {
+    const recentHistory = await listStudentConversationHistory(session.userId);
+    const targetTurn = recentHistory.find((t) => !isFollowUpExplanationRequest(t.question));
+    if (!targetTurn) {
+      const askFirstEn =
+        'Please ask your question first! I will give you the direct answer right away, and then explain step by step whenever you say "yes".';
+      const askFirstTa =
+        'முதலில் உங்கள் கேள்வியைக் கேளுங்கள்! முதலில் நேரடி விடையைச் சொல்லி, நீங்கள் "ஆம்" என்று கேட்டால் முழு விளக்கமும் தருகிறேன்.';
+      return {
+        requestId,
+        modeUsed: input.mode,
+        subject: input.subject,
+        gradeLevel: profile.classLevel,
+        replyText: askFirstEn,
+        spokenSummary: askFirstEn,
+        tamilPart:
+          profile.preferences.preferredExplanationLanguage !== 'English' ? askFirstTa : undefined,
+        citations: [],
+        awaitingExplanationPrompt: false,
+        provider: 'grounded_preview',
+        usage: { promptTokens: 0, completionTokens: 0 },
+      };
+    }
+    effectiveQuestion = targetTurn.question;
+    effectiveSubject = targetTurn.subject || input.subject;
+    previousAnswer = targetTurn.replyText;
+  }
+
+  const safety = checkStudentInputSafety(effectiveQuestion);
   if (!safety.safe) {
     logServerEvent('warn', 'ai_teacher.safety_blocked', {
       requestId,
@@ -142,7 +272,7 @@ export async function askAiTeacher(
     return {
       requestId,
       modeUsed: input.mode,
-      subject: input.subject,
+      subject: effectiveSubject,
       gradeLevel: profile.classLevel,
       replyText: safety.redirectMessage!,
       spokenSummary: buildSpokenSummary(safety.redirectMessage!),
@@ -154,8 +284,8 @@ export async function askAiTeacher(
   }
 
   const gradeScope = checkGradeAndStudyScope({
-    question: input.question,
-    subject: input.subject,
+    question: effectiveQuestion,
+    subject: effectiveSubject,
     classLevel: profile.classLevel,
     medium: profile.medium,
     subjectGroup: profile.subjectGroup,
@@ -166,14 +296,14 @@ export async function askAiTeacher(
       requestId,
       userId: session.userId,
       classLevel: profile.classLevel,
-      subject: input.subject,
+      subject: effectiveSubject,
       reason: gradeScope.reason,
     });
     const refusalText = gradeScope.refusalMessage!;
     return {
       requestId,
       modeUsed: input.mode,
-      subject: input.subject,
+      subject: effectiveSubject,
       gradeLevel: profile.classLevel,
       replyText: refusalText,
       spokenSummary: buildSpokenSummary(refusalText),
@@ -191,6 +321,10 @@ export async function askAiTeacher(
 
   const effectiveMode: TutorMode =
     profile.preferences.slowLearningMode && input.mode === 'simple' ? 'slow' : input.mode;
+  const responseStyle: TutorResponseStyle =
+    isFollowUpExplain || effectiveMode === 'hint_first' || effectiveMode === 'practice'
+      ? 'full_explanation'
+      : 'answer_first';
 
   const [{ chunks: retrievedChunks, citations: retrievedCitations }, matchedConcept] =
     await Promise.all([
@@ -199,16 +333,16 @@ export async function askAiTeacher(
         academicYear: profile.academicYear,
         classLevel: profile.classLevel,
         medium: profile.medium,
-        subject: input.subject,
-        question: input.question,
+        subject: effectiveSubject,
+        question: effectiveQuestion,
       }),
       findMatchingKnowledgeConcept({
         boardCode: profile.boardCode,
         academicYear: profile.academicYear,
         classLevel: profile.classLevel,
         medium: profile.medium,
-        subject: input.subject,
-        question: input.question,
+        subject: effectiveSubject,
+        question: effectiveQuestion,
       }),
     ]);
 
@@ -227,7 +361,7 @@ export async function askAiTeacher(
           academicYear: profile.academicYear,
           classLevel: profile.classLevel,
           medium: profile.medium,
-          subjectName: input.subject,
+          subjectName: effectiveSubject,
           content: [
             matchedConcept.concept.explanationTa,
             matchedConcept.concept.workedExampleTa,
@@ -241,21 +375,25 @@ export async function askAiTeacher(
       ]
     : retrievedChunks;
 
-  const citations =
-    retrievedCitations.length > 0
-      ? retrievedCitations
-      : matchedConcept
-        ? [
-            {
-              sourceDocumentId: matchedConcept.sourceDocumentId,
-              textbookTitle: matchedConcept.textbookTitle,
-              edition: profile.academicYear,
-              chapterTitle: matchedConcept.concept.chapterTitleTa,
-              pageNumber: matchedConcept.concept.pageStart,
-              licenceStatus: 'cleared' as const,
-            },
-          ]
-        : [];
+  const rawCitations =
+    retrievedCitations.length > 0 || matchedConcept
+      ? [
+          ...(matchedConcept
+            ? [
+                {
+                  sourceDocumentId: matchedConcept.sourceDocumentId,
+                  textbookTitle: matchedConcept.textbookTitle,
+                  edition: profile.academicYear,
+                  chapterTitle: matchedConcept.concept.chapterTitleTa,
+                  pageNumber: matchedConcept.concept.pageStart,
+                  licenceStatus: 'cleared' as const,
+                },
+              ]
+            : []),
+          ...retrievedCitations,
+        ]
+      : [];
+  const citations = deduplicateCitations(rawCitations);
 
   let replyText = '';
   let tamilPart: string | undefined;
@@ -265,17 +403,24 @@ export async function askAiTeacher(
   let modelName = 'grounded-preview';
   let estimatedCostInr = 0;
 
-  // 1. Primary AI engine: Paid Gemini Flash
+  const promptChunks =
+    responseStyle === 'answer_first'
+      ? chunks.slice(0, 2).map((c) => ({ ...c, content: c.content.slice(0, 1400) }))
+      : chunks;
+
+  // 1. Primary AI engine: Gemini Flash
   try {
     const geminiCompletion = await generateGeminiTutorResponse({
-      question: input.question,
-      subject: input.subject,
+      question: effectiveQuestion,
+      subject: effectiveSubject,
       mode: effectiveMode,
       classLevel: profile.classLevel,
       medium: profile.medium,
       preferredLanguage: profile.preferences.preferredExplanationLanguage,
       slowLearningMode: profile.preferences.slowLearningMode,
-      chunks,
+      chunks: promptChunks,
+      responseStyle,
+      previousAnswer,
     });
 
     if (geminiCompletion) {
@@ -298,14 +443,16 @@ export async function askAiTeacher(
   if (!replyText) {
     try {
       const liveCompletion = await generateOpenAiTutorResponse({
-        question: input.question,
-        subject: input.subject,
+        question: effectiveQuestion,
+        subject: effectiveSubject,
         mode: effectiveMode,
         classLevel: profile.classLevel,
         medium: profile.medium,
         preferredLanguage: profile.preferences.preferredExplanationLanguage,
         slowLearningMode: profile.preferences.slowLearningMode,
-        chunks,
+        chunks: promptChunks,
+        responseStyle,
+        previousAnswer,
       });
 
       if (liveCompletion) {
@@ -325,71 +472,110 @@ export async function askAiTeacher(
     }
   }
 
+  const wantsTamil =
+    profile.preferences.preferredExplanationLanguage !== 'English' ||
+    /[\u0B80-\u0BFF]/.test(input.question) ||
+    /[\u0B80-\u0BFF]/.test(effectiveQuestion);
+
   if (!replyText) {
     if (matchedConcept) {
       const c = matchedConcept.concept;
-      replyText = [
-        `${c.chapterTitleEn} — ${c.conceptTitleEn} (pp. ${c.pageStart}–${c.pageEnd})`,
-        c.explanationEn,
-        c.workedExampleEn,
-        c.quickCheckEn ? `Quick Check: ${c.quickCheckEn}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n\n');
+      if (responseStyle === 'answer_first') {
+        const shortEn = extractConciseAnswer(c.workedExampleEn, c.explanationEn, 'en');
+        replyText = [`Answer: ${shortEn}`, NEED_EXPLAIN_PROMPT_EN].filter(Boolean).join('\n\n');
 
-      if (profile.preferences.preferredExplanationLanguage !== 'English' || /[\u0B80-\u0BFF]/.test(input.question)) {
-        const subjectTa = TAMIL_SUBJECT_LABELS[input.subject] ?? input.subject;
-        tamilPart = [
-          `வகுப்பு ${profile.classLevel} ${subjectTa} · ${c.chapterTitleTa} — ${c.conceptTitleTa}`,
-          c.explanationTa,
-          c.workedExampleTa,
-          c.quickCheckTa ? `பயிற்சிக் கேள்வி: ${c.quickCheckTa}` : '',
+        if (wantsTamil) {
+          const shortTa = extractConciseAnswer(c.workedExampleTa, c.explanationTa, 'ta');
+          tamilPart = [`விடை: ${shortTa}`, NEED_EXPLAIN_PROMPT_TA].filter(Boolean).join('\n\n');
+        }
+      } else {
+        replyText = [
+          `${c.chapterTitleEn} — ${c.conceptTitleEn} (pp. ${c.pageStart}–${c.pageEnd})`,
+          c.explanationEn,
+          c.workedExampleEn,
+          c.quickCheckEn ? `Quick Check: ${c.quickCheckEn}` : '',
         ]
           .filter(Boolean)
           .join('\n\n');
+
+        if (wantsTamil) {
+          const subjectTa = TAMIL_SUBJECT_LABELS[effectiveSubject] ?? effectiveSubject;
+          tamilPart = [
+            `வகுப்பு ${profile.classLevel} ${subjectTa} · ${c.chapterTitleTa} — ${c.conceptTitleTa}`,
+            c.explanationTa,
+            c.workedExampleTa,
+            c.quickCheckTa ? `பயிற்சிக் கேள்வி: ${c.quickCheckTa}` : '',
+          ]
+            .filter(Boolean)
+            .join('\n\n');
+        }
       }
       provider = 'grounded_preview';
       modelName = 'chutti-knowledge-bank-v1';
     } else {
-    const modeGuidance: Record<TutorMode, string> = {
-      simple:
-        'Step 1: Identify the core concept in your question. Step 2: Connect it to a simple everyday example before solving.',
-      slow:
-        'Slow Learning Mode: Let us take one small step at a time. Read the key term first, and tell me which step feels unclear.',
-      hint_first:
-        'Hint-First Mode: Look at the relationship between the quantities given in your question before jumping to the final answer — what rule connects them?',
-      practice:
-        'Practice Ladder: Start with a 1-step Easy check, then try a Medium variation before attempting the full exercise.',
-    };
+      const modeGuidance: Record<TutorMode, string> = {
+        simple:
+          'Step 1: Identify the core concept in your question. Step 2: Connect it to a simple everyday example before solving.',
+        slow:
+          'Slow Learning Mode: Let us take one small step at a time. Read the key term first, and tell me which step feels unclear.',
+        hint_first:
+          'Hint-First Mode: Look at the relationship between the quantities given in your question before jumping to the final answer — what rule connects them?',
+        practice:
+          'Practice Ladder: Start with a 1-step Easy check, then try a Medium variation before attempting the full exercise.',
+      };
 
-    const tamilModeGuidance: Record<TutorMode, string> = {
-      simple:
-        'படி 1: உங்கள் கேள்வியின் அடிப்படைக் கருத்தை முதலில் புரிந்துகொள்ளுங்கள். படி 2: அன்றாட வாழ்க்கை உதாரணத்துடன் இணைத்து எளிமையாகத் தீர்வு காணலாம்.',
-      slow:
-        'மெதுவாகக் கற்கும் முறை: ஒவ்வொரு சிறிய படியாகப் பார்ப்போம். முதலில் முக்கியச் சொல்லைப் படியுங்கள்; எந்தப் படி புரியவில்லை என்று சொல்லுங்கள்.',
-      hint_first:
-        'குறிப்பு முறை: உடனே முழு விடையைப் பார்க்காமல், கேள்வியில் உள்ள அளவுகளுக்கு இடையிலான தொடர்பைச் சிந்தித்துப் பாருங்கள்.',
-      practice:
-        'பயிற்சி நிலை: முதலில் எளிய கேள்வியில் தொடங்கி, பிறகு நடுத்தர மற்றும் உயர் நிலைப் பயிற்சிகளுக்குச் செல்லலாம்.',
-    };
+      const tamilModeGuidance: Record<TutorMode, string> = {
+        simple:
+          'படி 1: உங்கள் கேள்வியின் அடிப்படைக் கருத்தை முதலில் புரிந்துகொள்ளுங்கள். படி 2: அன்றாட வாழ்க்கை உதாரணத்துடன் இணைத்து எளிமையாகத் தீர்வு காணலாம்.',
+        slow:
+          'மெதுவாகக் கற்கும் முறை: ஒவ்வொரு சிறிய படியாகப் பார்ப்போம். முதலில் முக்கியச் சொல்லைப் படியுங்கள்; எந்தப் படி புரியவில்லை என்று சொல்லுங்கள்.',
+        hint_first:
+          'குறிப்பு முறை: உடனே முழு விடையைப் பார்க்காமல், கேள்வியில் உள்ள அளவுகளுக்கு இடையிலான தொடர்பைச் சிந்தித்துப் பாருங்கள்.',
+        practice:
+          'பயிற்சி நிலை: முதலில் எளிய கேள்வியில் தொடங்கி, பிறகு நடுத்தர மற்றும் உயர் நிலைப் பயிற்சிகளுக்குச் செல்லலாம்.',
+      };
 
-    if (chunks.length > 0) {
-      replyText = `[Class ${profile.classLevel} · ${input.subject}] ${modeGuidance[effectiveMode]} Grounded note: ${chunks[0].content}`;
-    } else {
-      replyText = `[Class ${profile.classLevel} · ${input.subject}] ${modeGuidance[effectiveMode]} I do not yet have a published, licence-cleared textbook passage for this exact topic, so I cannot cite a textbook page for this answer.`;
+      if (chunks.length > 0) {
+        if (responseStyle === 'answer_first') {
+          const shortChunk = extractConciseAnswer(null, chunks[0].content, 'en');
+          replyText = `Answer: ${shortChunk}\n\n${NEED_EXPLAIN_PROMPT_EN}`;
+        } else {
+          replyText = `[Class ${profile.classLevel} · ${effectiveSubject}] ${modeGuidance[effectiveMode]} Grounded note: ${chunks[0].content}`;
+        }
+      } else {
+        replyText = `[Class ${profile.classLevel} · ${effectiveSubject}] ${modeGuidance[effectiveMode]} I do not yet have a published, licence-cleared textbook passage for this exact topic, so I cannot cite a textbook page for this answer.`;
+      }
+
+      if (wantsTamil) {
+        const gradeTamil = profile.classLevel === 'UKG' ? 'UKG' : `வகுப்பு ${profile.classLevel}`;
+        if (chunks.length > 0) {
+          if (responseStyle === 'answer_first') {
+            const shortChunkTa = extractConciseAnswer(null, chunks[0].content, 'ta');
+            tamilPart = `விடை (${chunks[0].chapterTitle}): ${shortChunkTa}\n\n${NEED_EXPLAIN_PROMPT_TA}`;
+          } else {
+            tamilPart = `${gradeTamil} · ${effectiveSubject} பாடம் — ${tamilModeGuidance[effectiveMode]} பாடநூல் ஆதாரம் (${chunks[0].chapterTitle}, பக்கம் ${chunks[0].pageNumber ?? 'N/A'}): ${chunks[0].content}`;
+          }
+        } else {
+          tamilPart = `${gradeTamil} · ${effectiveSubject} பாடம் — ${tamilModeGuidance[effectiveMode]} இந்தத் தலைப்புக்கு உரிமம் சரிபார்க்கப்பட்ட பாடநூல் பகுதி இன்னும் இணைக்கப்படவில்லை; உங்கள் வகுப்புப் பாடத்திட்டத்தின் அடிப்படையில் படிப்படியாகக் கற்கலாம்.`;
+        }
+      }
     }
-
-    const asksInTamil = /[\u0B80-\u0BFF]/.test(input.question);
-    if (profile.preferences.preferredExplanationLanguage !== 'English' || asksInTamil) {
-      const gradeTamil = profile.classLevel === 'UKG' ? 'UKG' : `வகுப்பு ${profile.classLevel}`;
-      const chunkTamilNote =
-        chunks.length > 0
-          ? ` பாடநூல் ஆதாரம் (${chunks[0].chapterTitle}, பக்கம் ${chunks[0].pageNumber ?? 'N/A'}): ${chunks[0].content}`
-          : ' இந்தத் தலைப்புக்கு உரிமம் சரிபார்க்கப்பட்ட பாடநூல் பகுதி இன்னும் இணைக்கப்படவில்லை; உங்கள் வகுப்புப் பாடத்திட்டத்தின் அடிப்படையில் படிப்படியாகக் கற்கலாம்.';
-      tamilPart = `${gradeTamil} · ${input.subject} பாடம் — ${tamilModeGuidance[effectiveMode]}${chunkTamilNote}`;
+  } else if (responseStyle === 'answer_first') {
+    if (!/need an? explanation|want an? explanation/i.test(replyText)) {
+      replyText = `${replyText.trim()}\n\n${NEED_EXPLAIN_PROMPT_EN}`;
     }
+    if (tamilPart && !/விளக்கம் தேவையா|விளக்கம் வேண்டுமா/.test(tamilPart)) {
+      tamilPart = `${tamilPart.trim()}\n\n${NEED_EXPLAIN_PROMPT_TA}`;
     }
   }
+
+  if (responseStyle === 'answer_first') {
+    replyText = autoHighlightBlankAnswer(effectiveQuestion, replyText);
+    if (tamilPart) {
+      tamilPart = autoHighlightBlankAnswer(effectiveQuestion, tamilPart);
+    }
+  }
+  const highlightedAnswers = extractHighlightedAnswers(replyText, tamilPart);
 
   const evidenceNote =
     citations.length > 0
@@ -402,12 +588,14 @@ export async function askAiTeacher(
     now.getTime() + DEFAULT_CHAT_RETENTION_DAYS * 24 * 60 * 60 * 1000,
   ).toISOString();
 
+  const storedQuestion = isFollowUpExplain ? `Explain: ${effectiveQuestion}` : effectiveQuestion;
+
   const turn: AiConversationTurn = {
     id: turnId,
     userId: session.userId,
-    subject: input.subject,
+    subject: effectiveSubject,
     mode: effectiveMode,
-    question: input.question,
+    question: storedQuestion,
     replyText,
     tamilPart,
     citations,
@@ -421,6 +609,7 @@ export async function askAiTeacher(
     const profileReady = await ensureSupabaseUserProfile(session, requestId);
 
     if (profileReady) {
+      let convCreated = false;
       try {
         const convRes = await supabaseRestFetch('conversations', {
           method: 'POST',
@@ -429,44 +618,14 @@ export async function askAiTeacher(
           body: {
             id: turnId,
             student_user_id: session.userId,
-            subject_name: input.subject,
+            subject_name: effectiveSubject,
             tutor_mode: effectiveMode,
-            title: input.question.slice(0, 140),
+            title: storedQuestion.slice(0, 140),
             retained_until: retainedUntil,
           },
         });
-
-        if (convRes.status >= 200 && convRes.status < 300) {
-          const msgRes = await supabaseRestFetch('messages', {
-            method: 'POST',
-            useServiceRole: true,
-            prefer: 'return=minimal',
-            body: [
-              {
-                conversation_id: turnId,
-                role: 'student',
-                content: input.question,
-                language: /[\u0B80-\u0BFF]/.test(input.question) ? 'ta' : 'en',
-              },
-              {
-                conversation_id: turnId,
-                role: 'assistant',
-                content: JSON.stringify({ replyText, tamilPart, citations }),
-                language: tamilPart ? 'ta+en' : 'en',
-              },
-            ],
-          });
-
-          if (msgRes.status >= 200 && msgRes.status < 300) {
-            conversationPersisted = true;
-          } else {
-            logServerEvent('warn', 'ai_teacher.messages_persist_failed', {
-              requestId,
-              turnId,
-              status: msgRes.status,
-            });
-          }
-        } else {
+        convCreated = convRes.status >= 200 && convRes.status < 300;
+        if (!convCreated) {
           logServerEvent('warn', 'ai_teacher.conversation_persist_failed', {
             requestId,
             turnId,
@@ -481,57 +640,101 @@ export async function askAiTeacher(
         });
       }
 
-      try {
-        const aiReqId = randomUUID();
-        const aiReqRes = await supabaseRestFetch('ai_requests', {
-          method: 'POST',
-          useServiceRole: true,
-          prefer: 'return=minimal',
-          body: {
-            id: aiReqId,
-            user_id: session.userId,
-            conversation_id: conversationPersisted ? turnId : null,
-            request_type: 'tutor_text',
-            provider,
-            model_name: modelName,
-            status: 'completed',
-            latency_ms: Date.now() - startedAt,
-          },
-        });
+      const persistMessages = async () => {
+        if (!convCreated) return;
+        try {
+          const msgRes = await supabaseRestFetch('messages', {
+            method: 'POST',
+            useServiceRole: true,
+            prefer: 'return=minimal',
+            body: [
+              {
+                conversation_id: turnId,
+                role: 'student',
+                content: storedQuestion,
+                language: /[\u0B80-\u0BFF]/.test(storedQuestion) ? 'ta' : 'en',
+              },
+              {
+                conversation_id: turnId,
+                role: 'assistant',
+                content: JSON.stringify({ replyText, tamilPart, citations }),
+                language: tamilPart ? 'ta+en' : 'en',
+              },
+            ],
+          });
+          if (msgRes.status >= 200 && msgRes.status < 300) {
+            conversationPersisted = true;
+          } else {
+            logServerEvent('warn', 'ai_teacher.messages_persist_failed', {
+              requestId,
+              turnId,
+              status: msgRes.status,
+            });
+          }
+        } catch (error) {
+          logServerEvent('warn', 'ai_teacher.conversation_persist_failed', {
+            requestId,
+            turnId,
+            message: error instanceof Error ? error.message : 'Messages persistence failed',
+          });
+        }
+      };
 
-        if (aiReqRes.status >= 200 && aiReqRes.status < 300) {
-          const usageRes = await supabaseRestFetch('ai_usage_events', {
+      const persistTelemetry = async () => {
+        try {
+          const aiReqId = randomUUID();
+          const aiReqRes = await supabaseRestFetch('ai_requests', {
             method: 'POST',
             useServiceRole: true,
             prefer: 'return=minimal',
             body: {
-              ai_request_id: aiReqId,
+              id: aiReqId,
               user_id: session.userId,
-              prompt_tokens: promptTokens,
-              completion_tokens: completionTokens,
-              estimated_cost_inr: estimatedCostInr,
+              conversation_id: convCreated ? turnId : null,
+              request_type: 'tutor_text',
+              provider,
+              model_name: modelName,
+              status: 'completed',
+              latency_ms: Date.now() - startedAt,
             },
           });
-          if (usageRes.status < 200 || usageRes.status >= 300) {
-            logServerEvent('warn', 'ai_teacher.usage_event_persist_failed', {
+
+          if (aiReqRes.status >= 200 && aiReqRes.status < 300) {
+            const usageRes = await supabaseRestFetch('ai_usage_events', {
+              method: 'POST',
+              useServiceRole: true,
+              prefer: 'return=minimal',
+              body: {
+                ai_request_id: aiReqId,
+                user_id: session.userId,
+                prompt_tokens: promptTokens,
+                completion_tokens: completionTokens,
+                estimated_cost_inr: estimatedCostInr,
+              },
+            });
+            if (usageRes.status < 200 || usageRes.status >= 300) {
+              logServerEvent('warn', 'ai_teacher.usage_event_persist_failed', {
+                requestId,
+                aiReqId,
+                status: usageRes.status,
+              });
+            }
+          } else {
+            logServerEvent('warn', 'ai_teacher.ai_request_persist_failed', {
               requestId,
               aiReqId,
-              status: usageRes.status,
+              status: aiReqRes.status,
             });
           }
-        } else {
-          logServerEvent('warn', 'ai_teacher.ai_request_persist_failed', {
+        } catch (error) {
+          logServerEvent('warn', 'ai_teacher.telemetry_persist_failed', {
             requestId,
-            aiReqId,
-            status: aiReqRes.status,
+            message: error instanceof Error ? error.message : 'Telemetry persistence failed',
           });
         }
-      } catch (error) {
-        logServerEvent('warn', 'ai_teacher.telemetry_persist_failed', {
-          requestId,
-          message: error instanceof Error ? error.message : 'Telemetry persistence failed',
-        });
-      }
+      };
+
+      await Promise.all([persistMessages(), persistTelemetry()]);
     }
   }
 
@@ -542,13 +745,15 @@ export async function askAiTeacher(
   return {
     requestId,
     modeUsed: effectiveMode,
-    subject: input.subject,
+    subject: effectiveSubject,
     gradeLevel: profile.classLevel,
     replyText,
     spokenSummary: buildSpokenSummary(replyText),
     tamilPart,
     citations,
     evidenceNote,
+    awaitingExplanationPrompt: responseStyle === 'answer_first',
+    highlightedAnswers: highlightedAnswers.length > 0 ? highlightedAnswers : undefined,
     provider,
     usage: { promptTokens, completionTokens },
   };
