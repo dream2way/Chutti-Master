@@ -23,7 +23,8 @@ import {
 import { logServerEvent } from '@/lib/security/logger';
 import { TEXTBOOK_CATALOGUE_SEED, type TextbookCatalogueRow } from './data';
 import {
-  getBundledClass1AllChunks,
+  getBundledChunksForClassLevel,
+  getBundledClasses1To7AllChunks,
   getBundledClass10AllChunks,
   isBilingualStemKnowledgeSubject,
   resetKnowledgeBankCache,
@@ -815,10 +816,8 @@ export async function retrievePermittedChunks(params: {
             embedding: computeDeterministicEmbedding(`${cleanChapterTitle} ${c.content}`),
           };
         });
-        if (candidates.length === 0 && params.classLevel === '10') {
-          candidates = getBundledClass10AllChunks();
-        } else if (candidates.length === 0 && params.classLevel === '1') {
-          candidates = getBundledClass1AllChunks();
+        if (candidates.length === 0) {
+          candidates = getBundledChunksForClassLevel(params.classLevel as ClassLevel);
         }
         supabaseChunkCache.set(cacheKey, {
           expiresAt: Date.now() + CHUNK_CACHE_TTL_MS,
@@ -826,14 +825,14 @@ export async function retrievePermittedChunks(params: {
         });
       } else if (getServerEnv().nodeEnv !== 'production') {
         seedLocalCurriculum();
-        candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClass1AllChunks()];
+        candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClasses1To7AllChunks()];
       } else {
         assertLocalDevDatabaseFallback('Curriculum chunks');
       }
     }
   } else {
     seedLocalCurriculum();
-    candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClass1AllChunks()];
+    candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClasses1To7AllChunks()];
   }
 
   const scored = candidates

@@ -1322,11 +1322,13 @@ export function buildGroundedExamQuestionsFromKnowledgeBank(input: {
   questionCount?: number;
   includeDescriptive?: boolean;
 }): ExamQuestion[] | null {
-  if (input.classLevel !== '10' && input.classLevel !== '1') {
+  if (input.classLevel === '8' && input.examKind !== 'daily_quiz') {
     return null;
   }
-
   const all = getBundledRecordsForClassLevel(input.classLevel);
+  if (all.length === 0) {
+    return null;
+  }
   const subjectPool = all.filter((c) => matchesRequestedSubject(c.subjectName, input.subject));
   if (subjectPool.length < 4) {
     return null;

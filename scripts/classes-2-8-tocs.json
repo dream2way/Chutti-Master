@@ -1,0 +1,4461 @@
+{
+  "c2-t1-ev": {
+    "key": "c2-t1-ev",
+    "class": "2",
+    "term": "Term 1",
+    "subject": "Environmental Studies",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 2nd STD (Term 1) Maths and EVS New Textbook TM 2026-2027 Download Here.pdf",
+    "tocPages": [
+      85,
+      86,
+      87,
+      88
+    ],
+    "range": [
+      87,
+      144
+    ],
+    "totalPdfPages": 144,
+    "toc": {
+      "firstLessonPdfPage": 87,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நம்மைப்பற்றி...",
+          "titleEn": "About Us...",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நம்மைச்சுற்றி...",
+          "titleEn": "Around Us...",
+          "bookStart": 103
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t2-ta": {
+    "key": "c2-t2-ta",
+    "class": "2",
+    "term": "Term 2",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "2nd-tamil-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 73,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கனவுப் பயணம்",
+          "titleEn": "Dream Journey",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "சிறிய வாத்து",
+          "titleEn": "Little Duck",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "குருவி",
+          "titleEn": "Sparrow",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "செடிகளின் கோபம்",
+          "titleEn": "Anger of Plants",
+          "bookStart": 39
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t1-en": {
+    "key": "c2-t1-en",
+    "class": "2",
+    "term": "Term 1",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "Tamil Nadu 2nd STD (Term 1) Tamil and English New Textbook 2026-2027 Download Here.pdf",
+    "tocPages": [
+      85,
+      86,
+      87,
+      88
+    ],
+    "range": [
+      87,
+      160
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 87,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எனது நாள்",
+          "titleEn": "My Day",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எனது நண்பர்கள்",
+          "titleEn": "My Friends",
+          "bookStart": 121
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t1-ma": {
+    "key": "c2-t1-ma",
+    "class": "2",
+    "term": "Term 1",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 2nd STD (Term 1) Maths and EVS New Textbook TM 2026-2027 Download Here.pdf",
+    "tocPages": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "range": [
+      8,
+      83
+    ],
+    "totalPdfPages": 144,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எனது செல்லப்பறவை",
+          "titleEn": "My Pet Bird",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எனக்குப் பிடித்த வடிவங்கள்",
+          "titleEn": "Shapes I Like",
+          "bookStart": 9
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "எனது இடம் எது?",
+          "titleEn": "Which is my place?",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அடுத்தது என்ன?",
+          "titleEn": "What comes next?",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பிடித்த விளையாட்டுகள்",
+          "titleEn": "Favorite Games",
+          "bookStart": 46
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மொத்தக் கட்டுகள்",
+          "titleEn": "Total Bundles",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "அளப்பது எப்படி?",
+          "titleEn": "How to measure?",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "மீதிக் கட்டுகள்",
+          "titleEn": "Remaining Bundles",
+          "bookStart": 65
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t2-en": {
+    "key": "c2-t2-en",
+    "class": "2",
+    "term": "Term 2",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "2nd-english-english-medium-term-2-2026.pdf",
+    "tocPages": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 71,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எனது இல்லம்",
+          "titleEn": "My Home",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நம்மைச் சுற்றியுள்ள பறவைகள்",
+          "titleEn": "Birds Around Us",
+          "bookStart": 98
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t1-ta": {
+    "key": "c2-t1-ta",
+    "class": "2",
+    "term": "Term 1",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 2nd STD (Term 1) Tamil and English New Textbook 2026-2027 Download Here.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "range": [
+      10,
+      82
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 10,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நம் நினைவில்",
+          "titleEn": "In Our Memory",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மழையே வா!",
+          "titleEn": "Come Rain!",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பொம்மை",
+          "titleEn": "Doll",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "சுள்ளெறும்பின் ஒரு நாள்...",
+          "titleEn": "A Day in the Life of an Ant...",
+          "bookStart": 40
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நானும் உதவுவேன்",
+          "titleEn": "I Will Also Help",
+          "bookStart": 52
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t2-ma": {
+    "key": "c2-t2-ma",
+    "class": "2",
+    "term": "Term 2",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "2nd-maths-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 73,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பளபளக்கும் கூழாங்கற்கள்",
+          "titleEn": "Shining Pebbles",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நிழலைப் பார்! பெயரைச் சொல்!",
+          "titleEn": "Look at the shadow! Say the name!",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மொத்தம் உள்ள வண்ண எழுதுகோல்கள்",
+          "titleEn": "Total number of crayons",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "விரைவாக எண்ணுவது எப்படி?",
+          "titleEn": "How to count quickly?",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மேலே... மேலே... கீழே... கீழே...",
+          "titleEn": "Up... Up... Down... Down...",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மீதம் உள்ள வண்ண எழுதுகோல்கள்",
+          "titleEn": "Remaining crayons",
+          "bookStart": 54
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-t2-ev": {
+    "key": "c2-t2-ev",
+    "class": "2",
+    "term": "Term 2",
+    "subject": "Environmental Studies",
+    "medium": "tamil",
+    "pdf": "2nd-environmental-science-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 52,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "தாவரங்களின் உலகம்",
+          "titleEn": "The World of Plants",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நமது உணவு",
+          "titleEn": "Our Food",
+          "bookStart": 92
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t1-ta": {
+    "key": "c3-t1-ta",
+    "class": "3",
+    "term": "Term 1",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 3rd STD (Term 1) Tamil and English New Textbook 2026-2027 Download Here.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "range": [
+      10,
+      90
+    ],
+    "totalPdfPages": 168,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நம் நினைவில்",
+          "titleEn": "In Our Memory",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "கோழி தேடும் கோலி",
+          "titleEn": "The Hen Searching for the Marble",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "மின்னி மின்னி...",
+          "titleEn": "Twinkle Twinkle...",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மீனுவின் வண்டி",
+          "titleEn": "Meenu's Bicycle",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பூங்காவில் ஒரு நாள்",
+          "titleEn": "A Day in the Park",
+          "bookStart": 57
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t1-en": {
+    "key": "c3-t1-en",
+    "class": "3",
+    "term": "Term 1",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "Tamil Nadu 3rd STD (Term 1) Tamil and English New Textbook 2026-2027 Download Here.pdf",
+    "tocPages": [
+      93,
+      94,
+      95,
+      96
+    ],
+    "range": [
+      95,
+      168
+    ],
+    "totalPdfPages": 168,
+    "toc": {
+      "firstLessonPdfPage": 95,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எனது உணர்வுகள்",
+          "titleEn": "My Feelings",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எனது அண்டை வீட்டார்",
+          "titleEn": "My Neighbours",
+          "bookStart": 129
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t1-sc": {
+    "key": "c3-t1-sc",
+    "class": "3",
+    "term": "Term 1",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 3rd STD (Term 1) Maths, Science and Social New Textbook TM 2026-2027 Download Here.pdf",
+    "tocPages": [
+      86,
+      87,
+      88,
+      89
+    ],
+    "range": [
+      88,
+      142
+    ],
+    "totalPdfPages": 184,
+    "toc": {
+      "firstLessonPdfPage": 88,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "என் பாதுகாப்பான உலகம்",
+          "titleEn": "My Safe World",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "சிறிய உயிரினங்கள்",
+          "titleEn": "Small Creatures",
+          "bookStart": 115
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t1-ss": {
+    "key": "c3-t1-ss",
+    "class": "3",
+    "term": "Term 1",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 3rd STD (Term 1) Maths, Science and Social New Textbook TM 2026-2027 Download Here.pdf",
+    "tocPages": [
+      144,
+      145,
+      146,
+      147
+    ],
+    "range": [
+      146,
+      184
+    ],
+    "totalPdfPages": 184,
+    "toc": {
+      "firstLessonPdfPage": 146,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "சுமதியும் நண்பர்களும்",
+          "titleEn": "Sumathi and Friends",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "சுமதியின் ஊரில்...",
+          "titleEn": "In Sumathi's Village...",
+          "bookStart": 156
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t1-ma": {
+    "key": "c3-t1-ma",
+    "class": "3",
+    "term": "Term 1",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "Tamil Nadu 3rd STD (Term 1) Maths, Science and Social New Textbook TM 2026-2027 Download Here.pdf",
+    "tocPages": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "range": [
+      8,
+      84
+    ],
+    "totalPdfPages": 184,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வண்ண வண்ணப் பூக்கள்",
+          "titleEn": "Colorful Flowers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பொருள்களும் வடிவங்களும்",
+          "titleEn": "Objects and Shapes",
+          "bookStart": 7
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மணிகள் எத்தனை?",
+          "titleEn": "How many beads?",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "எது? எங்கே?",
+          "titleEn": "Which? Where?",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "எனது விருப்பங்கள்",
+          "titleEn": "My Preferences",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மொத்தம் எத்தனை?",
+          "titleEn": "How many in total?",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "சரியான நீளம்...",
+          "titleEn": "Correct length...",
+          "bookStart": 59
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "மீதி எத்தனை?",
+          "titleEn": "How many remaining?",
+          "bookStart": 66
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t2-ta": {
+    "key": "c3-t2-ta",
+    "class": "3",
+    "term": "Term 2",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "3rd-tamil-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 81,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எங்கள் சுற்றுலா",
+          "titleEn": "Our Trip",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "புதிய விளையாட்டு",
+          "titleEn": "New Game",
+          "bookStart": 13
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கேட்டது என்ன? தந்தது என்ன?",
+          "titleEn": "What was heard? What was given?",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நல்லவை அறிவோம்",
+          "titleEn": "Let's know the good things",
+          "bookStart": 52
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t2-ma": {
+    "key": "c3-t2-ma",
+    "class": "3",
+    "term": "Term 2",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "3rd-maths-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 74,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எங்கள் சேமிப்பு",
+          "titleEn": "Our Savings",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அஞ்சல் உறை",
+          "titleEn": "Postal Envelope",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இப்படியும் கூட்டலாமோ!",
+          "titleEn": "Can we add like this too!",
+          "bookStart": 25
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வாழைக்கன்றுகள் எத்தனை?",
+          "titleEn": "How many banana saplings?",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "அன்றும் இன்றும்",
+          "titleEn": "Then and Now",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "இப்படியும் கழிக்கலாமோ!",
+          "titleEn": "Can we subtract like this too!",
+          "bookStart": 56
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t2-en": {
+    "key": "c3-t2-en",
+    "class": "3",
+    "term": "Term 2",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "3rd-english-english-medium-term-2-2026.pdf",
+    "tocPages": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 71,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "என் வழியில்",
+          "titleEn": "On My Way",
+          "bookStart": 75
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நம்மைச் சுற்றியுள்ள மரங்கள்",
+          "titleEn": "Trees Around Us",
+          "bookStart": 106
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t1-ta": {
+    "key": "c4-t1-ta",
+    "class": "4",
+    "term": "Term 1",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "4th_Tamil & English Term 1_Text.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "range": [
+      9,
+      80
+    ],
+    "totalPdfPages": 152,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அன்னைத் தமிழே!",
+          "titleEn": "Mother Tamil!",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பனைமரச் சிறப்பு",
+          "titleEn": "Specialty of the Palm Tree",
+          "bookStart": 6
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஏழு இறக்கைக் குருவியும் தெனாலிராமனும்",
+          "titleEn": "The Seven-Winged Sparrow and Tenali Raman",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "முளைப்பாரி - பாடல்",
+          "titleEn": "Mulaippari - Song",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பண்படுத்தும் பழமொழிகள்",
+          "titleEn": "Refining Proverbs",
+          "bookStart": 29
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "முயல் அரசன்",
+          "titleEn": "The Rabbit King",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "வெற்றி வேற்கை",
+          "titleEn": "Vetri Verkai",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "விடியும் வேளை",
+          "titleEn": "The Dawn",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "கரிகாலன் கட்டிய கல்லணை",
+          "titleEn": "Kallanai Dam Built by Karikalan",
+          "bookStart": 59
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t2-ss": {
+    "key": "c3-t2-ss",
+    "class": "3",
+    "term": "Term 2",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "3rd-social-science-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 45,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கதை சொல்லும் பெட்டி",
+          "titleEn": "Storytelling Box",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பயணங்களின் பாதை",
+          "titleEn": "The Path of Journeys",
+          "bookStart": 145
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-t2-sc": {
+    "key": "c3-t2-sc",
+    "class": "3",
+    "term": "Term 2",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "3rd-science-tamil-medium-term-2-2026.pdf",
+    "tocPages": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 61,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நம்மைச் சுற்றியுள்ள தாவரங்கள்",
+          "titleEn": "Plants around us",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நாம் உண்ணும் உணவு",
+          "titleEn": "Food we eat",
+          "bookStart": 99
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t1-en": {
+    "key": "c4-t1-en",
+    "class": "4",
+    "term": "Term 1",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "4th_Tamil & English Term 1_Text.pdf",
+    "tocPages": [
+      82,
+      83,
+      84,
+      85,
+      86
+    ],
+    "range": [
+      85,
+      151
+    ],
+    "totalPdfPages": 152,
+    "toc": {
+      "firstLessonPdfPage": 85,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "ரோபோக்களுடன் ஒரு உலகம்",
+          "titleEn": "A World with Robots",
+          "bookStart": 75
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எனது பொழுதுபோக்குகள்",
+          "titleEn": "My Hobbies",
+          "bookStart": 97
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஒரு பயணத்திற்கான நேரம்",
+          "titleEn": "Time for a Journey",
+          "bookStart": 119
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t1-sc": {
+    "key": "c4-t1-sc",
+    "class": "4",
+    "term": "Term 1",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "4th_Maths, Science & Social Science_TM_Term 1_Text.pdf",
+    "tocPages": [
+      84,
+      85,
+      86
+    ],
+    "range": [
+      84,
+      126
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 86,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எனது உடல்",
+          "titleEn": "My Body",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பருப்பொருள் மற்றும் பொருள்கள்",
+          "titleEn": "Matter and Materials",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "வேலை மற்றும் ஆற்றல்",
+          "titleEn": "Work and Energy",
+          "bookStart": 103
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அன்றாட வாழ்வில் அறிவியல்",
+          "titleEn": "Science in Everyday Life",
+          "bookStart": 113
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t1-ma": {
+    "key": "c4-t1-ma",
+    "class": "4",
+    "term": "Term 1",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "4th_Maths, Science & Social Science_TM_Term 1_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "range": [
+      5,
+      83
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அமைப்புகள்",
+          "titleEn": "Patterns",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நேரம்",
+          "titleEn": "Time",
+          "bookStart": 62
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 72
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t1-ss": {
+    "key": "c4-t1-ss",
+    "class": "4",
+    "term": "Term 1",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "4th_Maths, Science & Social Science_TM_Term 1_Text.pdf",
+    "tocPages": [
+      127,
+      128,
+      129,
+      130
+    ],
+    "range": [
+      129,
+      160
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 129,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "ஆற்றங்கரை அரசுகள்",
+          "titleEn": "Kingdoms of Rivers",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "ஐவகை நில அமைப்பு",
+          "titleEn": "Five Landscapes",
+          "bookStart": 135
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நகராட்சி மற்றும் மாநகராட்சி",
+          "titleEn": "Municipality and Corporation",
+          "bookStart": 147
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t2-ta": {
+    "key": "c4-t2-ta",
+    "class": "4",
+    "term": "Term 2",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "4th-tamil-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "totalPdfPages": 42,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "காவல்காரர்",
+          "titleEn": "The Watchman",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "யானையும் பானையும்",
+          "titleEn": "The Elephant and the Pot",
+          "bookStart": 5
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பனிமலைப் பயணம்",
+          "titleEn": "Journey to the Snowy Mountain",
+          "bookStart": 9
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "உள்ளங்கையில் ஓர் உலகம்",
+          "titleEn": "A World in the Palm",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "எழில் கொஞ்சும் அருவி",
+          "titleEn": "Beautiful Waterfall",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "அன்பின் வழி",
+          "titleEn": "The Path of Love",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "நன்னெறி",
+          "titleEn": "Good Morals",
+          "bookStart": 27
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t2-en": {
+    "key": "c4-t2-en",
+    "class": "4",
+    "term": "Term 2",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "4th-english-english-medium-term-2-2025.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 53,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அன்பு",
+          "titleEn": "Affection",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "சேமிப்பு",
+          "titleEn": "Savings",
+          "bookStart": 57
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t2-sc": {
+    "key": "c4-t2-sc",
+    "class": "4",
+    "term": "Term 2",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "4th-science-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "totalPdfPages": 38,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உணவு",
+          "titleEn": "Food",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நீர்",
+          "titleEn": "Water",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தாவரங்கள்",
+          "titleEn": "Plants",
+          "bookStart": 77
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t2-ss": {
+    "key": "c4-t2-ss",
+    "class": "4",
+    "term": "Term 2",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "4th-social-science-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 36,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "சங்க கால வள்ளல்கள்",
+          "titleEn": "Philanthropists of Sangam Age",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தமிழ்நாட்டின் இயற்கை அமைப்பு",
+          "titleEn": "Physical Features of Tamil Nadu",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "போக்குவரத்து",
+          "titleEn": "Transport",
+          "bookStart": 115
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t3-ta": {
+    "key": "c4-t3-ta",
+    "class": "4",
+    "term": "Term 3",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "4th-tamil-tamil-medium-term-3-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "totalPdfPages": 60,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உலா வரும் செயற்கைக்கோள்",
+          "titleEn": "Orbiting Satellite",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மாசு இல்லா உலகம்",
+          "titleEn": "Pollution-Free World",
+          "bookStart": 4
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "காட்டுக்குள்ளே பாட்டுப்போட்டி",
+          "titleEn": "Singing Competition in the Forest",
+          "bookStart": 10
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இனிமை நிறைந்த பூமி",
+          "titleEn": "Sweet Earth",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மலையும் எதிரொலியும்",
+          "titleEn": "The Mountain and the Echo",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "திருக்குறள் கதைகள்",
+          "titleEn": "Thirukkural Stories",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "விளையாட்டு விழா",
+          "titleEn": "Sports Festival",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "கல்வி அழகே அழகு",
+          "titleEn": "Beauty of Education",
+          "bookStart": 41
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t3-en": {
+    "key": "c4-t3-en",
+    "class": "4",
+    "term": "Term 3",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "4th-english-english-medium-term-3-2025.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 83,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "சிறந்த கொள்கை",
+          "titleEn": "The Best Policy",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "என்னைச் சுற்றியுள்ள படைப்பாற்றல்",
+          "titleEn": "Creativity Around Me",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "வெற்றியின் ரகசியம்",
+          "titleEn": "Secret of Success",
+          "bookStart": 99
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t3-ma": {
+    "key": "c4-t3-ma",
+    "class": "4",
+    "term": "Term 3",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "4th-maths-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "totalPdfPages": 64,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 5
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "காலம்",
+          "titleEn": "Time",
+          "bookStart": 29
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பணம்",
+          "titleEn": "Money",
+          "bookStart": 40
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பின்னங்கள்",
+          "titleEn": "Fractions",
+          "bookStart": 56
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t3-sc": {
+    "key": "c4-t3-sc",
+    "class": "4",
+    "term": "Term 3",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "4th-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 40,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பசுமை சுற்றுச்சூழல்",
+          "titleEn": "Green Environment",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விலங்குகளின் வாழ்க்கை",
+          "titleEn": "Life of Animals",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நாம் சுவாசிக்கும் காற்று",
+          "titleEn": "Air We Breathe",
+          "bookStart": 88
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t1-en": {
+    "key": "c5-t1-en",
+    "class": "5",
+    "term": "Term 1",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "5th Std Tamil & English Term 1_Text.pdf",
+    "tocPages": [
+      84,
+      85,
+      86,
+      87,
+      88
+    ],
+    "range": [
+      87,
+      160
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 87,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "Exploring Space",
+          "titleEn": "Exploring Space",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "My Native Place",
+          "titleEn": "My Native Place",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "Our Nation",
+          "titleEn": "Our Nation",
+          "bookStart": 127
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t3-ss": {
+    "key": "c4-t3-ss",
+    "class": "4",
+    "term": "Term 3",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "4th-social-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 44,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உலகெலாம் தமிழர்கள்",
+          "titleEn": "Tamils Around the World",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மதராஸ் மாகாணத்தின் வரலாறு",
+          "titleEn": "The Story of Madras Presidency",
+          "bookStart": 113
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "குழந்தைகளின் உரிமைகள் மற்றும் கடமைகள்",
+          "titleEn": "Rights and Duties of Children",
+          "bookStart": 126
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t1-ta": {
+    "key": "c5-t1-ta",
+    "class": "5",
+    "term": "Term 1",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "5th Std Tamil & English Term 1_Text.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "range": [
+      9,
+      82
+    ],
+    "totalPdfPages": 160,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மொழி",
+          "titleEn": "Language",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "கல்வி",
+          "titleEn": "Education",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயற்கை",
+          "titleEn": "Nature",
+          "bookStart": 45
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t1-ma": {
+    "key": "c5-t1-ma",
+    "class": "5",
+    "term": "Term 1",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "5th_Maths, Science & Social Science_TM_Term 1_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "range": [
+      5,
+      102
+    ],
+    "totalPdfPages": 192,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அமைப்புகள்",
+          "titleEn": "Patterns",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நேரம்",
+          "titleEn": "Time",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 82
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-t2-ma": {
+    "key": "c4-t2-ma",
+    "class": "4",
+    "term": "Term 2",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "4th-maths-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "totalPdfPages": 58,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 6
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அமைப்புகள்",
+          "titleEn": "Patterns",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பின்னங்கள்",
+          "titleEn": "Fractions",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 50
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t1-sc": {
+    "key": "c5-t1-sc",
+    "class": "5",
+    "term": "Term 1",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "5th_Maths, Science & Social Science_TM_Term 1_Text.pdf",
+    "tocPages": [
+      103,
+      104,
+      105,
+      106
+    ],
+    "range": [
+      105,
+      142
+    ],
+    "totalPdfPages": 192,
+    "toc": {
+      "firstLessonPdfPage": 105,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உறுப்பு மண்டலங்கள்",
+          "titleEn": "Organ Systems",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பருப்பொருள் மற்றும் மூலப்பொருள்கள்",
+          "titleEn": "Matter and Materials",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஆற்றல்",
+          "titleEn": "Energy",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அன்றாட வாழ்வில் அறிவியல்",
+          "titleEn": "Science in Everyday Life",
+          "bookStart": 130
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t2-ma": {
+    "key": "c5-t2-ma",
+    "class": "5",
+    "term": "Term 2",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "5th-maths-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 60,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 6
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அமைப்புகள்",
+          "titleEn": "Patterns",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பின்னங்கள் மற்றும் இடைக்கருத்து",
+          "titleEn": "Fractions and Concepts",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 50
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t1-ss": {
+    "key": "c5-t1-ss",
+    "class": "5",
+    "term": "Term 1",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "5th_Maths, Science & Social Science_TM_Term 1_Text.pdf",
+    "tocPages": [
+      143,
+      144,
+      145
+    ],
+    "range": [
+      143,
+      192
+    ],
+    "totalPdfPages": 192,
+    "toc": {
+      "firstLessonPdfPage": 145,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நமது பூமி",
+          "titleEn": "Our Earth",
+          "bookStart": 141
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "வரலாற்றை நோக்கி",
+          "titleEn": "Towards History",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நல்ல குடிமகன்",
+          "titleEn": "Good Citizen",
+          "bookStart": 161
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வளிமண்டலம்",
+          "titleEn": "Atmosphere",
+          "bookStart": 171
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t2-en": {
+    "key": "c5-t2-en",
+    "class": "5",
+    "term": "Term 2",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "5th-english-english-medium-term-2-2025.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 57,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "விருந்தோம்பல்",
+          "titleEn": "Hospitality",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விளையாட்டு",
+          "titleEn": "Sports",
+          "bookStart": 72
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t2-ta": {
+    "key": "c5-t2-ta",
+    "class": "5",
+    "term": "Term 2",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "5th-tamil-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "totalPdfPages": 54,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நாகரிகம்/பண்பாடு",
+          "titleEn": "Civilization/Culture",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தொழில்/வணிகம்",
+          "titleEn": "Industry/Trade",
+          "bookStart": 20
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t2-sc": {
+    "key": "c5-t2-sc",
+    "class": "5",
+    "term": "Term 2",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "5th-science-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 41,
+    "toc": {
+      "firstLessonPdfPage": 6,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உணவு",
+          "titleEn": "Food",
+          "bookStart": 59
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நீர்",
+          "titleEn": "Water",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தாவரங்கள்",
+          "titleEn": "Plants",
+          "bookStart": 83
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t2-ss": {
+    "key": "c5-t2-ss",
+    "class": "5",
+    "term": "Term 2",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "5th-social-science-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 49,
+    "toc": {
+      "firstLessonPdfPage": 6,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பண்டைய அகழ்வாராய்ச்சி",
+          "titleEn": "Ancient Excavation",
+          "bookStart": 97
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நீர்க்கோளம்",
+          "titleEn": "Hydrosphere",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "உலகில் உள்ள கண்டங்கள்",
+          "titleEn": "Continents of the World",
+          "bookStart": 124
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t3-en": {
+    "key": "c5-t3-en",
+    "class": "5",
+    "term": "Term 3",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "5th-english-english-medium-term-3-2024.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "totalPdfPages": 86,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எப்போதும் கற்றல்",
+          "titleEn": "Learn Always",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நாம் ஒன்றே",
+          "titleEn": "We are One",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "எனது கடமைகள்",
+          "titleEn": "My Duties",
+          "bookStart": 115
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t3-ta": {
+    "key": "c5-t3-ta",
+    "class": "5",
+    "term": "Term 3",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "5th-tamil-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "totalPdfPages": 72,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "சிறுபஞ்சமூலம்",
+          "titleEn": "Sirupanchamoolam",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "வாரித் தந்த வள்ளல்",
+          "titleEn": "The Philanthropist who gave his inheritance",
+          "bookStart": 4
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "தலைமைப் பண்பு",
+          "titleEn": "Leadership Qualities",
+          "bookStart": 10
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "இணைச்சொற்கள்",
+          "titleEn": "Couplet words",
+          "bookStart": 13
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "கல்வியே தெய்வம்",
+          "titleEn": "Education is Divine",
+          "bookStart": 21
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நீதியை நிலைநாட்டிய சிலம்பு",
+          "titleEn": "The Anklet that established Justice",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "காணாமல் போன பணப்பை",
+          "titleEn": "The Lost Money Purse",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மயங்கொலிச்சொற்கள்",
+          "titleEn": "Confusing Sound Words",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அறநெறிச்சாரம்",
+          "titleEn": "Aranericharam",
+          "bookStart": 40
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "புதுவை வளர்த்த தமிழ்",
+          "titleEn": "Tamil nurtured by Puducherry",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நன்மையே நலம் தரும்",
+          "titleEn": "Goodness brings welfare",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மரபுத்தொடர்கள்",
+          "titleEn": "Idioms",
+          "bookStart": 51
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t3-sc": {
+    "key": "c5-t3-sc",
+    "class": "5",
+    "term": "Term 3",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "5th-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 40,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நமது சுற்றுச்சூழல்",
+          "titleEn": "Our Environment",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விலங்குகள்",
+          "titleEn": "Animals",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "காற்று",
+          "titleEn": "Air",
+          "bookStart": 95
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t1-ta": {
+    "key": "c6-t1-ta",
+    "class": "6",
+    "term": "Term 1",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "6th-tamil-tamil-medium-term-1-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "totalPdfPages": 72,
+    "toc": {
+      "firstLessonPdfPage": 10,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மொழி",
+          "titleEn": "Language",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயற்கை",
+          "titleEn": "Nature",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கல்வி",
+          "titleEn": "Education",
+          "bookStart": 42
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t1-en": {
+    "key": "c6-t1-en",
+    "class": "6",
+    "term": "Term 1",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "6th-english-english-medium-term-1-2024.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "totalPdfPages": 78,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "Sea Turtles",
+          "titleEn": "Sea Turtles",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "When the Trees Walked",
+          "titleEn": "When the Trees Walked",
+          "bookStart": 105
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "A Visitor from Distant Lands",
+          "titleEn": "A Visitor from Distant Lands",
+          "bookStart": 128
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t1-ma": {
+    "key": "c6-t1-ma",
+    "class": "6",
+    "term": "Term 1",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "6th_Maths_TM_Term1_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "range": [
+      5,
+      124
+    ],
+    "totalPdfPages": 136,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயற்கணிதம் – ஓர் அறிமுகம்",
+          "titleEn": "Algebra – An Introduction",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "விகிதம் மற்றும் விகித சமம்",
+          "titleEn": "Ratio and Proportion",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 64
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "புள்ளியியல்",
+          "titleEn": "Statistics",
+          "bookStart": 89
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 109
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t3-ma": {
+    "key": "c5-t3-ma",
+    "class": "5",
+    "term": "Term 3",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "5th-maths-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 72,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 21
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பணம்",
+          "titleEn": "Money",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பின்னங்கள்",
+          "titleEn": "Fractions",
+          "bookStart": 53
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t1-ss": {
+    "key": "c6-t1-ss",
+    "class": "6",
+    "term": "Term 1",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "6th_Science & Social Science_TM_Term_1_Text.pdf",
+    "tocPages": [
+      107,
+      108,
+      109,
+      110,
+      111
+    ],
+    "range": [
+      108,
+      213
+    ],
+    "totalPdfPages": 216,
+    "toc": {
+      "firstLessonPdfPage": 110,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வரலாறு என்றால் என்ன?",
+          "titleEn": "What is History?",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மனிதர்களின் பரிணாம வளர்ச்சி",
+          "titleEn": "Human Evolution",
+          "bookStart": 117
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "சிந்து வெளி நாகரிகம்",
+          "titleEn": "Indus Civilisation",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தமிழ்நாட்டின் பண்டைய நகரங்கள்",
+          "titleEn": "Ancient Cities of Tamilagam",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பேரண்டம் மற்றும் சூரியக்குடும்பம்",
+          "titleEn": "The Universe and Solar System",
+          "bookStart": 159
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "நிலப்பரப்பும் பெருங்கடல்களும்",
+          "titleEn": "Land and Oceans",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பன்முகத் தன்மையினை அறிவோம்",
+          "titleEn": "Understanding Diversity",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "சமத்துவம் பெறுதல்",
+          "titleEn": "Achieving Equality",
+          "bookStart": 202
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-t3-ss": {
+    "key": "c5-t3-ss",
+    "class": "5",
+    "term": "Term 3",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "5th-social-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 44,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கோட்டைகளும் அரண்மனைகளும்",
+          "titleEn": "Forts and Palaces",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "வேளாண்மை",
+          "titleEn": "Agriculture",
+          "bookStart": 123
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கல்வி உரிமைகள்",
+          "titleEn": "Rights to Education",
+          "bookStart": 137
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t2-ta": {
+    "key": "c6-t2-ta",
+    "class": "6",
+    "term": "Term 2",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "6th-tamil-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "totalPdfPages": 58,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நாகரிகம், பண்பாடு (பாடறிந்து ஒழுகுதல்)",
+          "titleEn": "Civilization, Culture (Living with Ethics)",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தொழில், வணிகம் (கூடித் தொழில் செய்)",
+          "titleEn": "Industry, Commerce (Work Together)",
+          "bookStart": 26
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t2-sc": {
+    "key": "c6-t2-sc",
+    "class": "6",
+    "term": "Term 2",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "6th-science-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 107,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வெப்பம்",
+          "titleEn": "Heat",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மின்னியல்",
+          "titleEn": "Electricity",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நம்மைச் சுற்றி நிகழும் மாற்றங்கள்",
+          "titleEn": "Changes Around Us",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "காற்று",
+          "titleEn": "Air",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "செல்",
+          "titleEn": "Cell",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மனித உறுப்பு மண்டலங்கள்",
+          "titleEn": "Human Organ Systems",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "கணினியின் பாகங்கள்",
+          "titleEn": "Parts of Computer",
+          "bookStart": 93
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t2-ma": {
+    "key": "c6-t2-ma",
+    "class": "6",
+    "term": "Term 2",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "6th-maths-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 104,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பட்டியல், இலாபம் மற்றும் நட்டம்",
+          "titleEn": "Bill, Profit and Loss",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 83
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t1-sc": {
+    "key": "c6-t1-sc",
+    "class": "6",
+    "term": "Term 1",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "6th_Science & Social Science_TM_Term_1_Text.pdf",
+    "tocPages": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "range": [
+      1,
+      107
+    ],
+    "totalPdfPages": 216,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அளவீடுகள்",
+          "titleEn": "Measurements",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விசையும் இயக்கமும்",
+          "titleEn": "Force and Motion",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நம்மைச் சுற்றியுள்ள பருப்பொருள்கள்",
+          "titleEn": "Matter Around Us",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தாவர உலகம்",
+          "titleEn": "The World of Plants",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "விலங்குலகம்",
+          "titleEn": "The World of Animals",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "உடல் நலமும் சுகாதாரமும்",
+          "titleEn": "Health and Hygiene",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "கணினி – ஓர் அறிமுகம்",
+          "titleEn": "Computer – An Introduction",
+          "bookStart": 96
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t3-ta": {
+    "key": "c6-t3-ta",
+    "class": "6",
+    "term": "Term 3",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "6th-tamil-tamil-medium-term-3-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "totalPdfPages": 73,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "புதுமைகள் செய்யும் தேசமிது",
+          "titleEn": "The Land of Innovations",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எல்லாரும் இன்புற",
+          "titleEn": "For Everyone to be Happy",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இன்னுயிர் காப்போம்",
+          "titleEn": "Let's Protect Precious Lives",
+          "bookStart": 42
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t3-ma": {
+    "key": "c6-t3-ma",
+    "class": "6",
+    "term": "Term 3",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "6th-maths-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 104,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பின்னங்கள்",
+          "titleEn": "Fractions",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "முழுக்கள்",
+          "titleEn": "Integers",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "சுற்றளவு மற்றும் பரப்பளவு",
+          "titleEn": "Perimeter and Area",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "சமச்சீர்த் தன்மை",
+          "titleEn": "Symmetry",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 80
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t3-sc": {
+    "key": "c6-t3-sc",
+    "class": "6",
+    "term": "Term 3",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "6th-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 96,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "காந்தவியல்",
+          "titleEn": "Magnetism",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நீர்",
+          "titleEn": "Water",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அன்றாட வாழ்வில் வேதியியல்",
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நமது சுற்றுச்சூழல்",
+          "titleEn": "Our Environment",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "அன்றாட வாழ்வில் தாவரங்கள்",
+          "titleEn": "Plants in Everyday Life",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "வன்பொருளும் மென்பொருளும்",
+          "titleEn": "Hardware and Software",
+          "bookStart": 87
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t2-ss": {
+    "key": "c6-t2-ss",
+    "class": "6",
+    "term": "Term 2",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "6th-social-science-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 110,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வடஇந்தியாவில் வேதகாலப் பண்பாடும் தென்னிந்தியாவில் பெருங்கற்காலப் பண்பாடும்",
+          "titleEn": "Vedic Culture in North India and Megalithic Culture in South India",
+          "bookStart": 107
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மாபெரும் சிந்தனையாளர்களும் புதிய நம்பிக்கைகளும்",
+          "titleEn": "Great Thinkers and New Faiths",
+          "bookStart": 122
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "குடித்தலைமையில் இருந்து பேரரசு வரை",
+          "titleEn": "From Chiefdoms to Empires",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "வளங்கள்",
+          "titleEn": "Resources",
+          "bookStart": 156
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "தேசியச் சின்னங்கள்",
+          "titleEn": "National Symbols",
+          "bookStart": 173
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இந்திய அரசியலமைப்புச் சட்டம்",
+          "titleEn": "The Constitution of India",
+          "bookStart": 187
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "பொருளியல் – ஓர் அறிமுகம்",
+          "titleEn": "Economics - An Introduction",
+          "bookStart": 200
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t2-en": {
+    "key": "c6-t2-en",
+    "class": "6",
+    "term": "Term 2",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "6th-english-english-medium-term-2-2025.pdf",
+    "tocPages": [
+      12,
+      13,
+      14,
+      15
+    ],
+    "totalPdfPages": 77,
+    "toc": {
+      "firstLessonPdfPage": 15,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "விளையாட்டு நட்சத்திரங்கள்",
+          "titleEn": "Sports Stars",
+          "bookStart": 56
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "ஊட்டிக்கு ஒரு பயணம்",
+          "titleEn": "Trip to Ooty",
+          "bookStart": 86
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t1-sc": {
+    "key": "c7-t1-sc",
+    "class": "7",
+    "term": "Term 1",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "7th_Science & Social Science_TM_Term_1_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "range": [
+      5,
+      103
+    ],
+    "totalPdfPages": 224,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அளவீட்டியல்",
+          "titleEn": "Measurements",
+          "bookStart": 5
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விசையும் இயக்கமும்",
+          "titleEn": "Force and Motion",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நம்மைச் சுற்றியுள்ள பருப்பொருள்கள்",
+          "titleEn": "Matter Around Us",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அணு அமைப்பு",
+          "titleEn": "Atomic Structure",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தாவரங்களின் இனப்பெருக்கம் மற்றும் மாற்றுருக்கள்",
+          "titleEn": "Reproduction and Modification in Plants",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "உடல் நலமும், சுகாதாரமும்",
+          "titleEn": "Health and Hygiene",
+          "bookStart": 75
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "கணினி - காட்சித் தொடர்பு",
+          "titleEn": "Visual Communication",
+          "bookStart": 90
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t1-en": {
+    "key": "c7-t1-en",
+    "class": "7",
+    "term": "Term 1",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "7th Term 1 Vol 1 Tamil and English New Edition Textbook 2025.pdf",
+    "tocPages": [
+      82,
+      83,
+      84,
+      85,
+      86
+    ],
+    "range": [
+      79,
+      168
+    ],
+    "totalPdfPages": 168,
+    "toc": {
+      "firstLessonPdfPage": 85,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "ஈத்கா",
+          "titleEn": "Eidgah",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பேய் மலை மீது காற்று",
+          "titleEn": "The Wind on Haunted Hill",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஆசிரியருக்கு ஒரு பிரார்த்தனை",
+          "titleEn": "A Prayer to the Teacher",
+          "bookStart": 130
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t3-ss": {
+    "key": "c6-t3-ss",
+    "class": "6",
+    "term": "Term 3",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "6th-social-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 154,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பண்டைக்காலத் தமிழகத்தில் சமூகமும் பண்பாடும்: சங்க காலம்",
+          "titleEn": "Society and Culture in Ancient Tamizhagam: The Sangam Age",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இந்தியா - மௌரியருக்குப் பின்னர்",
+          "titleEn": "The Post-Mauryan India",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பேரரசுகளின் காலம்: குப்தர், வர்த்தனர்",
+          "titleEn": "The Age of Empires: Guptas and Vardhanas",
+          "bookStart": 122
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தென்னிந்திய அரசுகள்",
+          "titleEn": "South Indian Kingdoms",
+          "bookStart": 140
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "ஆசியா மற்றும் ஐரோப்பா",
+          "titleEn": "Asia and Europe",
+          "bookStart": 157
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "புவி மாதிரி",
+          "titleEn": "Globe",
+          "bookStart": 188
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பேரிடரைப் புரிந்து கொள்ளுதல்",
+          "titleEn": "Understanding Disaster",
+          "bookStart": 207
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "மக்களாட்சி",
+          "titleEn": "Democracy",
+          "bookStart": 216
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "உள்ளாட்சி அமைப்பு - ஊரகமும் நகர்ப்புறமும்",
+          "titleEn": "Local Bodies: Rural and Urban",
+          "bookStart": 224
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "சாலை பாதுகாப்பு",
+          "titleEn": "Road Safety",
+          "bookStart": 234
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t1-ss": {
+    "key": "c7-t1-ss",
+    "class": "7",
+    "term": "Term 1",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "7th_Science & Social Science_TM_Term_1_Text.pdf",
+    "tocPages": [
+      104,
+      105,
+      106,
+      107
+    ],
+    "range": [
+      104,
+      224
+    ],
+    "totalPdfPages": 224,
+    "toc": {
+      "firstLessonPdfPage": 107,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "இடைக்கால இந்திய வரலாற்று ஆதாரங்கள்",
+          "titleEn": "Sources of Medieval India",
+          "bookStart": 103
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "வடஇந்தியப் புதிய அரசுகளின் தோற்றம்",
+          "titleEn": "Emergence of New Kingdoms in North India",
+          "bookStart": 114
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தென்னிந்தியப் புதிய அரசுகள் பிற்காலச் சோழர்களும், பாண்டியர்களும்",
+          "titleEn": "Emergence of New Kingdoms in South India: Later Cholas and Pandyas",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "டெல்லி சுல்தானியம்",
+          "titleEn": "The Delhi Sultanate",
+          "bookStart": 143
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "புவியின் உள்ளமைப்பு",
+          "titleEn": "Interior of the Earth",
+          "bookStart": 157
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "நிலத்தோற்றங்கள்",
+          "titleEn": "Landforms",
+          "bookStart": 169
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "மக்கள் தொகையும், குடியிருப்புகளும்",
+          "titleEn": "Population and Settlement",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "சமத்துவம்",
+          "titleEn": "Equality",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "அரசியல் கட்சிகள்",
+          "titleEn": "Political Parties",
+          "bookStart": 198
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "உற்பத்தி",
+          "titleEn": "Production",
+          "bookStart": 208
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t2-en": {
+    "key": "c7-t2-en",
+    "class": "7",
+    "term": "Term 2",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "7th-english-english-medium-term-2-2025.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "totalPdfPages": 71,
+    "toc": {
+      "firstLessonPdfPage": 13,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "Adventures of Don Quixote",
+          "titleEn": "Adventures of Don Quixote",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "The Last Stone Carver",
+          "titleEn": "The Last Stone Carver",
+          "bookStart": 83
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-t3-en": {
+    "key": "c6-t3-en",
+    "class": "6",
+    "term": "Term 3",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "6th-english-english-medium-term-3-2025.pdf",
+    "tocPages": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "totalPdfPages": 78,
+    "toc": {
+      "firstLessonPdfPage": 13,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "Unit 1",
+          "titleEn": "Who Owns the Water?",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "Unit 2",
+          "titleEn": "That Sunday Morning",
+          "bookStart": 94
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "Unit 3",
+          "titleEn": "The Jungle Book",
+          "bookStart": 119
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t2-ma": {
+    "key": "c7-t2-ma",
+    "class": "7",
+    "term": "Term 2",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "7th-maths-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 120,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எண்ணியல்",
+          "titleEn": "Number System",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 70
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 96
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t2-sc": {
+    "key": "c7-t2-sc",
+    "class": "7",
+    "term": "Term 2",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "7th-science-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 114,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வெப்பம் மற்றும் வெப்பநிலை",
+          "titleEn": "Heat and Temperature",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மின்னோட்டவியல்",
+          "titleEn": "Electricity",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நம்மைச்சுற்றி நிகழும் மாற்றங்கள்",
+          "titleEn": "Changes Around Us",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "செல் உயிரியல்",
+          "titleEn": "Cell Biology",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "வகைப்பாட்டியலின் அடிப்படைகள்",
+          "titleEn": "Basics of Classification",
+          "bookStart": 83
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "கணினி வரைகலை",
+          "titleEn": "Computer Graphics",
+          "bookStart": 104
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t2-ss": {
+    "key": "c7-t2-ss",
+    "class": "7",
+    "term": "Term 2",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "7th-social-science-tamil-medium-term-2-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 104,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "விஜயநகர், பாமினி அரசுகள்",
+          "titleEn": "Vijayanagar and Bahmani Kingdoms",
+          "bookStart": 113
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "முகலாயப் பேரரசு",
+          "titleEn": "The Mughal Empire",
+          "bookStart": 128
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மராத்தியர்கள் மற்றும் பேஷ்வாக்களின் எழுச்சி",
+          "titleEn": "Rise of Marathas and Peshwas",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வளங்கள்",
+          "titleEn": "Resources",
+          "bookStart": 160
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "சுற்றுலா",
+          "titleEn": "Tourism",
+          "bookStart": 174
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மாநில அரசு",
+          "titleEn": "State Government",
+          "bookStart": 194
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "ஊடகமும் ஜனநாயகமும்",
+          "titleEn": "Media and Democracy",
+          "bookStart": 204
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t3-ta": {
+    "key": "c7-t3-ta",
+    "class": "7",
+    "term": "Term 3",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "7th-tamil-tamil-medium-term-3-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "totalPdfPages": 80,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நயத்தகு நாகரிகம்",
+          "titleEn": "Pleasant Civilization",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "ஒப்புரவு ஒழுகு",
+          "titleEn": "Live with Altruism",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மானுடம் வெல்லும்",
+          "titleEn": "Humanity Will Win",
+          "bookStart": 46
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t3-en": {
+    "key": "c7-t3-en",
+    "class": "7",
+    "term": "Term 3",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "7th-english-english-medium-term-3-2025.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "totalPdfPages": 95,
+    "toc": {
+      "firstLessonPdfPage": 14,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பயணம்",
+          "titleEn": "Journey by Train",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தியாகம் மற்றும் வீரம்",
+          "titleEn": "A Story of Self Sacrifice and Bravery",
+          "bookStart": 103
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஜேன் ஐயர்",
+          "titleEn": "Jane Eyre",
+          "bookStart": 134
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t3-sc": {
+    "key": "c7-t3-sc",
+    "class": "7",
+    "term": "Term 3",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "7th-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 129,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "ஒளியியல்",
+          "titleEn": "Optics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அண்டம் மற்றும் விண்வெளி",
+          "titleEn": "Universe and Space",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பலபடி வேதியியல்",
+          "titleEn": "Polymer Chemistry",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அன்றாட வாழ்வில் வேதியியல்",
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "அன்றாட வாழ்வில் விலங்குகள்",
+          "titleEn": "Animals in Everyday Life",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "காட்சித் தொடர்பியல்",
+          "titleEn": "Visual Communication",
+          "bookStart": 115
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t3-ma": {
+    "key": "c7-t3-ma",
+    "class": "7",
+    "term": "Term 3",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "7th-maths-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 144,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எண்ணியல்",
+          "titleEn": "Number System",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "சதவீதமும் தனிவட்டியும்",
+          "titleEn": "Percentage and Simple Interest",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "புள்ளியியல்",
+          "titleEn": "Statistics",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 113
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t2-ta": {
+    "key": "c7-t2-ta",
+    "class": "7",
+    "term": "Term 2",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "7th-tamil-tamil-medium-term-2-2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "totalPdfPages": 56,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கல்வி",
+          "titleEn": "Education",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "கலை, அழகியல்",
+          "titleEn": "Art, Aesthetics",
+          "bookStart": 22
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t1-ma": {
+    "key": "c7-t1-ma",
+    "class": "7",
+    "term": "Term 1",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "7th_Maths_TM_Term1_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "range": [
+      5,
+      135
+    ],
+    "totalPdfPages": 144,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எண்ணியல்",
+          "titleEn": "Number System",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நேர் மற்றும் எதிர் விகிதங்கள்",
+          "titleEn": "Direct and Inverse Proportion",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 116
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t1-ta": {
+    "key": "c7-t1-ta",
+    "class": "7",
+    "term": "Term 1",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "7th Term 1 Vol 1 Tamil and English New Edition Textbook 2025.pdf",
+    "tocPages": [
+      7,
+      8,
+      9,
+      10
+    ],
+    "range": [
+      9,
+      78
+    ],
+    "totalPdfPages": 168,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அமுதத் தமிழ்",
+          "titleEn": "Nectar-like Tamil",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அணிநிழல் காடு",
+          "titleEn": "The Beautiful Forest",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "நாடு அதை நாடு",
+          "titleEn": "Seek the Nation",
+          "bookStart": 48
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-t3-ss": {
+    "key": "c7-t3-ss",
+    "class": "7",
+    "term": "Term 3",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "7th-social-science-tamil-medium-term-3-2024.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "totalPdfPages": 145,
+    "toc": {
+      "firstLessonPdfPage": 6,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "புதிய சமயக் கருத்துக்களும் இயக்கங்களும்",
+          "titleEn": "New Religious Ideas and Movements",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தமிழ்நாட்டில் கலையும் கட்டடக்கலை",
+          "titleEn": "Art and Architecture in Tamil Nadu",
+          "bookStart": 140
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தமிழகத்தில் சமணம், பௌத்தம், ஆசீவகத் தத்துவங்கள்",
+          "titleEn": "Jainism, Buddhism and Ajivika Philosophy in Tamil Nadu",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "கண்டங்களை ஆராய்தல் - வடஅமெரிக்கா மற்றும் தென்அமெரிக்கா",
+          "titleEn": "Exploring Continents - North America and South America",
+          "bookStart": 168
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நிலவரைபடத்தை கற்றறிதல்",
+          "titleEn": "Map Reading",
+          "bookStart": 201
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "இயற்கை இடர்கள் - பேரிடர் மேலாண்மை நடவடிக்கைகள் புரிந்து கொள்ளல்",
+          "titleEn": "Natural Hazards - Understanding Disaster Management in Action",
+          "bookStart": 210
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பெண்கள் மேம்பாடு",
+          "titleEn": "Women Empowerment",
+          "bookStart": 223
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "சந்தை மற்றும் நுகர்வோர் பாதுகாப்பு",
+          "titleEn": "Market and Consumer Protection",
+          "bookStart": 231
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "சாலைப் பாதுகாப்பு",
+          "titleEn": "Road Safety",
+          "bookStart": 241
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "வரி மற்றும் அதன் முக்கியத்துவம்",
+          "titleEn": "Tax and its Importance",
+          "bookStart": 253
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-fy-ta": {
+    "key": "c8-fy-ta",
+    "class": "8",
+    "term": "Full Year",
+    "subject": "Tamil",
+    "medium": "tamil",
+    "pdf": "8th-tamil-tamil-medium-2025.pdf",
+    "tocPages": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "totalPdfPages": 192,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "தமிழ் இன்பம்",
+          "titleEn": "Tamil Delight",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "ஈடில்லா இயற்கை",
+          "titleEn": "Incomparable Nature",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கல்வி கரையில",
+          "titleEn": "Boundless Education",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "குழலினிது யாழினிது",
+          "titleEn": "Sweet is the Flute, Sweet is the Yazh",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "வையம்புகழ் வணிகம்",
+          "titleEn": "World-Renowned Trade",
+          "bookStart": 92
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பாருக்குள்ளே நல்ல நாடு",
+          "titleEn": "A Great Country in the World",
+          "bookStart": 114
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "அறத்தால் வருவதே இன்பம்",
+          "titleEn": "Happiness Comes from Virtue",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "குன்றென நிமிர்ந்துநில்",
+          "titleEn": "Stand Tall Like a Mountain",
+          "bookStart": 156
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-fy-en": {
+    "key": "c8-fy-en",
+    "class": "8",
+    "term": "Full Year",
+    "subject": "English",
+    "medium": "english",
+    "pdf": "8th_English_Text.pdf",
+    "tocPages": [
+      5,
+      6,
+      7
+    ],
+    "totalPdfPages": 240,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மூக்குத்தி",
+          "titleEn": "The Nose-Jewel",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பொழுதுபோக்கு ஒரு வெற்றிகரமான தொழிலாக மாறுதல்",
+          "titleEn": "Hobby Turns into a Successful Career",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "சர் ஐசக் நியூட்டன் - புத்திசாலி விஞ்ஞானி",
+          "titleEn": "Sir Isaac Newton - The Ingenious Scientist",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "எனது நினைவுக் குறிப்புகள்",
+          "titleEn": "My Reminiscence",
+          "bookStart": 92
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பாதுகாப்பாக இருத்தல்",
+          "titleEn": "Being Safe",
+          "bookStart": 120
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "நட்பு",
+          "titleEn": "Friendship",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "சைபர் பாதுகாப்பு",
+          "titleEn": "Cyber Safety",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "ஜாக் மற்றும் பீன்ஸ்டாக்",
+          "titleEn": "Jack and the Beanstalk",
+          "bookStart": 215
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-fy-sc": {
+    "key": "c8-fy-sc",
+    "class": "8",
+    "term": "Full Year",
+    "subject": "Science",
+    "medium": "tamil",
+    "pdf": "8th_Science_Tamil Medium_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5
+    ],
+    "totalPdfPages": 304,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அளவீட்டியல்",
+          "titleEn": "Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விசையும் அழுத்தமும்",
+          "titleEn": "Force and Pressure",
+          "bookStart": 13
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஒளியியல்",
+          "titleEn": "Light",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வெப்பம்",
+          "titleEn": "Heat",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மின்னியல்",
+          "titleEn": "Electricity",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "ஒலியியல்",
+          "titleEn": "Sound",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "காந்தவியல்",
+          "titleEn": "Magnetism",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "அண்டம் மற்றும் விண்வெளி அறிவியல்",
+          "titleEn": "Universe and Space Science",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "நம்மைச் சுற்றியுள்ள பருப்பொருள்கள்",
+          "titleEn": "Matter Around Us",
+          "bookStart": 96
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நம்மைச்சுற்றி நிகழும் மாற்றங்கள்",
+          "titleEn": "Changes Around Us",
+          "bookStart": 107
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "காற்று",
+          "titleEn": "Air",
+          "bookStart": 118
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "அணு அமைப்பு",
+          "titleEn": "Atomic Structure",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "நீர்",
+          "titleEn": "Water",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "அமிலங்கள் மற்றும் காரங்கள்",
+          "titleEn": "Acids and Bases",
+          "bookStart": 161
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "அன்றாட வாழ்வில் வேதியியல்",
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 172
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "நுண்ணுயிரிகள்",
+          "titleEn": "Microorganisms",
+          "bookStart": 188
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "தாவர உலகம்",
+          "titleEn": "Plant Kingdom",
+          "bookStart": 201
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "உயிரினங்களின் ஒருங்கமைவு",
+          "titleEn": "Organization of Life",
+          "bookStart": 215
+        },
+        {
+          "unitNo": 19,
+          "titleTa": "விலங்குகளின் இயக்கம்",
+          "titleEn": "Movement in Animals",
+          "bookStart": 229
+        },
+        {
+          "unitNo": 20,
+          "titleTa": "வளரிளம் பருவமடைதல்",
+          "titleEn": "Reaching the Age of Adolescence",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 21,
+          "titleTa": "பயிர்ப் பெருக்கம் மற்றும் மேலாண்மை",
+          "titleEn": "Crop Production and Management",
+          "bookStart": 255
+        },
+        {
+          "unitNo": 22,
+          "titleTa": "தாவரங்கள் மற்றும் விலங்குகளைப் பாதுகாத்தல்",
+          "titleEn": "Conservation of Plants and Animals",
+          "bookStart": 271
+        },
+        {
+          "unitNo": 23,
+          "titleTa": "லிப்ரே ஆபீஸ் கால்க்",
+          "titleEn": "LibreOffice Calc",
+          "bookStart": 289
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-fy-ss": {
+    "key": "c8-fy-ss",
+    "class": "8",
+    "term": "Full Year",
+    "subject": "Social Science",
+    "medium": "tamil",
+    "pdf": "8th_Social Science_TM_Text.pdf",
+    "tocPages": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "totalPdfPages": 304,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "ஐரோப்பியர்களின் வருகை",
+          "titleEn": "Arrival of Europeans",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "வர்த்தகத்திலிருந்து பேரரசு வரை",
+          "titleEn": "From Trade to Territory",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கிராம சமூகமும் வாழ்க்கை முறையும்",
+          "titleEn": "Rural Life and Society",
+          "bookStart": 29
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "மக்களின் புரட்சி",
+          "titleEn": "People's Revolt",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "இந்தியாவில் கல்வி வளர்ச்சி",
+          "titleEn": "Educational Development in India",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "இந்தியாவில் தொழிலகங்களின் வளர்ச்சி",
+          "titleEn": "Development of Industries in India",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "ஆங்கிலேயர் ஆட்சியில் நகர்ப்புற மாற்றங்கள்",
+          "titleEn": "Urban Changes during the British Period",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "காலங்கள்தோறும் இந்தியப் பெண்களின் நிலை",
+          "titleEn": "Status of Women in India through the Ages",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "பாறை மற்றும் மண்",
+          "titleEn": "Rocks and Soils",
+          "bookStart": 99
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "வானிலை மற்றும் காலநிலை",
+          "titleEn": "Weather and Climate",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "நீரியல் சுழற்சி",
+          "titleEn": "Hydrologic Cycle",
+          "bookStart": 122
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "இடம் பெயர்தல் மற்றும் நகரமயமாதல்",
+          "titleEn": "Migration and Urbanization",
+          "bookStart": 131
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "இடர்கள்",
+          "titleEn": "Hazards",
+          "bookStart": 143
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "தொழிலகங்கள்",
+          "titleEn": "Industries",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "கண்டங்களை ஆராய்தல் (ஆப்பிரிக்கா, ஆஸ்திரேலியா மற்றும் அண்டார்டிகா)",
+          "titleEn": "Exploring Continents (Africa, Australia and Antarctica)",
+          "bookStart": 164
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "புவிப்படங்களைக் கற்றறிதல்",
+          "titleEn": "Map Reading",
+          "bookStart": 185
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "மாநில அரசு எவ்வாறு செயல்படுகிறது",
+          "titleEn": "How the State Government Works",
+          "bookStart": 199
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "குடிமக்களும் குடியுரிமையும்",
+          "titleEn": "Citizens and Citizenship",
+          "bookStart": 210
+        },
+        {
+          "unitNo": 19,
+          "titleTa": "சமயச்சார்பின்மையை புரிந்துகொள்ளுதல்",
+          "titleEn": "Understanding Secularism",
+          "bookStart": 216
+        },
+        {
+          "unitNo": 20,
+          "titleTa": "மனித உரிமைகளும் ஐக்கிய நாடுகள் சபையும்",
+          "titleEn": "Human Rights and UNO",
+          "bookStart": 224
+        },
+        {
+          "unitNo": 21,
+          "titleTa": "சாலை பாதுகாப்பு விதிகள் மற்றும் நெறிமுறைகள்",
+          "titleEn": "Road Safety Rules and Regulations",
+          "bookStart": 235
+        },
+        {
+          "unitNo": 22,
+          "titleTa": "பாதுகாப்பு மற்றும் வெளியுறவுக் கொள்கை",
+          "titleEn": "Defence and Foreign Policy",
+          "bookStart": 248
+        },
+        {
+          "unitNo": 23,
+          "titleTa": "நீதித்துறை",
+          "titleEn": "The Judiciary",
+          "bookStart": 260
+        },
+        {
+          "unitNo": 24,
+          "titleTa": "பணம், சேமிப்பு மற்றும் முதலீடுகள்",
+          "titleEn": "Money, Savings and Investments",
+          "bookStart": 270
+        },
+        {
+          "unitNo": 25,
+          "titleTa": "பொது மற்றும் தனியார் துறைகள்",
+          "titleEn": "Public and Private Sectors",
+          "bookStart": 283
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-fy-ma": {
+    "key": "c8-fy-ma",
+    "class": "8",
+    "term": "Full Year",
+    "subject": "Mathematics",
+    "medium": "tamil",
+    "pdf": "8th_Maths_TM_Text.pdf",
+    "tocPages": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "எண்கள்",
+          "titleEn": "Numbers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அளவைகள்",
+          "titleEn": "Measurements",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வாழ்வியல் கணிதம்",
+          "titleEn": "Life Mathematics",
+          "bookStart": 127
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 162
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "புள்ளியியல்",
+          "titleEn": "Statistics",
+          "bookStart": 219
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "தகவல் செயலாக்கம்",
+          "titleEn": "Information Processing",
+          "bookStart": 240
+        }
+      ]
+    },
+    "status": "ok"
+  }
+}

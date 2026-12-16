@@ -6,6 +6,13 @@ import { supabaseRestFetch } from '@/lib/database/supabase';
 import type { ClassLevel, Medium } from '@/types/domain';
 import class1Term1Bundle from './class1-term1-knowledge.json';
 import class1Term2Bundle from './class1-term2-knowledge.json';
+import class2Bundle from './class2-knowledge.json';
+import class3Bundle from './class3-knowledge.json';
+import class4Bundle from './class4-knowledge.json';
+import class5Bundle from './class5-knowledge.json';
+import class6Bundle from './class6-knowledge.json';
+import class7Bundle from './class7-knowledge.json';
+import class8Bundle from './class8-knowledge.json';
 import class10MathsBundle from './class10-maths-ta-knowledge.json';
 import class10SubjectsBundle from './class10-subjects-knowledge.json';
 
@@ -202,13 +209,24 @@ export function getAllBundledClass1Records(): KnowledgeConceptRecord[] {
   return [...term1, ...term2];
 }
 
+const BUNDLED_CLASS_MAP: Partial<Record<ClassLevel, () => KnowledgeConceptRecord[]>> = {
+  '1': getAllBundledClass1Records,
+  '2': () => (class2Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '3': () => (class3Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '4': () => (class4Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '5': () => (class5Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '6': () => (class6Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '7': () => (class7Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '8': () => (class8Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '10': getAllBundledClass10Records,
+};
+
 export function getBundledRecordsForClassLevel(classLevel: ClassLevel): KnowledgeConceptRecord[] {
-  if (classLevel === '1') return getAllBundledClass1Records();
-  if (classLevel === '10') return getAllBundledClass10Records();
-  return [];
+  const getter = BUNDLED_CLASS_MAP[classLevel];
+  return getter ? getter() : [];
 }
 
-export function getBundledClass1AllChunks(): Array<{
+export interface BundledCurriculumChunk {
   id: string;
   sourceDocumentId: string;
   textbookTitle: string;
@@ -223,14 +241,20 @@ export function getBundledClass1AllChunks(): Array<{
   medium: Medium;
   subjectName: string;
   content: string;
-}> {
-  return getAllBundledClass1Records().map((c) => {
+}
+
+function mapKnowledgeRecordsToChunks(
+  classLevel: ClassLevel,
+  records: KnowledgeConceptRecord[],
+): BundledCurriculumChunk[] {
+  const prefix = `c${classLevel}`;
+  return records.map((c) => {
     const subj = c.subjectName || 'Tamil';
     const med: Medium = c.medium ?? resolveSubjectMedium(subj, 'tamil');
     return {
-      id: `c1-${subj.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${c.conceptSlug}`,
+      id: `${prefix}-${subj.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${c.conceptSlug}`,
       sourceDocumentId: c.sourceDocumentId || '11111111-1111-4111-8111-111111110110',
-      textbookTitle: c.textbookTitle || `TN State Board Class 1 ${subj}`,
+      textbookTitle: c.textbookTitle || `TN State Board Class ${classLevel} ${subj}`,
       edition: '2026-27',
       chapterTitle: `${c.chapterTitleTa} (${c.chapterTitleEn})`,
       pageNumber: c.pageStart,
@@ -238,12 +262,33 @@ export function getBundledClass1AllChunks(): Array<{
       workflowStatus: 'published',
       boardCode: 'TN_STATE',
       academicYear: '2026-27',
-      classLevel: '1',
+      classLevel,
       medium: med,
       subjectName: subj,
       content: c.chunkText,
     };
   });
+}
+
+export function getBundledChunksForClassLevel(classLevel: ClassLevel): BundledCurriculumChunk[] {
+  if (classLevel === '10') return getBundledClass10AllChunks();
+  const records = getBundledRecordsForClassLevel(classLevel);
+  if (records.length === 0) return [];
+  return mapKnowledgeRecordsToChunks(classLevel, records);
+}
+
+export function getBundledClass1AllChunks(): BundledCurriculumChunk[] {
+  return mapKnowledgeRecordsToChunks('1', getAllBundledClass1Records());
+}
+
+export function getBundledClasses1To7AllChunks(): BundledCurriculumChunk[] {
+  const levels: ClassLevel[] = ['1', '2', '3', '4', '5', '6', '7'];
+  return levels.flatMap((lvl) => getBundledChunksForClassLevel(lvl));
+}
+
+export function getBundledClasses1To8AllChunks(): BundledCurriculumChunk[] {
+  const levels: ClassLevel[] = ['1', '2', '3', '4', '5', '6', '7', '8'];
+  return levels.flatMap((lvl) => getBundledChunksForClassLevel(lvl));
 }
 
 export function getAllBundledClass10Records(): KnowledgeConceptRecord[] {
@@ -409,7 +454,7 @@ export async function findMatchingKnowledgeConcept(params: {
     }
   }
 
-  if (pool.length === 0) {
+  if (pool.length === 0 && (params.classLevel !== '8' || isSupabaseAdminConfigured())) {
     pool = getBundledRecordsForClassLevel(params.classLevel);
   }
 

@@ -64,8 +64,8 @@ export const GET = withApiHandler(async (request, { requestId }) => {
 
   let concepts: LessonConceptCard[] = [];
 
-  if (profile.classLevel === '10' || profile.classLevel === '1') {
-    const allRecords = getBundledRecordsForClassLevel(profile.classLevel);
+  const allRecords = getBundledRecordsForClassLevel(profile.classLevel);
+  if (allRecords.length > 0) {
     let pool = matchedSubjectName
       ? allRecords.filter(
           (r) => (r.subjectName || 'Mathematics').toLowerCase() === matchedSubjectName.toLowerCase(),

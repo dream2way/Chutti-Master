@@ -258,32 +258,41 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
     sourceNote: 'Requires age-appropriate early-learning source review',
   },
   ...(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] as ClassLevel[]).map(
-    (cls, index) => ({
-      id: `cat-${cls}`,
-      classLevel: cls,
-      mediumLabel: 'Tamil & English',
-      subject:
+    (cls) => {
+      const isPublished = ['1', '2', '3', '4', '5', '6', '7', '8', '10'].includes(cls);
+      const subjectLabel =
         cls === '11' || cls === '12'
           ? 'Subject-Group & Vocational Mapping'
-          : cls === '1'
+          : cls === '1' || cls === '2'
             ? 'Term 1 & Term 2: Tamil, English, Mathematics & EVS'
-            : 'Core State Board Subjects',
-      editionYear: '2026-27',
-      workflowStatus: (cls === '1' || cls === '10'
-        ? 'published'
-        : index === 7
-          ? 'review_required'
-          : 'draft') as CurriculumWorkflowStatus,
-      licenceStatus: (cls === '1' || cls === '10' ? 'cleared' : 'pending_verification') as LicenceStatus,
-      sourceNote:
+            : cls === '3'
+              ? 'Term 1 & Term 2: Tamil, English, Maths, Science & Social'
+              : cls === '4' || cls === '5' || cls === '6' || cls === '7'
+                ? 'Term 1–3: Tamil, English, Maths, Science & Social'
+                : 'Core State Board Subjects';
+      const sourceNote =
         cls === '1'
           ? 'Class 1 Term 1 & Term 2 (2026–27) Tamil, English, Maths & EVS ingested'
-          : cls === '10'
-            ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
-            : index === 7
-              ? 'Class 8 pilot metadata prepared; awaiting rights sign-off'
-              : 'To be catalogued after source verification',
-    }),
+          : cls === '2' || cls === '3'
+            ? `Class ${cls} Term 1 & Term 2 (2026–27) all core subjects ingested`
+            : cls === '4' || cls === '5' || cls === '6' || cls === '7'
+              ? `Class ${cls} Terms 1–3 all 5 core subjects ingested`
+              : cls === '8'
+                ? 'Class 8 full-year Tamil, English, Maths, Science & Social Science ingested'
+                : cls === '10'
+                  ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
+                  : 'To be catalogued after source verification';
+      return {
+        id: `cat-${cls}`,
+        classLevel: cls,
+        mediumLabel: 'Tamil & English',
+        subject: subjectLabel,
+        editionYear: '2026-27',
+        workflowStatus: (isPublished ? 'published' : 'draft') as CurriculumWorkflowStatus,
+        licenceStatus: (isPublished ? 'cleared' : 'pending_verification') as LicenceStatus,
+        sourceNote,
+      };
+    },
   ),
 ];
 

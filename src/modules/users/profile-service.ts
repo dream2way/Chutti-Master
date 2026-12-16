@@ -24,6 +24,7 @@ import {
   CLASS_8_SUBJECTS,
   type SubjectDetail,
 } from '@/modules/curriculum/data';
+import { getBundledRecordsForClassLevel } from '@/modules/curriculum/knowledge-bank';
 
 export interface ProfileHistoryEntry {
   id: string;
@@ -1059,10 +1060,25 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
     'Computer Applications': '🖥️',
   };
 
+  const bundledForClass = getBundledRecordsForClassLevel(profile.classLevel);
+
   const eligible: SubjectDetail[] = subjectNames.map((name) => {
     const existing = CLASS_8_SUBJECTS.find((s) => s.name === name);
     const subjectMedium: Medium =
       name === 'Tamil' ? 'tamil' : name === 'English' ? 'english' : profile.medium;
+    const bundledChapters = bundledForClass
+      .filter((r) => (r.subjectName || '').toLowerCase() === name.toLowerCase())
+      .sort((a, b) => a.chapterNumber - b.chapterNumber)
+      .map((r) => ({
+        id: r.conceptSlug,
+        number: r.chapterNumber,
+        title: r.chapterTitleTa && r.chapterTitleTa !== r.chapterTitleEn
+          ? `${r.chapterTitleTa} (${r.chapterTitleEn})`
+          : r.chapterTitleEn || r.chapterTitleTa,
+        topics: (r.keywords ?? []).slice(0, 4),
+        completed: false,
+      }));
+
     if (existing && profile.classLevel === '8') {
       return {
         ...existing,
@@ -1094,6 +1110,19 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
         progressPercent: 0,
         medium: subjectMedium,
         chapters,
+      };
+    }
+    if (bundledChapters.length > 0) {
+      const subjectSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return {
+        id: `${subjectSlug}-cls-${profile.classLevel}`,
+        name,
+        icon: SUBJECT_ICONS[name] ?? '📘',
+        chaptersTotal: bundledChapters.length,
+        chaptersCompleted: 0,
+        progressPercent: 0,
+        medium: subjectMedium,
+        chapters: bundledChapters,
       };
     }
     const subjectSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
