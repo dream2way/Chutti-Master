@@ -23,7 +23,7 @@ All PDFs in `C:\Users\Admin\Downloads\1-12 pdf` (for Classes 1–8) are ingested
 - **Class 6 (Terms 1–3):** `77` lessons (`src/modules/curriculum/class6-knowledge.json`, `15` books)
 - **Class 7 (Terms 1–3):** `79` lessons (`src/modules/curriculum/class7-knowledge.json`, `15` books)
 - **Class 8 (Full Year):** `71` lessons (`src/modules/curriculum/class8-knowledge.json`, `5` books)
-- **Class 10 (Samacheer Kalvi):** `90` lessons (`class10-maths-ta-knowledge.json` [26], `class10-subjects-knowledge.json` [64])
+- **Class 10 (Samacheer Kalvi):** `90` lessons (`class10-maths-ta-knowledge.json` [26], `class10-subjects-knowledge.json` [64] — all `90` enriched & synced)
 
 **Supabase Totals Verified:**
 - `source_documents`: `98` rows
@@ -50,4 +50,3 @@ All PDFs in `C:\Users\Admin\Downloads\1-12 pdf` (for Classes 1–8) are ingested
 ## 4. Remaining Future Scope
 - **Classes 9, 11, and 12** textbooks (once PDFs are downloaded to `C:\Users\Admin\Downloads\1-12 pdf`).
 - **Classes 1–3 Term 3 (2026–27)** textbooks once released by TN SCERT (`tntextbooks.in`).
-- **Class 10 Maths** bilingual LLM enrichment (`class10-maths-ta-knowledge.json` currently has `26` structural records pending LLM enrichment).
