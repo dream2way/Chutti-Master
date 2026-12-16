@@ -1,0 +1,3847 @@
+{
+  "c10-em-science": {
+    "key": "c10-em-science",
+    "class": "10",
+    "subject": "Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "10th-science-english-medium-2024.pdf",
+    "totalPdfPages": 360,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Laws of Motion",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Optics",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Thermal Physics",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Electricity",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Acoustics",
+          "bookStart": 59
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Nuclear Physics",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Atoms and Molecules",
+          "bookStart": 91
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Periodic Classification of Elements",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Solutions",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Types of Chemical Reactions",
+          "bookStart": 137
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Carbon and its Compounds",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Plant Anatomy and Plant Physiology",
+          "bookStart": 173
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Structural Organisation of Animals",
+          "bookStart": 187
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Transportation in Plants and Circulation in Animals",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Nervous System",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Plant and Animal Hormones",
+          "bookStart": 229
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Reproduction in Plants and Animals",
+          "bookStart": 243
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Genetics",
+          "bookStart": 261
+        },
+        {
+          "unitNo": 19,
+          "titleEn": "Origin and Evolution of Life",
+          "bookStart": 274
+        },
+        {
+          "unitNo": 20,
+          "titleEn": "Breeding and Biotechnology",
+          "bookStart": 286
+        },
+        {
+          "unitNo": 21,
+          "titleEn": "Health and Diseases",
+          "bookStart": 300
+        },
+        {
+          "unitNo": 22,
+          "titleEn": "Environmental Management",
+          "bookStart": 315
+        },
+        {
+          "unitNo": 23,
+          "titleEn": "Visual Communication",
+          "bookStart": 329
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c10-em-maths": {
+    "key": "c10-em-maths",
+    "class": "10",
+    "subject": "Mathematics",
+    "part": "",
+    "medium": "english",
+    "pdf": "10th-maths-english-medium-2025.pdf",
+    "totalPdfPages": 352,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Relations and Functions",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Numbers and Sequences",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Algebra",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Geometry",
+          "bookStart": 161
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Coordinate Geometry",
+          "bookStart": 203
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Trigonometry",
+          "bookStart": 239
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Mensuration",
+          "bookStart": 269
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Statistics and Probability",
+          "bookStart": 301
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c10-em-social-science": {
+    "key": "c10-em-social-science",
+    "class": "10",
+    "subject": "Social Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "10th-social-science-english-medium-2025.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Outbreak of World War I and Its Aftermath",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The World between two World Wars",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "World war II",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "The World after World War II",
+          "bookStart": 40
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Social and Religious Reform Movements in the 19th Century",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Early Revolts against British Rule in Tamil Nadu",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Anti-Colonial Movements and the Birth of Nationalism",
+          "bookStart": 75
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Nationalism: Gandhian Phase",
+          "bookStart": 89
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Freedom Struggle in Tamil Nadu",
+          "bookStart": 105
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Social Transformation in Tamil Nadu",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "India - Location, Relief and Drainage",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Climate and Natural Vegetation of India",
+          "bookStart": 144
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "India - Agriculture",
+          "bookStart": 154
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "India - Resources and Industries",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "India - Population, Transport, Communication and Trade",
+          "bookStart": 186
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Physical Geography of Tamil Nadu",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Human Geography of Tamil Nadu",
+          "bookStart": 219
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Indian Constitution",
+          "bookStart": 239
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Central Government",
+          "bookStart": 248
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "State Government",
+          "bookStart": 259
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "India’s Foreign Policy",
+          "bookStart": 269
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "India’s International Relations",
+          "bookStart": 278
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Gross Domestic Product and its Growth: an Introduction",
+          "bookStart": 292
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Globalization and Trade",
+          "bookStart": 303
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Food Security and Nutrition",
+          "bookStart": 311
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Government and Taxes",
+          "bookStart": 321
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Industrial Clusters in Tamil Nadu",
+          "bookStart": 328
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-accountancy": {
+    "key": "c11-em-accountancy",
+    "class": "11",
+    "subject": "Accountancy",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-accountancy-english-medium-2024.pdf",
+    "totalPdfPages": 352,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "INTRODUCTION TO ACCOUNTING",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "CONCEPTUAL FRAMEWORK OF ACCOUNTING",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "BOOKS OF PRIME ENTRY",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "LEDGER",
+          "bookStart": 64
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "TRIAL BALANCE",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "SUBSIDIARY BOOKS - I",
+          "bookStart": 99
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "SUBSIDIARY BOOKS - II",
+          "bookStart": 126
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "BANK RECONCILIATION STATEMENT",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "RECTIFICATION OF ERRORS",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "DEPRECIATION ACCOUNTING",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "CAPITAL AND REVENUE TRANSACTIONS",
+          "bookStart": 228
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "FINAL ACCOUNTS OF SOLE PROPRIETORS - I",
+          "bookStart": 239
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "FINAL ACCOUNTS OF SOLE PROPRIETORS - II",
+          "bookStart": 269
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "COMPUTERISED ACCOUNTING",
+          "bookStart": 316
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-bio-botany": {
+    "key": "c11-em-bio-botany",
+    "class": "11",
+    "subject": "Biology",
+    "part": "Bio-Botany",
+    "medium": "english",
+    "pdf": "11th-bio-botany-english-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Plant Kingdom",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Vegetative Morphology",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Reproductive Morphology",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Taxonomy and Systematic Botany",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Cell: The Unit of Life",
+          "bookStart": 118
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Cell Cycle",
+          "bookStart": 140
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Biomolecules",
+          "bookStart": 150
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Tissue and Tissue System",
+          "bookStart": 168
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Secondary Growth",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Transport in Plants",
+          "bookStart": 203
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Mineral Nutrition",
+          "bookStart": 229
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Photosynthesis",
+          "bookStart": 241
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Respiration",
+          "bookStart": 261
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Plant Growth and Development",
+          "bookStart": 276
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-bio-zoology": {
+    "key": "c11-em-bio-zoology",
+    "class": "11",
+    "subject": "Biology",
+    "part": "Bio-Zoology",
+    "medium": "english",
+    "pdf": "11th-bio-zoology-english-medium-2024.pdf",
+    "totalPdfPages": 280,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "The Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Kingdom Animalia",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Tissue Level of Organisation",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Organ and Organ Systems in Animals",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Digestion and Absorption",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Respiration",
+          "bookStart": 92
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Body Fluids and Circulation",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Excretion",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Locomotion and Movement",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Neural Control and Coordination",
+          "bookStart": 169
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Chemical Coordination and Integration",
+          "bookStart": 196
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Trends in Economic Zoology",
+          "bookStart": 215
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-botany": {
+    "key": "c11-em-botany",
+    "class": "11",
+    "subject": "Botany",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-botany-english-medium-2024.pdf",
+    "totalPdfPages": 376,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Plant Kingdom",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Vegetative Morphology",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Reproductive Morphology",
+          "bookStart": 79
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Taxonomy and Systematic Botany",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Cell: The Unit of Life",
+          "bookStart": 144
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Cell Cycle",
+          "bookStart": 166
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Biomolecules",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Tissue and Tissue System",
+          "bookStart": 194
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Secondary Growth",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Transport in Plants",
+          "bookStart": 233
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Mineral Nutrition",
+          "bookStart": 259
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Photosynthesis",
+          "bookStart": 271
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Respiration",
+          "bookStart": 291
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Plant Growth and Development",
+          "bookStart": 306
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-business-maths-and-statistics": {
+    "key": "c11-em-business-maths-and-statistics",
+    "class": "11",
+    "subject": "Business Maths and Statistics",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-business-maths-and-statistics-english-medium-2024.pdf",
+    "totalPdfPages": 288,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Algebra",
+          "bookStart": 25
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Analytical Geometry",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Trigonometry",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Differential Calculus",
+          "bookStart": 96
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Applications of Differentiation",
+          "bookStart": 128
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Financial Mathematics",
+          "bookStart": 161
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Descriptive Statistics and Probability",
+          "bookStart": 178
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Correlation and Regression Analysis",
+          "bookStart": 210
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Operations Research",
+          "bookStart": 236
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-chemistry-1": {
+    "key": "c11-em-chemistry-1",
+    "class": "11",
+    "subject": "Chemistry",
+    "part": "Vol 1",
+    "medium": "english",
+    "pdf": "11th-chemistry-english-medium-volume-1-2024.pdf",
+    "totalPdfPages": 304,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Basic Concepts of Chemistry and Chemical Calculations",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Quantum Mechanical Model of Atom",
+          "bookStart": 38
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Periodic Classification Of Elements",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Hydrogen",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Alkali and Alkaline Earth Metals",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Gaseous State",
+          "bookStart": 158
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Thermodynamics",
+          "bookStart": 186
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-chemistry-2": {
+    "key": "c11-em-chemistry-2",
+    "class": "11",
+    "subject": "Chemistry",
+    "part": "Vol 2",
+    "medium": "english",
+    "pdf": "11th-chemistry-english-medium-volume-2-2024.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 8,
+          "titleEn": "Physical and Chemical Equilibrium",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Solutions",
+          "bookStart": 30
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Chemical Bonding",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Fundamentals of Organic Chemistry",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Basic concepts of organic reactions",
+          "bookStart": 161
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Hydrocarbons",
+          "bookStart": 178
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Haloalkanes and Haloarenes",
+          "bookStart": 225
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Environmental Chemistry",
+          "bookStart": 259
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-commerce": {
+    "key": "c11-em-commerce",
+    "class": "11",
+    "subject": "Commerce",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-commerce-english-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 13,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Historical Background of Commerce in the Sub-Continent",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Objectives of Business",
+          "bookStart": 10
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Classification of Business Activities",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Sole Proprietorship",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Hindu Undivided Family and Partnership",
+          "bookStart": 30
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Joint Stock Company",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Cooperative Organisation",
+          "bookStart": 60
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Multi National Corporations (MNCs)",
+          "bookStart": 70
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Government Organisation",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Reserve Bank of India",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Types of Banks",
+          "bookStart": 97
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Functions of Commercial banks",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Warehousing",
+          "bookStart": 118
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Transportation",
+          "bookStart": 127
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Insurance",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Emerging Service Business in India",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Social responsibility of business",
+          "bookStart": 169
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Business Ethics and Corporate Governance",
+          "bookStart": 179
+        },
+        {
+          "unitNo": 19,
+          "titleEn": "Sources of Business Finance",
+          "bookStart": 186
+        },
+        {
+          "unitNo": 20,
+          "titleEn": "International Finance",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 21,
+          "titleEn": "Micro, Small and Medium Enterprises (MSMEs) and Self Help Groups (SHGs)",
+          "bookStart": 207
+        },
+        {
+          "unitNo": 22,
+          "titleEn": "Types of Trade",
+          "bookStart": 215
+        },
+        {
+          "unitNo": 23,
+          "titleEn": "Channels of Distribution",
+          "bookStart": 220
+        },
+        {
+          "unitNo": 24,
+          "titleEn": "Retailing",
+          "bookStart": 234
+        },
+        {
+          "unitNo": 25,
+          "titleEn": "International Business",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 26,
+          "titleEn": "Export and Import Procedures",
+          "bookStart": 255
+        },
+        {
+          "unitNo": 27,
+          "titleEn": "Facilitators of International Business",
+          "bookStart": 276
+        },
+        {
+          "unitNo": 28,
+          "titleEn": "Balance of Trade and Balance of Payments",
+          "bookStart": 286
+        },
+        {
+          "unitNo": 29,
+          "titleEn": "Elements of Contract",
+          "bookStart": 291
+        },
+        {
+          "unitNo": 30,
+          "titleEn": "Performance of Contract",
+          "bookStart": 298
+        },
+        {
+          "unitNo": 31,
+          "titleEn": "Discharge and Breach of a Contract",
+          "bookStart": 304
+        },
+        {
+          "unitNo": 32,
+          "titleEn": "Direct Taxes",
+          "bookStart": 309
+        },
+        {
+          "unitNo": 33,
+          "titleEn": "Indirect Taxation",
+          "bookStart": 315
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-economics": {
+    "key": "c11-em-economics",
+    "class": "11",
+    "subject": "Economics",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-economics-english-medium-2024.pdf",
+    "totalPdfPages": 288,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Introduction to Micro Economics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Consumption Analysis",
+          "bookStart": 25
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Production Analysis",
+          "bookStart": 54
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Cost and Revenue Analysis",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Market Structure and Pricing",
+          "bookStart": 99
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Distribution Analysis",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Indian Economy",
+          "bookStart": 143
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Indian Economy Before and After Independence",
+          "bookStart": 166
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Development Experiences in India",
+          "bookStart": 189
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Rural Economy",
+          "bookStart": 205
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Tamil Nadu Economy",
+          "bookStart": 225
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Mathematical Methods for Economics",
+          "bookStart": 248
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-computer-science": {
+    "key": "c11-em-computer-science",
+    "class": "11",
+    "subject": "Computer Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-computer-science-english-medium-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Introduction to Computers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Number Systems",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Computer Organization",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Theoretical Concepts of Operating System",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Working with Windows Operating System",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Specification and Abstraction",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Composition and Decomposition",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Iteration and recursion",
+          "bookStart": 102
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Introduction to C++",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Flow of Control",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Functions",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Arrays and Structures",
+          "bookStart": 206
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Introducton to Object Oriented Programming Techniques",
+          "bookStart": 228
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Classes and objects",
+          "bookStart": 233
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Polymorphism",
+          "bookStart": 249
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Inheritance",
+          "bookStart": 260
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Computer Ethics and Cyber Security",
+          "bookStart": 275
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Tamil Computing",
+          "bookStart": 286
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-english": {
+    "key": "c11-em-english",
+    "class": "11",
+    "subject": "English",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-english-english-medium-2024.pdf",
+    "totalPdfPages": 216,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "The Portrait of a Lady",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The Queen of Boxing",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Forgetting",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Tight Corners",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "The Convocation Address",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "The Accidental Tourist",
+          "bookStart": 168
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-computer-applications": {
+    "key": "c11-em-computer-applications",
+    "class": "11",
+    "subject": "Computer Applications",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-computer-applications-english-medium-2024.pdf",
+    "totalPdfPages": 368,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Introduction to Computers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Number Systems",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Computer Organisation",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Theoretical Concepts of Operating System",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Working with Windows Operating System",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Introduction to Word Processor",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Working with OpenOffice Calc",
+          "bookStart": 102
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Presentation Basics",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Introduction to Internet and Email",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "HTML - Structural Tags",
+          "bookStart": 219
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "HTML - Formatting text, Creating Tables, List and Links",
+          "bookStart": 238
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "HTML - Adding multimedia elements and Forms",
+          "bookStart": 268
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "CSS - Cascading Style Sheets",
+          "bookStart": 286
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Introduction to Javascript",
+          "bookStart": 294
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Control Structure in Javascript",
+          "bookStart": 315
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "JavaScript Functions",
+          "bookStart": 331
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Computer Ethics and Cyber Security",
+          "bookStart": 337
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Tamil Computing",
+          "bookStart": 343
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-history": {
+    "key": "c11-em-history",
+    "class": "11",
+    "subject": "History",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-history-english-medium-2025.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Early India: From the Beginnings to the Indus Civilisation",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Early India: The Chalcolithic, Megalithic, Iron Age and Vedic Cultures",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Rise of Territorial Kingdoms and New Religious Sects",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Emergence of State and Empire",
+          "bookStart": 46
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Evolution of Society in South India",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Polity and Society in Post-Mauryan Period",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "The Guptas",
+          "bookStart": 89
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Harsha and Rise of Regional Kingdoms",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Cultural Development in South India",
+          "bookStart": 117
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Advent of Arabs and Turks",
+          "bookStart": 135
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Later Cholas and Pandyas",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Bahmani and Vijayanagar Kingdoms",
+          "bookStart": 175
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Cultural Syncretism: Bhakti Movement in India",
+          "bookStart": 190
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "The Mughal Empire",
+          "bookStart": 199
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "The Marathas",
+          "bookStart": 225
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "The Coming of the Europeans",
+          "bookStart": 243
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Effects of British Rule",
+          "bookStart": 264
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Early Resistance to British Rule",
+          "bookStart": 279
+        },
+        {
+          "unitNo": 19,
+          "titleEn": "Towards Modernity",
+          "bookStart": 298
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-maths-1": {
+    "key": "c11-em-maths-1",
+    "class": "11",
+    "subject": "Mathematics",
+    "part": "Vol 1",
+    "medium": "english",
+    "pdf": "11th-maths-english-medium-volume-1-2025.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Sets, Relations and Functions",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Basic Algebra",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Trigonometry",
+          "bookStart": 87
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Combinatorics and Mathematical Induction",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Binomial Theorem, Sequences and Series",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Two Dimensional Analytical Geometry",
+          "bookStart": 237
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-geography": {
+    "key": "c11-em-geography",
+    "class": "11",
+    "subject": "Geography",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-geography-english-medium-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Fundamentals of Geography",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The Solar system and the Earth",
+          "bookStart": 21
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Lithosphere – Endogenic Processes",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Lithosphere – Exogenic Processes",
+          "bookStart": 78
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Hydrosphere",
+          "bookStart": 105
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Atmosphere",
+          "bookStart": 137
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "The Biosphere",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Natural Disasters - Public Awareness For Disaster Risk Reduction",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Map and Scale",
+          "bookStart": 231
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Representation of Relief Features and Climatic Data",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Interpretation of Topographical Map",
+          "bookStart": 254
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Weather Maps",
+          "bookStart": 263
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Field Work and Report Writing",
+          "bookStart": 278
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-maths-2": {
+    "key": "c11-em-maths-2",
+    "class": "11",
+    "subject": "Mathematics",
+    "part": "Vol 2",
+    "medium": "english",
+    "pdf": "11th-maths-english-medium-volume-2-2025.pdf",
+    "totalPdfPages": 288,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 7,
+          "titleEn": "Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Vector Algebra",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Differential Calculus - Limits and Continuity",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Differential Calculus - Differentiability and Methods of Differentiation",
+          "bookStart": 135
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Integral Calculus",
+          "bookStart": 182
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Introduction to probability theory",
+          "bookStart": 232
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-physics-1": {
+    "key": "c11-em-physics-1",
+    "class": "11",
+    "subject": "Physics",
+    "part": "Vol 1",
+    "medium": "english",
+    "pdf": "11th-physics-english-medium-volume-1-2024.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Nature of Physical World and Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Kinematics",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Laws of Motion",
+          "bookStart": 105
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Work, Energy and Power",
+          "bookStart": 167
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Motion of System of Particles and Rigid Bodies",
+          "bookStart": 208
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-physics-2": {
+    "key": "c11-em-physics-2",
+    "class": "11",
+    "subject": "Physics",
+    "part": "Vol 2",
+    "medium": "english",
+    "pdf": "11th-physics-english-medium-volume-2-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 6,
+          "titleEn": "Gravitation",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Properties of Matter",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Heat and Thermodynamics",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Kinetic Theory of Gases",
+          "bookStart": 164
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Oscillations",
+          "bookStart": 188
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Waves",
+          "bookStart": 224
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-statistics": {
+    "key": "c11-em-statistics",
+    "class": "11",
+    "subject": "Statistics",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-statistics-english-medium-2025.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Scope of Statistics and Types of Data",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Collection of Data and Sampling Methods",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Classification and Tabulation of Data",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Diagrammatic and Graphical Representation of Data",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Measures of Central Tendency",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Measures of Dispersion",
+          "bookStart": 157
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Mathematical Methods",
+          "bookStart": 191
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Elementary Probability Theory",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Random Variable and Mathematical Expectation",
+          "bookStart": 253
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Probability Distributions",
+          "bookStart": 288
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-zoology": {
+    "key": "c11-em-zoology",
+    "class": "11",
+    "subject": "Zoology",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-zoology-english-medium-2024.pdf",
+    "totalPdfPages": 304,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "The Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Kingdom Animalia",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Tissue Level of Organisation",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Organ and Organ Systems in Animals",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Digestion and Absorption",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Respiration",
+          "bookStart": 94
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Body Fluids and Circulation",
+          "bookStart": 112
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Excretion",
+          "bookStart": 136
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Locomotion and Movement",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Neural Control and Coordination",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Chemical Coordination and Integration",
+          "bookStart": 203
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Basic Medical Instruments and Techniques",
+          "bookStart": 222
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Trends in Economic Zoology",
+          "bookStart": 237
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-accountancy": {
+    "key": "c12-em-accountancy",
+    "class": "12",
+    "subject": "Accountancy",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-accountancy-english-medium-2024.pdf",
+    "totalPdfPages": 368,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Accounts from incomplete records",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Accounts of not–for–profit organisation",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Accounts of partnership firms–fundamentals",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Goodwill in partnership accounts",
+          "bookStart": 119
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Admission of a partner",
+          "bookStart": 137
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Retirement and death of a partner",
+          "bookStart": 183
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Company accounts",
+          "bookStart": 225
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Financial Statement Analysis",
+          "bookStart": 263
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Ratio Analysis",
+          "bookStart": 293
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Computerised Accounting system-Tally",
+          "bookStart": 327
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-em-political-science": {
+    "key": "c11-em-political-science",
+    "class": "11",
+    "subject": "Political Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "11th-political-science-english-medium-2024.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Introduction to Political Science",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "State",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Basic concepts of Political Science - Part I",
+          "bookStart": 30
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Basic concepts of Political Science - Part II",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Democracy",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Forms of Government",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Political Thought",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Political Ideologies - Part I",
+          "bookStart": 135
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Political Ideologies - Part II",
+          "bookStart": 167
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Public Opinion and Party System",
+          "bookStart": 187
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Election and Representation",
+          "bookStart": 201
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Local Governments",
+          "bookStart": 222
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Social Justice",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Political Developments in Tamilnadu",
+          "bookStart": 264
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Tamil Nadu Political Thought",
+          "bookStart": 280
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-bio-zoology": {
+    "key": "c12-em-bio-zoology",
+    "class": "12",
+    "subject": "Biology",
+    "part": "Bio-Zoology",
+    "medium": "english",
+    "pdf": "12th-bio-zoology-english-medium-2024.pdf",
+    "totalPdfPages": 264,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Reproduction in Organisms",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Human Reproduction",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Reproductive Health",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Principles of Inheritance and Variation",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Molecular Genetics",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Evolution",
+          "bookStart": 89
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Human Health and Diseases",
+          "bookStart": 107
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Microbes in Human Welfare",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Applications of Biotechnology",
+          "bookStart": 147
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Organisms and Populations",
+          "bookStart": 162
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Biodiversity and its Conservation",
+          "bookStart": 181
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Environmental Issues",
+          "bookStart": 201
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-bio-botany": {
+    "key": "c12-em-bio-botany",
+    "class": "12",
+    "subject": "Biology",
+    "part": "Bio-Botany",
+    "medium": "english",
+    "pdf": "12th-bio-botany-english-medium-2024.pdf",
+    "totalPdfPages": 264,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Asexual and Sexual Reproduction in Plants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Classical Genetics",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Chromosomal Basis of Inheritance",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Principles and Processes of Biotechnology",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Plant Tissue Culture",
+          "bookStart": 96
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Principles of Ecology",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Ecosystem",
+          "bookStart": 134
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Environmental Issues",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Plant Breeding",
+          "bookStart": 171
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Economically Useful Plants and Entrepreneurial Botany",
+          "bookStart": 185
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-botany": {
+    "key": "c12-em-botany",
+    "class": "12",
+    "subject": "Botany",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-botany-english-medium-2024.pdf",
+    "totalPdfPages": 312,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Asexual and Sexual Reproduction in Plants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Classical Genetics",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Chromosomal Basis of Inheritance",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Principles and Processes of Biotechnology",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Plant Tissue Culture",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Principles of Ecology",
+          "bookStart": 123
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Ecosystem",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Environmental Issues",
+          "bookStart": 178
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Plant Breeding",
+          "bookStart": 199
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Economically Useful Plants and Entrepreneurial Botany",
+          "bookStart": 216
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-business-maths-and-statistics": {
+    "key": "c12-em-business-maths-and-statistics",
+    "class": "12",
+    "subject": "Business Maths and Statistics",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-business-maths-and-statistics-english-medium-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Applications of Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Integral Calculus – I",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Integral Calculus – II",
+          "bookStart": 60
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Differential Equations",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Numerical Methods",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Random Variable and Mathematical expectation",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Probability Distributions",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Sampling techniques and Statistical Inference",
+          "bookStart": 175
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Applied Statistics",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Operations Research",
+          "bookStart": 238
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-chemistry-1": {
+    "key": "c12-em-chemistry-1",
+    "class": "12",
+    "subject": "Chemistry",
+    "part": "Vol 1",
+    "medium": "english",
+    "pdf": "12th-chemistry-english-medium-volume-1-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Metallurgy",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "p-Block Elements-I",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "p-Block Elements - II",
+          "bookStart": 56
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Transition and Inner Transition Elements",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Coordination Chemistry",
+          "bookStart": 130
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Solid State",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Chemical Kinetics",
+          "bookStart": 204
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-chemistry-2": {
+    "key": "c12-em-chemistry-2",
+    "class": "12",
+    "subject": "Chemistry",
+    "part": "Vol 2",
+    "medium": "english",
+    "pdf": "12th-chemistry-english-medium-volume-2-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 8,
+          "titleEn": "Ionic Equilibrium",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Electro Chemistry",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Surface Chemistry",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Hydroxy Compounds and Ethers",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Carbonyl Compounds and Carboxylic Acids",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Organic Nitrogen Compounds",
+          "bookStart": 196
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Biomolecules",
+          "bookStart": 237
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 272
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-computer-applications": {
+    "key": "c12-em-computer-applications",
+    "class": "12",
+    "subject": "Computer Applications",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-computer-applications-english-medium-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Multimedia",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "An Introduction to Adobe PageMaker",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Introduction to Database Management System",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "PHP: Hypertext Preprocessor",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Functions and Arrays in PHP",
+          "bookStart": 98
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Conditional Statements in PHP",
+          "bookStart": 108
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Loops in PHP",
+          "bookStart": 117
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Forms and Files",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Connecting PHP and MYSQL",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Introduction to Computer Networks",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Network Examples and Protocols",
+          "bookStart": 148
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Domain Name System (DNS)",
+          "bookStart": 162
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Network Cabling",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Open Source Concepts",
+          "bookStart": 190
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "E-Commerce",
+          "bookStart": 198
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Electronic Payment Systems",
+          "bookStart": 219
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "E-Commerce Security Systems",
+          "bookStart": 234
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Electronic Data Interchange- EDI",
+          "bookStart": 246
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-computer-science": {
+    "key": "c12-em-computer-science",
+    "class": "12",
+    "subject": "Computer Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-computer-science-english-medium-2024.pdf",
+    "totalPdfPages": 360,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Function",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Data Abstraction",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Scoping",
+          "bookStart": 21
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Algorithmic Strategies",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Python -Variables and Operators",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Control Structures",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Python functions",
+          "bookStart": 89
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Strings and String manipulation",
+          "bookStart": 114
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Lists, Tuples, Sets and Dictionary",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Python Classes and objects",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Database Concepts",
+          "bookStart": 182
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Structured Query Language (SQL)",
+          "bookStart": 198
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Python and CSV files",
+          "bookStart": 224
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Importing C++ programs in Python.",
+          "bookStart": 259
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Data manipulation through SQL",
+          "bookStart": 278
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Data visualization using pyplot: line chart, pie chart and bar chart",
+          "bookStart": 307
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-commerce": {
+    "key": "c12-em-commerce",
+    "class": "12",
+    "subject": "Commerce",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-commerce-english-medium-2024.pdf",
+    "totalPdfPages": 288,
+    "toc": {
+      "firstLessonPdfPage": 13,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "PRINCIPLES OF MANAGEMENT",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "FUNCTIONS OF MANAGEMENT",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "MANAGEMENT BY OBJECTIVES (MBO) and MANAGEMENT BY EXCEPTION (MBE)",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "INTRODUCTION TO FINANCIAL MARKETS",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "CAPITAL MARKET",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "MONEY MARKET",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "STOCK EXCHANGE",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "SECURITIES EXCHANGE BOARD OF INDIA (SEBI)",
+          "bookStart": 59
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "FUNDAMENTALS OF HRM",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "RECRUITMENT METHODS",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "EMPLOYEE SELECTION PROCESS",
+          "bookStart": 79
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "EMPLOYEE TRAINING METHOD",
+          "bookStart": 89
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "CONCEPT OF MARKET AND MARKETER",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "MARKETING AND MARKETING MIX",
+          "bookStart": 108
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "RECENT TRENDS IN MARKETING",
+          "bookStart": 116
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "CONSUMERISM",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "RIGHTS, DUTIES & RESPONSIBILITIES OF CONSUMERS",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "GRIEVANCE REDRESSAL MECHANISM",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 19,
+          "titleEn": "ENVIRONMENTAL FACTORS",
+          "bookStart": 153
+        },
+        {
+          "unitNo": 20,
+          "titleEn": "LIBERALIZATION, PRIVATIZATION AND GLOBALIZATION",
+          "bookStart": 163
+        },
+        {
+          "unitNo": 21,
+          "titleEn": "THE SALE OF GOODS ACT, 1930",
+          "bookStart": 171
+        },
+        {
+          "unitNo": 22,
+          "titleEn": "THE NEGOTIABLE INSTRUMENTS ACT, 1881",
+          "bookStart": 185
+        },
+        {
+          "unitNo": 23,
+          "titleEn": "ELEMENTS OF ENTREPRENEURSHIP",
+          "bookStart": 199
+        },
+        {
+          "unitNo": 24,
+          "titleEn": "TYPES OF ENTREPRENEURS",
+          "bookStart": 215
+        },
+        {
+          "unitNo": 25,
+          "titleEn": "GOVERNMENT SCHEMES FOR ENTREPRENEURIAL DEVELOPMENT",
+          "bookStart": 223
+        },
+        {
+          "unitNo": 26,
+          "titleEn": "COMPANIES ACT, 2013",
+          "bookStart": 232
+        },
+        {
+          "unitNo": 27,
+          "titleEn": "COMPANY MANAGEMENT",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 28,
+          "titleEn": "COMPANY SECRETARY",
+          "bookStart": 260
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-economics": {
+    "key": "c12-em-economics",
+    "class": "12",
+    "subject": "Economics",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-economics-english-medium-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Introduction to Macro Economics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "National Income",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Theories of Employment and Income",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Consumption and Investment Functions",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Monetary Economics",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Banking",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "International Economics",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "International Economic Organisations",
+          "bookStart": 154
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Fiscal Economics",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Environmental Economics",
+          "bookStart": 212
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Economics of Development and Planning",
+          "bookStart": 237
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Introduction to Statistical Methods and Econometrics",
+          "bookStart": 257
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-english": {
+    "key": "c12-em-english",
+    "class": "12",
+    "subject": "English",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-english-english-medium-2024.pdf",
+    "totalPdfPages": 248,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Two Gentlemen of Verona",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "A Nice Cup of Tea",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "In Celebration of Being Alive",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "The Summit",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "The Chair",
+          "bookStart": 142
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "On the Rule of the Road",
+          "bookStart": 178
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-geography": {
+    "key": "c12-em-geography",
+    "class": "12",
+    "subject": "Geography",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-geography-english-medium-2024.pdf",
+    "totalPdfPages": 216,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Population Geography",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Human Settlements",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Resources",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Economic Activities",
+          "bookStart": 62
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Cultural And Political Geography",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Geoinformatics",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Sustainable Development",
+          "bookStart": 130
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Man-Made Disasters - Public Awareness For Disaster Risk Reduction",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Surveying",
+          "bookStart": 159
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Map Projection",
+          "bookStart": 164
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Thematic Mapping",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Representation of Geographical Data",
+          "bookStart": 186
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Statistical Techniques",
+          "bookStart": 195
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-maths-2": {
+    "key": "c12-em-maths-2",
+    "class": "12",
+    "subject": "Mathematics",
+    "part": "Vol 2",
+    "medium": "english",
+    "pdf": "12th-maths-english-medium-volume-2-2025.pdf",
+    "totalPdfPages": 272,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 7,
+          "titleEn": "Applications of Differential Calculus",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Differentials and Partial Derivatives",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Applications of Integration",
+          "bookStart": 90
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Ordinary Differential Equations",
+          "bookStart": 144
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Probability Distributions",
+          "bookStart": 179
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Discrete Mathematics",
+          "bookStart": 224
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-history": {
+    "key": "c12-em-history",
+    "class": "12",
+    "subject": "History",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-history-english-medium-2025.pdf",
+    "totalPdfPages": 272,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Rise of Nationalism in India",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Rise of Extremism and Swadeshi Movement",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Impact of World War I on Indian Freedom Movement",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Advent of Gandhi and Mass Mobilisation",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Period of Radicalism in Anti-imperialist Struggles",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Communalism in Nationalist Politics",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Last Phase of Indian National Movement",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Reconstruction of Post-colonial India",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Envisioning a New Socio-Economic Order",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Modern World: The Age of Reason",
+          "bookStart": 130
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "The Age of Revolutions",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Europe in Turmoil",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Imperialism and its Onslaught",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Outbreak of World War II and its Impact in Colonies",
+          "bookStart": 219
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "The World after World War II",
+          "bookStart": 244
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-maths-1": {
+    "key": "c12-em-maths-1",
+    "class": "12",
+    "subject": "Mathematics",
+    "part": "Vol 1",
+    "medium": "english",
+    "pdf": "12th-maths-english-medium-volume-1-2025.pdf",
+    "totalPdfPages": 304,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Applications of Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Complex Numbers",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Theory of Equations",
+          "bookStart": 97
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Inverse Trigonometric Functions",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Two Dimensional Analytical Geometry-II",
+          "bookStart": 172
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Applications of Vector Algebra",
+          "bookStart": 221
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-physics-2": {
+    "key": "c12-em-physics-2",
+    "class": "12",
+    "subject": "Physics",
+    "part": "Vol 2",
+    "medium": "english",
+    "pdf": "12th-physics-english-medium-volume-2-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 6,
+          "titleEn": "Ray Optics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Wave Optics",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Dual Nature of Radiation and Matter",
+          "bookStart": 108
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Atomic and Nuclear physics",
+          "bookStart": 141
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Electronics and Communication",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Recent Developments in Physics",
+          "bookStart": 253
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-political-science": {
+    "key": "c12-em-political-science",
+    "class": "12",
+    "subject": "Political Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-political-science-english-medium-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Constitution of India",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Legislature",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Executive",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Indian Judiciary",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Federalism in India",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Administrative Machinery in India",
+          "bookStart": 107
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Challenges of Nation Building",
+          "bookStart": 133
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Planning and Development Politics",
+          "bookStart": 160
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "India and the World",
+          "bookStart": 188
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "India and It’s Neighbours",
+          "bookStart": 208
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "International Organisations",
+          "bookStart": 249
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Environmental Concerns and Globalisation",
+          "bookStart": 277
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-physics-1": {
+    "key": "c12-em-physics-1",
+    "class": "12",
+    "subject": "Physics",
+    "part": "Vol 1",
+    "medium": "english",
+    "pdf": "12th-physics-english-medium-volume-1-2024.pdf",
+    "totalPdfPages": 352,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Electrostatics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Current Electricity",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Magnetism and magnetic effects of electric current",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Electromagnetic Induction And Alternating Current",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Electromagnetic waves",
+          "bookStart": 266
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-statistics": {
+    "key": "c12-em-statistics",
+    "class": "12",
+    "subject": "Statistics",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-statistics-english-medium-2024.pdf",
+    "totalPdfPages": 280,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Tests of Significance – Basic Concepts and Large Sample Tests",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Tests Based on Sampling Distributions - I",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Tests Based on Sampling Distributions - II",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Correlation Analysis",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Regression Analysis",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Index Numbers",
+          "bookStart": 153
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Time Series and Forecasting",
+          "bookStart": 182
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Vital Statistics and Official Statistics",
+          "bookStart": 208
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Project Work",
+          "bookStart": 247
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-em-english": {
+    "key": "c9-em-english",
+    "class": "9",
+    "subject": "English",
+    "part": "",
+    "medium": "english",
+    "pdf": "9th-english-english-medium-2024.pdf",
+    "totalPdfPages": 224,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Learning the Game",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "I can’t Climb Trees Anymore",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Old Man River",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Seventeen Oranges",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Water – The Elixir of Life",
+          "bookStart": 117
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "From Zero to Infinity",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "A Birthday Letter",
+          "bookStart": 177
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-em-zoology": {
+    "key": "c12-em-zoology",
+    "class": "12",
+    "subject": "Zoology",
+    "part": "",
+    "medium": "english",
+    "pdf": "12th-zoology-english-medium-2024.pdf",
+    "totalPdfPages": 280,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Reproduction in Organisms",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Human Reproduction",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Reproductive Health",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Principles of Inheritance and Variation",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Molecular Genetics",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Evolution",
+          "bookStart": 92
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Human Health and Diseases",
+          "bookStart": 112
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Immunology",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Microbes in Human Welfare",
+          "bookStart": 148
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Applications of Biotechnology",
+          "bookStart": 157
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Organisms and Populations",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Biodiversity and its Conservation",
+          "bookStart": 197
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Environmental Issues",
+          "bookStart": 219
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-em-maths": {
+    "key": "c9-em-maths",
+    "class": "9",
+    "subject": "Mathematics",
+    "part": "",
+    "medium": "english",
+    "pdf": "9th-maths-english-medium-2025.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "SET LANGUAGE",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "REAL NUMBERS",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "ALGEBRA",
+          "bookStart": 78
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "GEOMETRY",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "COORDINATE GEOMETRY",
+          "bookStart": 185
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "TRIGONOMETRY",
+          "bookStart": 222
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "MENSURATION",
+          "bookStart": 248
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "STATISTICS",
+          "bookStart": 266
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "PROBABILITY",
+          "bookStart": 291
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-em-social-science": {
+    "key": "c9-em-social-science",
+    "class": "9",
+    "subject": "Social Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "9th-social-science-english-medium-2025.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Evolution of Humans and Society - Prehistoric Period",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Ancient Civilisations",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Early Tamil Society and Culture",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Intellectual Awakening and Socio-Political Changes",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "The Classical World",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "The Middle Ages",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "State and Society in Medieval India",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "The Beginning of the Modern Age",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "The Age of Revolutions",
+          "bookStart": 113
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Industrial Revolution",
+          "bookStart": 130
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Colonialism in Asia and Africa",
+          "bookStart": 142
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Lithosphere – I Endogenetic Processes",
+          "bookStart": 157
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Lithosphere – II Exogenetic Processes",
+          "bookStart": 167
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Atmosphere",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Hydrosphere",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Biosphere",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Man and Environment",
+          "bookStart": 210
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Mapping Skills",
+          "bookStart": 220
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Disaster Management: Responding to Disasters",
+          "bookStart": 230
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Forms of Government and Democracy",
+          "bookStart": 238
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Election, Political Parties and Pressure Groups",
+          "bookStart": 246
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Human Rights",
+          "bookStart": 253
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Forms of Government",
+          "bookStart": 265
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Local Self Government",
+          "bookStart": 271
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Road safety",
+          "bookStart": 279
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Understanding Development: Perspectives, Measurement and Sustainability",
+          "bookStart": 285
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Employment in India and Tamil Nadu",
+          "bookStart": 293
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Money and Credit",
+          "bookStart": 300
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Agriculture in Tamil Nadu",
+          "bookStart": 307
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Migration",
+          "bookStart": 313
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-em-science": {
+    "key": "c9-em-science",
+    "class": "9",
+    "subject": "Science",
+    "part": "",
+    "medium": "english",
+    "pdf": "9th-science-english-medium-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Motion",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Fluids",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Electric charge and Electric current",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Magnetism and Electromagnetism",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Light",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Heat",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Sound",
+          "bookStart": 91
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Universe",
+          "bookStart": 102
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Matter Around Us",
+          "bookStart": 113
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Atomic Structure",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Periodic Classification of Elements",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Chemical Bonding",
+          "bookStart": 148
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Acids, Bases and Salts",
+          "bookStart": 162
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Carbon and its Compounds",
+          "bookStart": 172
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Applied Chemistry",
+          "bookStart": 185
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Animal Kingdom",
+          "bookStart": 199
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Organisation of Tissues",
+          "bookStart": 210
+        },
+        {
+          "unitNo": 19,
+          "titleEn": "Plant Physiology",
+          "bookStart": 226
+        },
+        {
+          "unitNo": 20,
+          "titleEn": "Organ Systems in Animals",
+          "bookStart": 233
+        },
+        {
+          "unitNo": 21,
+          "titleEn": "Nutrition and Health",
+          "bookStart": 247
+        },
+        {
+          "unitNo": 22,
+          "titleEn": "World of Microbes",
+          "bookStart": 258
+        },
+        {
+          "unitNo": 23,
+          "titleEn": "Economic Biology",
+          "bookStart": 273
+        },
+        {
+          "unitNo": 24,
+          "titleEn": "Environmental Science",
+          "bookStart": 290
+        },
+        {
+          "unitNo": 25,
+          "titleEn": "LibreOffice Impress",
+          "bookStart": 302
+        }
+      ]
+    },
+    "status": "ok"
+  }
+}

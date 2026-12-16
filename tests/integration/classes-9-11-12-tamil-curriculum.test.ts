@@ -34,34 +34,44 @@ describe('Classes 9, 11, and 12 Tamil-medium knowledge bank integration', () => 
     const c11 = getBundledRecordsForClassLevel('11');
     const c12 = getBundledRecordsForClassLevel('12');
 
-    expect(c9).toHaveLength(71);
-    expect(c11).toHaveLength(251);
-    expect(c12).toHaveLength(227);
+    expect(c9).toHaveLength(142);
+    expect(c11).toHaveLength(512);
+    expect(c12).toHaveLength(459);
+
+    expect(c9.filter((r) => r.medium === 'tamil')).toHaveLength(71);
+    expect(c9.filter((r) => r.medium === 'english')).toHaveLength(71);
+    expect(c11.filter((r) => r.medium === 'tamil')).toHaveLength(251);
+    expect(c11.filter((r) => r.medium === 'english')).toHaveLength(261);
+    expect(c12.filter((r) => r.medium === 'tamil')).toHaveLength(227);
+    expect(c12.filter((r) => r.medium === 'english')).toHaveLength(232);
 
     // Ensure every conceptSlug across 9, 11, 12 is unique
     const slugs = [...c9, ...c11, ...c12].map((r) => r.conceptSlug);
     expect(new Set(slugs).size).toBe(slugs.length);
 
-    // Ensure multi-part books have continuous non-colliding chapter numbers (e.g., Class 11 Biology & Class 12 Physics)
-    const c11Bio = c11.filter((r) => r.subjectName === 'Biology').map((r) => r.chapterNumber);
+    // Ensure multi-part books have continuous non-colliding chapter numbers per medium
+    const c11Bio = c11.filter((r) => r.subjectName === 'Biology' && r.medium === 'tamil').map((r) => r.chapterNumber);
     expect(new Set(c11Bio).size).toBe(c11Bio.length);
     expect(Math.max(...c11Bio)).toBe(c11Bio.length);
 
-    const c12Physics = c12.filter((r) => r.subjectName === 'Physics').map((r) => r.chapterNumber);
+    const c12Physics = c12.filter((r) => r.subjectName === 'Physics' && r.medium === 'tamil').map((r) => r.chapterNumber);
     expect(new Set(c12Physics).size).toBe(11);
     expect(Math.max(...c12Physics)).toBe(11);
   });
 
-  it('builds eligible syllabus subjects with ingested Tamil chapters for Classes 9, 11, and 12', () => {
-    const c9Eligible = getEligibleSubjectsForProfile(makeProfile('9'));
+  it('builds eligible syllabus subjects filtered by medium for Classes 9, 11, and 12', () => {
+    const c9Eligible = getEligibleSubjectsForProfile(makeProfile('9', 'tamil'));
     const c9Social = c9Eligible.subjects.find((s) => s.name === 'Social Science');
     expect(c9Social?.chaptersTotal).toBe(30);
 
-    const c11Eligible = getEligibleSubjectsForProfile(makeProfile('11'));
+    const c9EnglishMed = getEligibleSubjectsForProfile(makeProfile('9', 'english'));
+    expect(c9EnglishMed.subjects.find((s) => s.name === 'Social Science')?.chaptersTotal).toBe(30);
+
+    const c11Eligible = getEligibleSubjectsForProfile(makeProfile('11', 'tamil'));
     const c11Physics = c11Eligible.subjects.find((s) => s.name === 'Physics');
     expect(c11Physics?.chaptersTotal).toBe(11);
 
-    const c12Eligible = getEligibleSubjectsForProfile(makeProfile('12'));
+    const c12Eligible = getEligibleSubjectsForProfile(makeProfile('12', 'tamil'));
     const c12Commerce = c12Eligible.subjects.find((s) => s.name === 'Commerce');
     expect(c12Commerce?.chaptersTotal).toBe(28);
   });

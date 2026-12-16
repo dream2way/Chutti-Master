@@ -1,0 +1,2808 @@
+{
+  "c1-em-t1-evs": {
+    "key": "c1-em-t1-evs",
+    "class": "1",
+    "subject": "Environmental Studies",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "1st-environmental-science-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 65,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "My World",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "My Health",
+          "bookStart": 88
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c1-em-t3-en": {
+    "key": "c1-em-t3-en",
+    "class": "1",
+    "subject": "English",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "1st-english-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 68,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "My Garden",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Time and calendar",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Rain... Rain... Rain",
+          "bookStart": 100
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c1-em-t2-evs": {
+    "key": "c1-em-t2-evs",
+    "class": "1",
+    "subject": "Environmental Studies",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "1st-environmental-science-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 53,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Our Green Friends",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Genie's Garden",
+          "bookStart": 92
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c1-em-t3-evs": {
+    "key": "c1-em-t3-evs",
+    "class": "1",
+    "subject": "Environmental Studies",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "1st-environmental-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 49,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 6,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Materials Around Us",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Our Neighbourhood",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Transport",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Day and Night",
+          "bookStart": 91
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Science in Everyday Life",
+          "bookStart": 97
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c1-em-t1-math": {
+    "key": "c1-em-t1-math",
+    "class": "1",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "1st-maths-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 85,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Where is the Ball?",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Things I Like",
+          "bookStart": 8
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "How Many Toys?",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "What are Missing?",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Who has More?",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Total Balloons",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Things Around Me",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Remaining Balloons",
+          "bookStart": 65
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c1-em-t2-math": {
+    "key": "c1-em-t2-math",
+    "class": "1",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "1st-maths-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 73,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Thirsty Birds",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Shadow Game",
+          "bookStart": 25
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Our New Bangles",
+          "bookStart": 30
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "On the Way to School",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "I Can. Can You?",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Bangles in the Box",
+          "bookStart": 53
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c1-em-t3-math": {
+    "key": "c1-em-t3-math",
+    "class": "1",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "1st-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 65,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Geometry",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Numbers",
+          "bookStart": 9
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Money",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Time",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Information processing",
+          "bookStart": 49
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t1-evs": {
+    "key": "c2-em-t1-evs",
+    "class": "2",
+    "subject": "Environmental Studies",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "2nd-environmental-science-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 65,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "About Us",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Around Us",
+          "bookStart": 88
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t3-en": {
+    "key": "c2-em-t3-en",
+    "class": "2",
+    "subject": "English",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "2nd-english-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 69,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 10,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "A Visit to the Farm",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "People Who Help Us",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Food We Eat",
+          "bookStart": 91
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t2-evs": {
+    "key": "c2-em-t2-evs",
+    "class": "2",
+    "subject": "Environmental Studies",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "2nd-environmental-science-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 53,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "World of Plants",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Our Food",
+          "bookStart": 92
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t3-evs": {
+    "key": "c2-em-t3-evs",
+    "class": "2",
+    "subject": "Environmental Studies",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "2nd-environmental-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 51,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Materials Around Us",
+          "bookStart": 62
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "My Beloved Motherland",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Shakthi's Journey",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Day and Night",
+          "bookStart": 92
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Wonders of Nature",
+          "bookStart": 100
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t1-math": {
+    "key": "c2-em-t1-math",
+    "class": "2",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "2nd-maths-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 85,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "My Favourite Bird",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "My Favourite Shapes",
+          "bookStart": 9
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Which is My Place?",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "What Next?",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Favourite Games",
+          "bookStart": 46
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Total Bundles",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "How to Measure?",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Remaining Bundles",
+          "bookStart": 65
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t2-math": {
+    "key": "c2-em-t2-math",
+    "class": "2",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "2nd-maths-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 73,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Shining Pebbles",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Look at the Shadow! Say the Name!",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Total Colour Pencils",
+          "bookStart": 28
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "How Can We Count Quickly?",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Up… Up… Down… Down…",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Remaining Colour Pencils",
+          "bookStart": 54
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c2-em-t3-math": {
+    "key": "c2-em-t3-math",
+    "class": "2",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "2nd-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 63,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Numbers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Patterns",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Measurement",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Money",
+          "bookStart": 38
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Time",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Information processing",
+          "bookStart": 49
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t3-en": {
+    "key": "c3-em-t3-en",
+    "class": "3",
+    "subject": "English",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "3rd-english-english-medium-term-3-2025.pdf",
+    "totalPdfPages": 73,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 12,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Our Leafy Friends",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Tools We Use",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Places in my Town",
+          "bookStart": 81
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t1-math": {
+    "key": "c3-em-t1-math",
+    "class": "3",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "3rd-maths-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 87,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Colourful Flowers",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Objects and Shapes",
+          "bookStart": 7
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "How Many Beads?",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Which? Where?",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "My Hobbies",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "How Many, in Total?",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "The Actual Length...",
+          "bookStart": 59
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "How Many, Left?",
+          "bookStart": 66
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t2-math": {
+    "key": "c3-em-t2-math",
+    "class": "3",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "3rd-maths-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 74,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Our Savings",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Postal Envelope",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Add This Way Too!",
+          "bookStart": 25
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "How Many Banana Saplings?",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Then and Now",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Subtract This Way Too!",
+          "bookStart": 56
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t3-math": {
+    "key": "c3-em-t3-math",
+    "class": "3",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "3rd-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 58,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 9
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "PATTERNS",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "MONEY",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "TIME",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 49
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t1-sci": {
+    "key": "c3-em-t1-sci",
+    "class": "3",
+    "subject": "Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "3rd-science-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 65,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "My Safe World",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Small Creatures",
+          "bookStart": 115
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t3-sci": {
+    "key": "c3-em-t3-sci",
+    "class": "3",
+    "subject": "Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "3rd-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 50,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Our Environment",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Animal Life",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Air",
+          "bookStart": 92
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t1-soc": {
+    "key": "c3-em-t1-soc",
+    "class": "3",
+    "subject": "Social Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "3rd-social-science-english-medium-term-1-2026.pdf",
+    "totalPdfPages": 46,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Sumathi and Friends",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "In Sumathi’s Town",
+          "bookStart": 156
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t2-sci": {
+    "key": "c3-em-t2-sci",
+    "class": "3",
+    "subject": "Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "3rd-science-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 62,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Plants Around Us",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Food We Eat",
+          "bookStart": 99
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t2-soc": {
+    "key": "c3-em-t2-soc",
+    "class": "3",
+    "subject": "Social Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "3rd-social-science-english-medium-term-2-2026.pdf",
+    "totalPdfPages": 46,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 8,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "A Box That Tells a Story",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The Paths Travelled",
+          "bookStart": 145
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t1-math": {
+    "key": "c4-em-t1-math",
+    "class": "4",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "4th-maths-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 75,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "PATTERNS",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "TIME",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 64
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c3-em-t3-soc": {
+    "key": "c3-em-t3-soc",
+    "class": "3",
+    "subject": "Social Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "3rd-social-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 48,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Freedom Fighters Of Tamil Nadu",
+          "bookStart": 105
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Mineral Resources",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Child Safety",
+          "bookStart": 136
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t2-math": {
+    "key": "c4-em-t2-math",
+    "class": "4",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "4th-maths-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 58,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 6
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "PATTERNS",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "FRACTION",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 50
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t3-math": {
+    "key": "c4-em-t3-math",
+    "class": "4",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "4th-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 64,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 5
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "TIME",
+          "bookStart": 29
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "MONEY",
+          "bookStart": 40
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "FRACTION",
+          "bookStart": 56
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t1-sci": {
+    "key": "c4-em-t1-sci",
+    "class": "4",
+    "subject": "Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "4th-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 45,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "My Body",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Matter and Materials",
+          "bookStart": 87
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Work and Energy",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Science in Everyday Life",
+          "bookStart": 105
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t3-sci": {
+    "key": "c4-em-t3-sci",
+    "class": "4",
+    "subject": "Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "4th-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 40,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Green Environment",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Life of Animals",
+          "bookStart": 77
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Air We Breathe",
+          "bookStart": 88
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t2-sci": {
+    "key": "c4-em-t2-sci",
+    "class": "4",
+    "subject": "Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "4th-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 38,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Food",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Water",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Plants",
+          "bookStart": 77
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t1-soc": {
+    "key": "c4-em-t1-soc",
+    "class": "4",
+    "subject": "Social Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "4th-social-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 36,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Kingdoms of Rivers",
+          "bookStart": 117
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Municipality and Corporation",
+          "bookStart": 127
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Five Landforms",
+          "bookStart": 139
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t2-soc": {
+    "key": "c4-em-t2-soc",
+    "class": "4",
+    "subject": "Social Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "4th-social-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 36,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Philanthropists of Sangam Age",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Physical Features of Tamil Nadu",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Transport",
+          "bookStart": 115
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c4-em-t3-soc": {
+    "key": "c4-em-t3-soc",
+    "class": "4",
+    "subject": "Social Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "4th-social-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 44,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Tamils Around the World",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The Story of Madras Presidency",
+          "bookStart": 113
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Rights and Duties of Children",
+          "bookStart": 125
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t1-math": {
+    "key": "c5-em-t1-math",
+    "class": "5",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "5th-maths-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 102,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "PATTERNS",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "TIME",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 82
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t3-math": {
+    "key": "c5-em-t3-math",
+    "class": "5",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "5th-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 72,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 21
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "ALGEBRA",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "MONEY",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "FRACTIONS",
+          "bookStart": 53
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t1-sci": {
+    "key": "c5-em-t1-sci",
+    "class": "5",
+    "subject": "Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "5th-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 42,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Organ Systems",
+          "bookStart": 101
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Matter and Materials",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Energy",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Science in Everyday Life",
+          "bookStart": 130
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t2-math": {
+    "key": "c5-em-t2-math",
+    "class": "5",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "5th-maths-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 60,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "GEOMETRY",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "NUMBERS",
+          "bookStart": 5
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "PATTERNS",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "FRACTIONS AND INTERCONCEPT",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 47
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t2-sci": {
+    "key": "c5-em-t2-sci",
+    "class": "5",
+    "subject": "Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "5th-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 40,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Food",
+          "bookStart": 59
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Water",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Plants",
+          "bookStart": 83
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t3-sci": {
+    "key": "c5-em-t3-sci",
+    "class": "5",
+    "subject": "Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "5th-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 40,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Our Environment",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Animals",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Air",
+          "bookStart": 95
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t1-soc": {
+    "key": "c5-em-t1-soc",
+    "class": "5",
+    "subject": "Social Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "5th-social-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 52,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Our Earth",
+          "bookStart": 141
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Good Citizen",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Atmosphere",
+          "bookStart": 161
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Towards History",
+          "bookStart": 171
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t2-soc": {
+    "key": "c5-em-t2-soc",
+    "class": "5",
+    "subject": "Social Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "5th-social-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 48,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Ancient Excavation",
+          "bookStart": 97
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Hydrosphere",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Continents of the World",
+          "bookStart": 124
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c5-em-t3-soc": {
+    "key": "c5-em-t3-soc",
+    "class": "5",
+    "subject": "Social Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "5th-social-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 44,
+    "isScanned": true,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Forts and Palaces",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Agriculture",
+          "bookStart": 123
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Educational Rights",
+          "bookStart": 137
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t2-math": {
+    "key": "c6-em-t2-math",
+    "class": "6",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "6th-maths-english-medium-term-2-2025.pdf",
+    "totalPdfPages": 96,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "NUMBERS",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "BILL, PROFIT AND LOSS",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "GEOMETRY",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 75
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t1-math": {
+    "key": "c6-em-t1-math",
+    "class": "6",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "6th-maths-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 136,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "NUMBERS",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "INTRODUCTION TO ALGEBRA",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "RATIO AND PROPORTION",
+          "bookStart": 46
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "GEOMETRY",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "STATISTICS",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 108
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t1-sci": {
+    "key": "c6-em-t1-sci",
+    "class": "6",
+    "subject": "Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "6th-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 108,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Measurements",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Force and Motion",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Matter around Us",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "The World of Plants",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "The World of Animals",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Health and Hygiene",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Computer - An Introduction",
+          "bookStart": 96
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t3-math": {
+    "key": "c6-em-t3-math",
+    "class": "6",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "6th-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 96,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "FRACTIONS",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "INTEGERS",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "PERIMETER AND AREA",
+          "bookStart": 37
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "SYMMETRY",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 72
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t3-sci": {
+    "key": "c6-em-t3-sci",
+    "class": "6",
+    "subject": "Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "6th-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 88,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Magnetism",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Water",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Our Environment",
+          "bookStart": 46
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Plants in Daily Life",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Hardware and Software",
+          "bookStart": 79
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t2-sci": {
+    "key": "c6-em-t2-sci",
+    "class": "6",
+    "subject": "Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "6th-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 100,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Heat",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Electricity",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Changes Around Us",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Air",
+          "bookStart": 41
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "The Cell",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Human Organ systems",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Parts of Computer",
+          "bookStart": 85
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t2-soc": {
+    "key": "c6-em-t2-soc",
+    "class": "6",
+    "subject": "Social Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "6th-social-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 103,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 6,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Vedic Culture in North India and Megalithic Culture in South India",
+          "bookStart": 97
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Great Thinkers and New Faiths",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "From Chiefdoms to Empires",
+          "bookStart": 126
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t1-soc": {
+    "key": "c6-em-t1-soc",
+    "class": "6",
+    "subject": "Social Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "6th-social-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 110,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "What is History?",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Human Evolution",
+          "bookStart": 119
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Indus Civilisation",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Ancient Cities of Tamilagam",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "The Universe and Solar System",
+          "bookStart": 160
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Land and Oceans",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Understanding Diversity",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Achieving Equality",
+          "bookStart": 203
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c6-em-t3-soc": {
+    "key": "c6-em-t3-soc",
+    "class": "6",
+    "subject": "Social Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "6th-social-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 138,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Society and Culture in Ancient Tamizhagam: The Sangam Age",
+          "bookStart": 87
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The Post-Mauryan India",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "The Age of Empires: Guptas and Vardhanas",
+          "bookStart": 112
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "South Indian Kingdoms",
+          "bookStart": 128
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Asia and Europe",
+          "bookStart": 143
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Globe",
+          "bookStart": 171
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Understanding Disaster",
+          "bookStart": 188
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Democracy",
+          "bookStart": 196
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Local Bodies – Rural and Urban",
+          "bookStart": 203
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Road Safety",
+          "bookStart": 212
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t1-math": {
+    "key": "c7-em-t1-math",
+    "class": "7",
+    "subject": "Mathematics",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "7th-maths-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 136,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "NUMBER SYSTEM",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "ALGEBRA",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "DIRECT AND INVERSE PROPORTION",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "GEOMETRY",
+          "bookStart": 83
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 109
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t2-math": {
+    "key": "c7-em-t2-math",
+    "class": "7",
+    "subject": "Mathematics",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "7th-maths-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 112,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "NUMBER SYSTEM",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 21
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Algebra",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "GEOMETRY",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 89
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t3-math": {
+    "key": "c7-em-t3-math",
+    "class": "7",
+    "subject": "Mathematics",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "7th-maths-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 144,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "NUMBER SYSTEM",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "PERCENTAGE AND SIMPLE INTEREST",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "ALGEBRA",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "GEOMETRY",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "STATISTICS",
+          "bookStart": 94
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 112
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t1-sci": {
+    "key": "c7-em-t1-sci",
+    "class": "7",
+    "subject": "Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "7th-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 102,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Force and Motion",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Matter Around Us",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Atomic Structure",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Reproduction and Modification in Plants",
+          "bookStart": 54
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Health and Hygiene",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Computer - Visual Communication",
+          "bookStart": 89
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t2-sci": {
+    "key": "c7-em-t2-sci",
+    "class": "7",
+    "subject": "Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "7th-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 97,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Heat and Temperature",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Electricity",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Changes Around Us",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Cell Biology",
+          "bookStart": 57
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Basis of Classification",
+          "bookStart": 70
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Digital Painting",
+          "bookStart": 87
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t3-sci": {
+    "key": "c7-em-t3-sci",
+    "class": "7",
+    "subject": "Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "7th-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 106,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Light",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Universe and Space",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Polymer Chemistry",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Chemistry in Daily Life",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Animals in Daily Life",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Visual Communication",
+          "bookStart": 93
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t1-soc": {
+    "key": "c7-em-t1-soc",
+    "class": "7",
+    "subject": "Social Science",
+    "term": "Term 1",
+    "termNum": 1,
+    "medium": "english",
+    "pdf": "7th-social-science-english-medium-term-1-2025.pdf",
+    "totalPdfPages": 100,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 6,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Sources of Medieval India",
+          "bookStart": 102
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Emergence of New Kingdoms in North India",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Emergence of New Kingdoms in South India: Later Cholas and Pandyas",
+          "bookStart": 122
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "The Delhi Sultanate",
+          "bookStart": 134
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Interior of the Earth",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Landforms",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Population and Settlement",
+          "bookStart": 163
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Equality",
+          "bookStart": 172
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Political Parties",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Production",
+          "bookStart": 186
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t2-soc": {
+    "key": "c7-em-t2-soc",
+    "class": "7",
+    "subject": "Social Science",
+    "term": "Term 2",
+    "termNum": 2,
+    "medium": "english",
+    "pdf": "7th-social-science-english-medium-term-2-2024.pdf",
+    "totalPdfPages": 89,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Vijayanagar and Bahmani Kingdoms",
+          "bookStart": 96
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "The Mughal Empire",
+          "bookStart": 108
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Rise of Marathas and Peshwas",
+          "bookStart": 122
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c7-em-t3-soc": {
+    "key": "c7-em-t3-soc",
+    "class": "7",
+    "subject": "Social Science",
+    "term": "Term 3",
+    "termNum": 3,
+    "medium": "english",
+    "pdf": "7th-social-science-english-medium-term-3-2024.pdf",
+    "totalPdfPages": 120,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "New Religious Ideas and Movements",
+          "bookStart": 105
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Art and Architecture of Tamil Nadu",
+          "bookStart": 114
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Jainism, Buddhism and Ajivika Philosophy in Tamil Nadu",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Exploring Continents – North America and South America",
+          "bookStart": 137
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Map Reading",
+          "bookStart": 165
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Natural Hazards – Understanding of Disaster Management in Practice",
+          "bookStart": 172
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Women Empowerment",
+          "bookStart": 183
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Market and Consumer Protection",
+          "bookStart": 190
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Road Safety",
+          "bookStart": 198
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Tax and its importance",
+          "bookStart": 208
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-em-fy-math": {
+    "key": "c8-em-fy-math",
+    "class": "8",
+    "subject": "Mathematics",
+    "term": "Full Year",
+    "termNum": 0,
+    "medium": "english",
+    "pdf": "8th-maths-english-medium-2025.pdf",
+    "totalPdfPages": 288,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "NUMBERS",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "MEASUREMENTS",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "ALGEBRA",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "LIFE MATHEMATICS",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "GEOMETRY",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "STATISTICS",
+          "bookStart": 211
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "INFORMATION PROCESSING",
+          "bookStart": 232
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-em-fy-sci": {
+    "key": "c8-em-fy-sci",
+    "class": "8",
+    "subject": "Science",
+    "term": "Full Year",
+    "termNum": 0,
+    "medium": "english",
+    "pdf": "8th-science-english-medium-2024.pdf",
+    "totalPdfPages": 288,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Force and Pressure",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Light",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Heat",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Electricity",
+          "bookStart": 46
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Sound",
+          "bookStart": 60
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Magnetism",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Universe and Space Science",
+          "bookStart": 83
+        },
+        {
+          "unitNo": 9,
+          "titleEn": "Matter around us",
+          "bookStart": 94
+        },
+        {
+          "unitNo": 10,
+          "titleEn": "Changes around us",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 11,
+          "titleEn": "Air",
+          "bookStart": 114
+        },
+        {
+          "unitNo": 12,
+          "titleEn": "Atomic Structure",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 13,
+          "titleEn": "Water",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 14,
+          "titleEn": "Acids and Bases",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 15,
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 166
+        },
+        {
+          "unitNo": 16,
+          "titleEn": "Microorganisms",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 17,
+          "titleEn": "Plant Kingdom",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 18,
+          "titleEn": "Organisation of Life",
+          "bookStart": 205
+        },
+        {
+          "unitNo": 19,
+          "titleEn": "Movements in Animals",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 20,
+          "titleEn": "Reaching the Age of Adolescence",
+          "bookStart": 232
+        },
+        {
+          "unitNo": 21,
+          "titleEn": "Crop Production and Management",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 22,
+          "titleEn": "Conservation of Plants and Animals",
+          "bookStart": 260
+        },
+        {
+          "unitNo": 23,
+          "titleEn": "Libre Office Calc",
+          "bookStart": 276
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c8-em-fy-soc": {
+    "key": "c8-em-fy-soc",
+    "class": "8",
+    "subject": "Social Science",
+    "term": "Full Year",
+    "termNum": 0,
+    "medium": "english",
+    "pdf": "8th-social-science-english-medium-2025.pdf",
+    "totalPdfPages": 256,
+    "isScanned": false,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleEn": "Advent of the Europeans",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "From Trade to Territory",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Rural Life and Society",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "People’s Revolt",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Development of Education in India",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Development of Industries in India",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Urban changes during the British period",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Status of Women in India through the ages",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Rocks and Soils",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Weather and Climate",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Hydrological Cycle",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Migration and Urbanisation",
+          "bookStart": 112
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Hazards",
+          "bookStart": 122
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Industries",
+          "bookStart": 132
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "Exploring Continents Africa, Australia and Antarctica",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 8,
+          "titleEn": "Map Reading",
+          "bookStart": 156
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "How the State Government Works",
+          "bookStart": 168
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Citizens and Citizenship",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 3,
+          "titleEn": "Understanding Secularism",
+          "bookStart": 182
+        },
+        {
+          "unitNo": 4,
+          "titleEn": "Human Rights and UNO",
+          "bookStart": 189
+        },
+        {
+          "unitNo": 5,
+          "titleEn": "Road Safety Rules and Regulations",
+          "bookStart": 198
+        },
+        {
+          "unitNo": 6,
+          "titleEn": "Defence & Foreign Policy",
+          "bookStart": 208
+        },
+        {
+          "unitNo": 7,
+          "titleEn": "The Judiciary",
+          "bookStart": 217
+        },
+        {
+          "unitNo": 1,
+          "titleEn": "Money, Savings and Investments",
+          "bookStart": 226
+        },
+        {
+          "unitNo": 2,
+          "titleEn": "Public and Private Sectors",
+          "bookStart": 238
+        }
+      ]
+    },
+    "status": "ok"
+  }
+}

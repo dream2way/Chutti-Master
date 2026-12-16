@@ -1066,8 +1066,12 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
     const existing = CLASS_8_SUBJECTS.find((s) => s.name === name);
     const subjectMedium: Medium =
       name === 'Tamil' ? 'tamil' : name === 'English' ? 'english' : profile.medium;
-    const bundledChapters = bundledForClass
-      .filter((r) => (r.subjectName || '').toLowerCase() === name.toLowerCase())
+    const subjectMatches = bundledForClass.filter(
+      (r) => (r.subjectName || '').toLowerCase() === name.toLowerCase(),
+    );
+    const mediumMatches = subjectMatches.filter((r) => (r.medium ?? subjectMedium) === subjectMedium);
+    const bundledChapters = (mediumMatches.length > 0 ? mediumMatches : subjectMatches)
+      .slice()
       .sort((a, b) => a.chapterNumber - b.chapterNumber)
       .map((r) => ({
         id: r.conceptSlug,
