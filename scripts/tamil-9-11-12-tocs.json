@@ -1,0 +1,3986 @@
+{
+  "c11-tm-bio-botany": {
+    "key": "c11-tm-bio-botany",
+    "class": "11",
+    "subject": "Biology",
+    "part": "Bio-Botany",
+    "medium": "tamil",
+    "pdf": "11th-bio-botany-tamil-medium-2024.pdf",
+    "totalPdfPages": 360,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உயிரி உலகம்",
+          "titleEn": "Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தாவர உலகம்",
+          "titleEn": "Plant Kingdom",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "உடல் புறஅமைப்புவியல்",
+          "titleEn": "Vegetative Morphology",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இனப்பெருக்கப் புறஅமைப்புவியல்",
+          "titleEn": "Reproductive Morphology",
+          "bookStart": 69
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "வகைப்பாட்டியல் மற்றும் குழுமைப் பரிணாம வகைப்பாட்டியல்",
+          "titleEn": "Taxonomy and Systematic Botany",
+          "bookStart": 90
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "செல்: ஒரு வாழ்வியல் அலகு",
+          "titleEn": "Cell: A Unit of Life",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "செல் சுழற்சி",
+          "titleEn": "Cell Cycle",
+          "bookStart": 148
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "உயிரி மூலக்கூறுகள்",
+          "titleEn": "Biomolecules",
+          "bookStart": 159
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "திசு மற்றும் திசுத்தொகுப்பு",
+          "titleEn": "Tissue and Tissue Systems",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "இரண்டாம் நிலை வளர்ச்சி",
+          "titleEn": "Secondary Growth",
+          "bookStart": 204
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "தாவரங்களில் கடத்து முறைகள்",
+          "titleEn": "Transport in Plants",
+          "bookStart": 216
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "கனிம ஊட்டம்",
+          "titleEn": "Mineral Nutrition",
+          "bookStart": 244
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "ஒளிச்சேர்க்கை",
+          "titleEn": "Photosynthesis",
+          "bookStart": 257
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "சுவாசித்தல்",
+          "titleEn": "Respiration",
+          "bookStart": 281
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "தாவர வளர்ச்சியும் படிம வளர்ச்சியும்",
+          "titleEn": "Plant Growth and Development",
+          "bookStart": 298
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-bio-zoology": {
+    "key": "c11-tm-bio-zoology",
+    "class": "11",
+    "subject": "Biology",
+    "part": "Bio-Zoology",
+    "medium": "tamil",
+    "pdf": "11th-bio-zoology-tamil-medium-2024.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உயிருலகம்",
+          "titleEn": "The Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விலங்குலகம்",
+          "titleEn": "Kingdom Animalia",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "திசு அளவிலான கட்டமைப்பு",
+          "titleEn": "Tissue-Level of Organisation",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "விலங்குகளின் உறுப்பு மற்றும் உறுப்பு மண்டலங்கள்",
+          "titleEn": "Organ and Organ Systems in Animals",
+          "bookStart": 56
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "செரித்தல் மற்றும் உட்கிரகித்தல்",
+          "titleEn": "Digestion and Absorption",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சுவாசம்",
+          "titleEn": "Respiration",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "உடல் திரவங்கள் மற்றும் சுற்றோட்டம்",
+          "titleEn": "Body Fluids and Circulation",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "கழிவு நீக்கம்",
+          "titleEn": "Excretion",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "இடப்பெயர்ச்சி மற்றும் இயக்கம்",
+          "titleEn": "Locomotion and Movement",
+          "bookStart": 173
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நரம்பு கட்டுப்பாடு மற்றும் ஒருங்கிணைப்பு",
+          "titleEn": "Neural Control and Coordination",
+          "bookStart": 194
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "வேதிய ஒருங்கிணைப்பு",
+          "titleEn": "Chemical Coordination",
+          "bookStart": 224
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "வணிக விலங்கியலின் போக்குகள்",
+          "titleEn": "Trends in Economic Zoology",
+          "bookStart": 246
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-botany": {
+    "key": "c11-tm-botany",
+    "class": "11",
+    "subject": "Botany",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-botany-tamil-medium-2024.pdf",
+    "totalPdfPages": 384,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உயிரி உலகின் பன்முகத்தன்மை",
+          "titleEn": "Diversity of Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தாவரப் புற அமைப்பியல் மற்றும் மூடுவிதைத் தாவரங்களின் வகைப்பாடு",
+          "titleEn": "Plant Morphology and Taxonomy of Angiosperms",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "செல் உயிரியல் மற்றும் உயிரி மூலக்கூறுகள்",
+          "titleEn": "Cell Biology and Biomolecules",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தாவர உள்அமைப்பியல்",
+          "titleEn": "Plant Anatomy",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தாவர செயலியல்",
+          "titleEn": "Plant Physiology",
+          "bookStart": 244
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-business-maths-and-statistics": {
+    "key": "c11-tm-business-maths-and-statistics",
+    "class": "11",
+    "subject": "Business Maths and Statistics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-business-maths-and-statistics-tamil-medium-2024.pdf",
+    "totalPdfPages": 312,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அணிகளும் அணிக்கோவைகளும்",
+          "titleEn": "Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பகுமுறை வடிவியல்",
+          "titleEn": "Analytical Geometry",
+          "bookStart": 54
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "त्रிகோணமிதி",
+          "titleEn": "Trigonometry",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "வகை நுண்கணிதம்",
+          "titleEn": "Differential Calculus",
+          "bookStart": 102
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "வகையீட்டின் பயன்பாடுகள்",
+          "titleEn": "Applications of Derivatives",
+          "bookStart": 134
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "நிதியியல் கணிதம்",
+          "titleEn": "Financial Mathematics",
+          "bookStart": 171
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "விவரப் புள்ளியியல் மற்றும் நிகழ்தகவு",
+          "titleEn": "Descriptive Statistics and Probability",
+          "bookStart": 190
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "ஒட்டுறவு மற்றும் தொடர்புப் போக்கு பகுப்பாய்வு",
+          "titleEn": "Correlation and Regression Analysis",
+          "bookStart": 226
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "செயல்முறைகள் ஆராய்ச்சி",
+          "titleEn": "Operations Research",
+          "bookStart": 254
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-chemistry-1": {
+    "key": "c11-tm-chemistry-1",
+    "class": "11",
+    "subject": "Chemistry",
+    "part": "Vol 1",
+    "medium": "tamil",
+    "pdf": "11th-chemistry-tamil-medium-volume-1-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "வேதியியலின் அடிப்படைக் கருத்துக்கள் மற்றும் வேதிக் கணக்கீடுகள்",
+          "titleEn": "Basic concepts of chemistry and chemical calculations",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அணுவின் குவாண்டம் இயக்கவியல் மாதிரி",
+          "titleEn": "Quantum mechanical model of atom",
+          "bookStart": 40
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தனிமங்களின் ஆவர்த்தன வகைப்பாடு",
+          "titleEn": "Periodic classification of elements",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "ஹைட்ரஜன்",
+          "titleEn": "Hydrogen",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "கார மற்றும் காரமண் உலோகங்கள்",
+          "titleEn": "Alkali and alkaline earth metals",
+          "bookStart": 138
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "வாயு நிலைமை",
+          "titleEn": "Gaseous state",
+          "bookStart": 174
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "வெப்ப இயக்கவியல்",
+          "titleEn": "Thermodynamics",
+          "bookStart": 206
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-accountancy": {
+    "key": "c11-tm-accountancy",
+    "class": "11",
+    "subject": "Accountancy",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-accountancy-tamil-medium-2024.pdf",
+    "totalPdfPages": 368,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கணக்கியல் அறிமுகம்",
+          "titleEn": "Introduction to Accountancy",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "கணக்கியலின் கருத்துக் கட்டமைப்பு",
+          "titleEn": "Conceptual Framework of Accounting",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "முதன்மைப் பதிவேடுகள்",
+          "titleEn": "Books of Original Entry",
+          "bookStart": 30
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "பேரேடு",
+          "titleEn": "Ledger",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "இருப்பாய்வு",
+          "titleEn": "Trial Balance",
+          "bookStart": 90
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "துணை ஏடுகள் - I",
+          "titleEn": "Subsidiary Books - I",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "துணை ஏடுகள் - II",
+          "titleEn": "Subsidiary Books - II",
+          "bookStart": 142
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "வங்கிச் சரிிகட்டும் பட்டியல்",
+          "titleEn": "Bank Reconciliation Statement",
+          "bookStart": 167
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "பிழைத் திருத்தம்",
+          "titleEn": "Rectification of Errors",
+          "bookStart": 193
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "தேய்மானக் கணக்கியல்",
+          "titleEn": "Depreciation Accounting",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "மூலின மற்றும் வருவாயின நடவடிக்கைகள்",
+          "titleEn": "Capital and Revenue Transactions",
+          "bookStart": 245
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "தனியாள் வணிகரின் இறுதிக் கணக்குகள் - I",
+          "titleEn": "Financial Statements of Sole Proprietorship - I",
+          "bookStart": 256
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "தனியாள் வணிகரின் இறுதிக் கணக்குகள் - II",
+          "titleEn": "Financial Statements of Sole Proprietorship - II",
+          "bookStart": 286
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "கணினிமயக் கணக்கியல்",
+          "titleEn": "Computerised Accounting",
+          "bookStart": 333
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-chemistry-2": {
+    "key": "c11-tm-chemistry-2",
+    "class": "11",
+    "subject": "Chemistry",
+    "part": "Vol 2",
+    "medium": "tamil",
+    "pdf": "11th-chemistry-tamil-medium-volume-2-2024.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 8,
+          "titleTa": "இயற் மற்றும் வேதிச்சமநிலை",
+          "titleEn": "Physical and Chemical Equilibrium",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "கரைசல்கள்",
+          "titleEn": "Solutions",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "வேதிப் பிணைப்புகள்",
+          "titleEn": "Chemical Bonding",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 11,
+          "titleTa": " கரிம வேதியியலின் அடிப்படைகள்",
+          "titleEn": "Fundamentals of Organic Chemistry",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "கரிம வேதி வினைகளின் அடிப்படைக் கருத்துக்கள்",
+          "titleEn": "Basic Concepts of Organic Reactions",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "ஹைட்ரோ கார்பன்கள்",
+          "titleEn": "Hydrocarbons",
+          "bookStart": 194
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "ஹேலோ alkên்கள் மற்றும் ஹேலோ அரீன்கள்",
+          "titleEn": "Haloalkanes and Haloarenes",
+          "bookStart": 246
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "சுற்றுச்சூழல் வேதியியல்",
+          "titleEn": "Environmental Chemistry",
+          "bookStart": 282
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-computer-applications": {
+    "key": "c11-tm-computer-applications",
+    "class": "11",
+    "subject": "Computer Applications",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-computer-applications-tamil-medium-2024.pdf",
+    "totalPdfPages": 368,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கணினி அறிமுகம்",
+          "titleEn": "Introduction to Computer",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண் முறைகள்",
+          "titleEn": "Number Systems",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கணினி அமைப்பு",
+          "titleEn": "Computer Organization",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இயக்க அமைப்பின் கோட்பாட்டு கருத்துக்கள்",
+          "titleEn": "Theoretical Concepts of Operating System",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "விண்டோஸ் - ல் வேலை செய்தல்",
+          "titleEn": "Working with Windows",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சொற்செயலி (Basics)",
+          "titleEn": "Word Processor (Basics)",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "ஓபன் ஆஃப்ீஸ் கால்க்-ல் வேலை செய்தல் (Basics)",
+          "titleEn": "Working with OpenOffice Calc (Basics)",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "நிகழ்த்துதள் (Basics)",
+          "titleEn": "Presentation (Basics)",
+          "bookStart": 169
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "இணைய தளம் மற்றும் மின்னஞ்சல் - ஓர் அறிமுகம்",
+          "titleEn": "Internet and Email - An Introduction",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "HTML - கட்டமைப்பு ஒத்துகள்",
+          "titleEn": "HTML - Structural Tags",
+          "bookStart": 220
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "HTML உரை வடிூட்டல், அட்டவணை உருவாக்குதல், பட்டியல்கள் மற்றும் இணைப்புகள்",
+          "titleEn": "HTML Formatting Text, Creating Tables, Lists and Links",
+          "bookStart": 242
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "HTML - பல்லூடக் கூறுகள் மற்றும் படிவங்கள் இணைத்தல்",
+          "titleEn": "HTML - Embedding Multimedia Components and Forms",
+          "bookStart": 269
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "CSS - தொடரும் பணி தாள்கள்",
+          "titleEn": "CSS - Cascading Style Sheets",
+          "bookStart": 287
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "ஜாவாஸ்கிரிப்டிட்டின் அறிமுகம்",
+          "titleEn": "Introduction to JavaScript",
+          "bookStart": 295
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "ஜாவாஸ்கிரிப்ட்-ல் உள்ள கட்டுப்பாட்டு கட்டமைப்பு",
+          "titleEn": "Control Structure in JavaScript",
+          "bookStart": 315
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "ஜாவா எழுத்துவடிவ செயற்கூறுகள் (JavaScript Functions)",
+          "titleEn": "JavaScript Functions",
+          "bookStart": 327
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "கணினி நன்னெறி மற்றும் இணையப் பாதுகாப்பு",
+          "titleEn": "Computer Ethics and Cyber Security",
+          "bookStart": 333
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "கணினியில் தமிழ்",
+          "titleEn": "Tamil in Computers",
+          "bookStart": 339
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-commerce": {
+    "key": "c11-tm-commerce",
+    "class": "11",
+    "subject": "Commerce",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-commerce-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 13,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "இந்தியத் துணைக்கண்டத்தின் வணிக வரலாற்றுப் பின்னணி",
+          "titleEn": "Commercial historical background of the Indian subcontinent",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தொழிலின் நோக்கங்கள்",
+          "titleEn": "Objectives of business",
+          "bookStart": 9
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தொழில் நடவடிக்கைகளின் வகைகள்",
+          "titleEn": "Types of business activities",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தனியாள் வணிகம்",
+          "titleEn": "Sole proprietorship",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "இந்து கூட்டுக்குடும்பம் மற்றும் கூட்டாண்மை",
+          "titleEn": "Hindu undivided family and partnership",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "கூட்டுப் பங்கு நிறுவனம்",
+          "titleEn": "Joint stock company",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "கூட்டுறவு அமைப்பு",
+          "titleEn": "Cooperative organisation",
+          "bookStart": 60
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "பன்னாட்டு நிறுவனங்கள்",
+          "titleEn": "Multinational corporations",
+          "bookStart": 70
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "அரசு அமைப்புகள்",
+          "titleEn": "Government organisations",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "இந்திய ரிசர்வ் வங்கி",
+          "titleEn": "Reserve Bank of India",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "வங்கிகளின் வகைகள்",
+          "titleEn": "Types of banks",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "வணிக வங்கிகளின் பணிகள்",
+          "titleEn": "Functions of commercial banks",
+          "bookStart": 103
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "பண்டகக் காப்பு",
+          "titleEn": "Warehousing",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "போக்குவரத்து",
+          "titleEn": "Transport",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "காப்பீடு",
+          "titleEn": "Insurance",
+          "bookStart": 136
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "இந்தியாவில் வளர்ந்து வரும் சேவைத் தொழில்கள்",
+          "titleEn": "Emerging service sectors in India",
+          "bookStart": 148
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "தொழிலின் சமூக பொறுப்புணர்வுகள்",
+          "titleEn": "Social responsibilities of business",
+          "bookStart": 167
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "தொழில் நன்னெறிகள் மற்றும் நிறுவன ஆளுிகை",
+          "titleEn": "Business ethics and corporate governance",
+          "bookStart": 178
+        },
+        {
+          "unitNo": 19,
+          "titleTa": "தொழில் நிதிமூலங்கள்",
+          "titleEn": "Sources of business finance",
+          "bookStart": 185
+        },
+        {
+          "unitNo": 20,
+          "titleTa": "பன்னாட்டு நிதி",
+          "titleEn": "International finance",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 21,
+          "titleTa": "குறு, சிறு மற்றும் நடுத்தரத் தொழில் நிறுவனங்கள் மற்றும் சுய உதவித் குழுக்கள்",
+          "titleEn": "Micro, small and medium enterprises and self-help groups",
+          "bookStart": 207
+        },
+        {
+          "unitNo": 22,
+          "titleTa": "வியாபாரத்தின் வகைகள்",
+          "titleEn": "Types of trade",
+          "bookStart": 215
+        },
+        {
+          "unitNo": 23,
+          "titleTa": "வழங்கல் வழிகள்",
+          "titleEn": "Channels of distribution",
+          "bookStart": 221
+        },
+        {
+          "unitNo": 24,
+          "titleTa": "சில்லறை வியாபாரம் செய்தல்",
+          "titleEn": "Retailing",
+          "bookStart": 235
+        },
+        {
+          "unitNo": 25,
+          "titleTa": "பன்னாட்டு வணிகம்",
+          "titleEn": "International business",
+          "bookStart": 245
+        },
+        {
+          "unitNo": 26,
+          "titleTa": "ஏற்றுமதி மற்றும் இறக்குமதி நடைமுறைகள்",
+          "titleEn": "Export and import procedures",
+          "bookStart": 255
+        },
+        {
+          "unitNo": 27,
+          "titleTa": "பன்னாட்டு வணிகத்தின் ஒருங்கிணைப்பாளர்கள்",
+          "titleEn": "Coordinators of international business",
+          "bookStart": 275
+        },
+        {
+          "unitNo": 28,
+          "titleTa": "செலுத்தல் சமநிலை மற்றும் வாணிபச் சமநிலை",
+          "titleEn": "Balance of payments and balance of trade",
+          "bookStart": 286
+        },
+        {
+          "unitNo": 29,
+          "titleTa": "ஒப்பந்தத்தின் கூறுகள்",
+          "titleEn": "Elements of a contract",
+          "bookStart": 291
+        },
+        {
+          "unitNo": 30,
+          "titleTa": "ஒப்பந்த நிறைவேற்றம்",
+          "titleEn": "Performance of contract",
+          "bookStart": 298
+        },
+        {
+          "unitNo": 31,
+          "titleTa": "ஒப்பந்த விடுவிப்பு மற்றும் ஒப்பந்த மீறுகை",
+          "titleEn": "Discharge and breach of contract",
+          "bookStart": 304
+        },
+        {
+          "unitNo": 32,
+          "titleTa": "நேர்முக வரிகள்",
+          "titleEn": "Direct taxes",
+          "bookStart": 308
+        },
+        {
+          "unitNo": 33,
+          "titleTa": "மறைமுக வரிகள்",
+          "titleEn": "Indirect taxes",
+          "bookStart": 314
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-computer-science": {
+    "key": "c11-tm-computer-science",
+    "class": "11",
+    "subject": "Computer Science",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-computer-science-tamil-medium-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கணினி அறிமுகம்",
+          "titleEn": "Introduction to Computer",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "எண் முறைகள்",
+          "titleEn": "Number Systems",
+          "bookStart": 15
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கணினி அமைப்பு",
+          "titleEn": "Computer Organization",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இயக்க அமைப்பின் கோட்பாட்டு கருத்துக்கள்",
+          "titleEn": "Theoretical Concepts of Operating System",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "விண்டோஸ் - ல் வேலை செய்தல்",
+          "titleEn": "Working with Windows",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "விவரக்குறிப்பு மற்றும் அருவமாக்கம்",
+          "titleEn": "Specification and Abstraction",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பிரித்தல் மற்றும் ஒருங்கிணைத்தல்",
+          "titleEn": "Composition and Decomposition",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "சுழற்சியும், தற்சுழற்சியும்",
+          "titleEn": "Iteration and Recursion",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "C++ ஓர் அறிமுகம்",
+          "titleEn": "Introduction to C++",
+          "bookStart": 119
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "பாய்வுக் கட்டுப்பாடு",
+          "titleEn": "Flow of Control",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "C++ - ன் செயற்கூறுகள்",
+          "titleEn": "Functions in C++",
+          "bookStart": 178
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "அணிகள் மற்றும் கட்டுருக்கள்",
+          "titleEn": "Arrays and Structures",
+          "bookStart": 206
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "அறிமுகம் – பொருள்நோக்கு நிரலாக்க நுட்பங்கள்",
+          "titleEn": "Introduction to Object Oriented Programming Techniques",
+          "bookStart": 227
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "இன்க்குழுக்கள் மற்றும் பொருள்கள்",
+          "titleEn": "Classes and Objects",
+          "bookStart": 233
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "பல்லுருவாக்கம்",
+          "titleEn": "Polymorphism",
+          "bookStart": 248
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "மரபுரிமம்",
+          "titleEn": "Inheritance",
+          "bookStart": 260
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "கணினிப் நன்னெறி மற்றும் இணையப் பாதுகாப்பு",
+          "titleEn": "Computer Ethics and Cyber Security",
+          "bookStart": 276
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "கணினிப்பொறியில் தமிழ்",
+          "titleEn": "Tamil in Computing",
+          "bookStart": 287
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-economics": {
+    "key": "c11-tm-economics",
+    "class": "11",
+    "subject": "Economics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-economics-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நுண்ணினப் பொருளியல்: ஓர் அறிமுகம்",
+          "titleEn": "Microeconomics: An Introduction",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நுகர்வுப் பகுப்பாய்வு",
+          "titleEn": "Consumption Analysis",
+          "bookStart": 31
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "உற்பத்தி பகுப்பாய்வு",
+          "titleEn": "Production Analysis",
+          "bookStart": 65
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "செலவு மற்றும் வருவாய் பற்றிய ஆய்வு",
+          "titleEn": "Cost and Revenue Analysis",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "அங்காடி அமைப்பும் விலை நிர்ணயமும்",
+          "titleEn": "Market Structure and Pricing",
+          "bookStart": 117
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பகிர்வு பற்றிய ஆய்வு",
+          "titleEn": "Analysis of Distribution",
+          "bookStart": 142
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "இந்தியப் பொருளாதாரம்",
+          "titleEn": "Indian Economy",
+          "bookStart": 168
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "இந்தியப் பொருளாதாரம் விடுதலைக்கு முன்னரும் பின்னரும்",
+          "titleEn": "Indian Economy Before and After Independence",
+          "bookStart": 197
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "இந்தியாவின் மேம்பாடு அனுபவங்கள்",
+          "titleEn": "Development Experiences in India",
+          "bookStart": 224
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "ஊரகப் பொருளாதாரம்",
+          "titleEn": "Rural Economy",
+          "bookStart": 242
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "தமிழ்நாட்டுப் பொருளாதாரம்",
+          "titleEn": "Tamil Nadu Economy",
+          "bookStart": 268
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "பொருளியலுக்கான கணித முறைகள்",
+          "titleEn": "Mathematical Methods for Economics",
+          "bookStart": 293
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-geography": {
+    "key": "c11-tm-geography",
+    "class": "11",
+    "subject": "Geography",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-geography-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "புவியியலின் அடிப்படைகள்",
+          "titleEn": "Basics of Geography",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "சூரியக் குடும்பமும் புவியும்",
+          "titleEn": "Solar System and Earth",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பாறைக்கோளம் - உள் இயக்கச் செயல்முறைகள்",
+          "titleEn": "Lithosphere - Internal Processes",
+          "bookStart": 55
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "பாறைக்கோளம் - வெளி இயக்கச் செயல்முறைகள்",
+          "titleEn": "Lithosphere - External Processes",
+          "bookStart": 85
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நீர்க்கோளம்",
+          "titleEn": "Hydrosphere",
+          "bookStart": 116
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "வளிமண்டலம்",
+          "titleEn": "Atmosphere",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "உயிர்க்கோளம்",
+          "titleEn": "Biosphere",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "இயற்கைப் பேரிடர் - பேரிடர் அபாயக் குறைப்பு விழிப்புணர்வு",
+          "titleEn": "Natural Disaster - Disaster Risk Reduction Awareness",
+          "bookStart": 242
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "நில வரைபடம் மற்றும் அளவை",
+          "titleEn": "Maps and Surveying",
+          "bookStart": 256
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நிலத்தோற்றம் மற்றும் காலநிலை புள்ளிவிவரங்களைக் காட்டும் முறைகள்",
+          "titleEn": "Methods of Showing Landform and Climatic Statistics",
+          "bookStart": 270
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "தலப்பட விவரணம்",
+          "titleEn": "Topographical Interpretation",
+          "bookStart": 283
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "வானிலை நிலவரைபடம்",
+          "titleEn": "Weather Map",
+          "bookStart": 293
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "களப்பணி மற்றும் அறிக்கை தயாரித்தல்",
+          "titleEn": "Fieldwork and Report Preparation",
+          "bookStart": 310
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-history": {
+    "key": "c11-tm-history",
+    "class": "11",
+    "subject": "History",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-history-tamil-medium-2025.pdf",
+    "totalPdfPages": 352,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பண்டைய இந்தியா: தொடக்கம் முதல் சிந்து நாகரிகம் வரை",
+          "titleEn": "Ancient India: From the Beginnings to the Indus Civilization",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பண்டைய இந்தியா: செம்புக்கால, பெருங்கற்கால, இரும்புக்கால, வேதகாலப் பண்பாடுகள்",
+          "titleEn": "Ancient India: Chalcolithic, Megalithic, Iron Age and Vedic Cultures",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பிரதேச முடியரசுகளின் தோற்றமும் புதிய மதப்பிரிவுகள் உருவாக்கமும்",
+          "titleEn": "Rise of Territorial Kingdoms and New Religious Sects",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அரசு மற்றும் பேரரசு உருவாக்கம்",
+          "titleEn": "State and Empire Formation",
+          "bookStart": 54
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தென்னிந்தியாவில் சமுதாய உருவாக்கம்",
+          "titleEn": "Society Formation in South India",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மௌரியருக்குப் பிந்தைய அரசியல் அமைப்பும் சமூகமும்",
+          "titleEn": "Polity and Society in Post-Mauryan Period",
+          "bookStart": 87
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "குப்தர்",
+          "titleEn": "Guptas",
+          "bookStart": 100
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "ஹர்ஷர் மற்றும் பிரதேச முடியரசுகளின் எழுச்சி",
+          "titleEn": "Harshavardhana and Rise of Regional Kingdoms",
+          "bookStart": 116
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "தென்னிந்தியாவில் பண்பாட்டு வளர்ச்சி",
+          "titleEn": "Cultural Development in South India",
+          "bookStart": 130
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "அரபியர், துருக்கியரின் வருகை",
+          "titleEn": "Arrival of Arabs and Turks",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "பிற்காலச் சோழர்கள், பாண்டியர்கள்",
+          "titleEn": "Later Cholas and Pandyas",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "பாமினி மற்றும் விஜயநகர அரசுகள்",
+          "titleEn": "Bahmani and Vijayanagara Kingdoms",
+          "bookStart": 191
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "பண்பாட்டு ஒருமைப்பாடு : இந்தியாவில் பக்தி இயக்கம்",
+          "titleEn": "Cultural Syncretism : Bhakti Movement in India",
+          "bookStart": 207
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "முகலாயப் பேரரசு",
+          "titleEn": "Mughal Empire",
+          "bookStart": 216
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "மராத்தியர்",
+          "titleEn": "Marathas",
+          "bookStart": 245
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "ஐரோப்பியரின் வருகை",
+          "titleEn": "Arrival of Europeans",
+          "bookStart": 265
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "ஆங்கிலேயர் ஆட்சியின் விளைவுகள்",
+          "titleEn": "Effects of British Rule",
+          "bookStart": 288
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "ஆங்கிலேய ஆட்சிக்குத் தொடக்ககால எதிர்ப்புகள்",
+          "titleEn": "Early Resistances to British Rule",
+          "bookStart": 304
+        },
+        {
+          "unitNo": 19,
+          "titleTa": "நவீனத்தை நோக்கி",
+          "titleEn": "Towards Modernity",
+          "bookStart": 326
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-maths-1": {
+    "key": "c11-tm-maths-1",
+    "class": "11",
+    "subject": "Mathematics",
+    "part": "Vol 1",
+    "medium": "tamil",
+    "pdf": "11th-maths-tamil-medium-volume-1-2025.pdf",
+    "totalPdfPages": 368,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கணங்கள், தொடர்புகள் மற்றும் சார்புகள்",
+          "titleEn": "Sets, Relations and Functions",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அடிப்படை இயற்கணிதம்",
+          "titleEn": "Basic Algebra",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "முக்கோணவியல்",
+          "titleEn": "Trigonometry",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "சேர்ப்பியல் மற்றும் கணிதத் தொகுத்தறிதல்",
+          "titleEn": "Combinatorics and Mathematical Induction",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "ஈருறுப்புத் தேற்றம், தொடர்முறைகள் மற்றும் தொடர்கள்",
+          "titleEn": "Binomial Theorem, Sequences and Series",
+          "bookStart": 247
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "இருபரிமாண பகுமுறை வடிவியல்",
+          "titleEn": "Two Dimensional Analytical Geometry",
+          "bookStart": 286
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-maths-2": {
+    "key": "c11-tm-maths-2",
+    "class": "11",
+    "subject": "Mathematics",
+    "part": "Vol 2",
+    "medium": "tamil",
+    "pdf": "11th-maths-tamil-medium-volume-2-2025.pdf",
+    "totalPdfPages": 304,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 7,
+          "titleTa": "அணிகளும் அணிக்கோவைகளும்",
+          "titleEn": "Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "வெக்டர் இயற்கணிதம்",
+          "titleEn": "Vector Algebra",
+          "bookStart": 51
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "வகை நுண்கணிதம் - எல்லைகள் மற்றும் தொடர்ச்சித் தன்மை",
+          "titleEn": "Differential Calculus - Limits and Continuity",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "வகை நுண்கணிதம் - வகையீடும் வகையிடல் முறைகள்",
+          "titleEn": "Differential Calculus - Differentiability and Methods of Differentiation",
+          "bookStart": 145
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "தொகை நுண்கணிதம்",
+          "titleEn": "Integral Calculus",
+          "bookStart": 194
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "நிக்தகவு கோட்பாடு - ஓர் அறிமுகம்",
+          "titleEn": "Introduction to Probability Theory",
+          "bookStart": 244
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-physics-2": {
+    "key": "c11-tm-physics-2",
+    "class": "11",
+    "subject": "Physics",
+    "part": "Vol 2",
+    "medium": "tamil",
+    "pdf": "11th-physics-tamil-medium-volume-2-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 6,
+          "titleTa": "ஈர்ப்பியல்",
+          "titleEn": "Gravitation",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பருப்பொருளின் பண்புகள்",
+          "titleEn": "Properties of Matter",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "வெப்பமும் வெப்ப இயக்கவியலும்",
+          "titleEn": "Heat and Thermodynamics",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "வாயுக்களின் இயக்கவழியட்ட கொள்கை",
+          "titleEn": "Kinetic Theory of Gases",
+          "bookStart": 169
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "அலைவுகள்",
+          "titleEn": "Oscillations",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "அலைகள்",
+          "titleEn": "Waves",
+          "bookStart": 231
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-physics-1": {
+    "key": "c11-tm-physics-1",
+    "class": "11",
+    "subject": "Physics",
+    "part": "Vol 1",
+    "medium": "tamil",
+    "pdf": "11th-physics-tamil-medium-volume-1-2024.pdf",
+    "totalPdfPages": 320,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "இயல் உலகத்தின் தன்மையும் அளவீட்டியலும்",
+          "titleEn": "Nature of Physical World and Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயக்கவியல்",
+          "titleEn": "Kinematics",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயக்க விதிகள",
+          "titleEn": "Laws of Motion",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வேலை, ஆற்றல் மற்றும் திறன்",
+          "titleEn": "Work, Energy and Power",
+          "bookStart": 169
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "துகள்களாலான அமைப்பு மற்றும் திண்மப்பொருட்களின் இயக்கம்",
+          "titleEn": "Motion of System of Particles and Rigid Bodies",
+          "bookStart": 209
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-political-science": {
+    "key": "c11-tm-political-science",
+    "class": "11",
+    "subject": "Political Science",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-political-science-tamil-medium-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அரசின் அறிவியலின் அறிமுகம்",
+          "titleEn": "Introduction to Political Science",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அரசு",
+          "titleEn": "State",
+          "bookStart": 20
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "அரசின் அறிவியலின் அடிப்படைக் கருத்தாக்கங்கள் - பகுதி I",
+          "titleEn": "Basic Concepts of Political Science - Part I",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அரசின் அறிவியலின் அடிப்படைக் கருத்தாக்கங்கள் - பகுதி II",
+          "titleEn": "Basic Concepts of Political Science - Part II",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மக்களாட்சி",
+          "titleEn": "Democracy",
+          "bookStart": 72
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "அசாங்கத்தின் வகைப்பாடுகள்",
+          "titleEn": "Forms of Government",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "அரசியல் சிந்தனை",
+          "titleEn": "Political Thought",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "அரசியல் கொள்கைகள் - பகுதி I",
+          "titleEn": "Political Ideologies - Part I",
+          "bookStart": 148
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "அரசியல் கொள்கைகள் - பகுதி II",
+          "titleEn": "Political Ideologies - Part II",
+          "bookStart": 177
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "பொதுக்கருத்து மற்றும் கட்சி முறை",
+          "titleEn": "Public Opinion and Party System",
+          "bookStart": 196
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "தேர்தல் மற்றும் பிரதிநிதித்துவம்",
+          "titleEn": "Elections and Representation",
+          "bookStart": 211
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "உள்ளாட்சி அரசாங்கங்கள்",
+          "titleEn": "Local Governments",
+          "bookStart": 233
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "சமூக நீதி",
+          "titleEn": "Social Justice",
+          "bookStart": 255
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "தமிழகத்தில் அரசியல் வளர்ச்சி",
+          "titleEn": "Political Development in Tamil Nadu",
+          "bookStart": 277
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "தமிழக அரசியல் சிந்தனைகள்",
+          "titleEn": "Political Thoughts in Tamil Nadu",
+          "bookStart": 292
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-tamil": {
+    "key": "c11-tm-tamil",
+    "class": "11",
+    "subject": "Tamil",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-tamil-tamil-medium-2025.pdf",
+    "totalPdfPages": 176,
+    "toc": {
+      "firstLessonPdfPage": 14,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மொழி, கலை",
+          "titleEn": "Language and Art",
+          "bookStart": 2
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயற்கை, வேளாண்மை, சுற்றுச்சூழல்",
+          "titleEn": "Nature, Agriculture, Environment",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பண்பாடு",
+          "titleEn": "Culture",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "கல்வி, அழகியல், மனிதம்",
+          "titleEn": "Education, Aesthetics, Humanity",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நாகரிகம், தொழில், வணிகம், ஆளுமை",
+          "titleEn": "Civilization, Profession, Commerce, Personality",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "நாடு, அரசு, சமூகம், நிர்வாகம்",
+          "titleEn": "Country, Government, Society, Administration",
+          "bookStart": 134
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-statistics": {
+    "key": "c11-tm-statistics",
+    "class": "11",
+    "subject": "Statistics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-statistics-tamil-medium-2025.pdf",
+    "totalPdfPages": 352,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "புள்ளியியலின் நோக்கங்களும் தரவின் வகைகளும்",
+          "titleEn": "Objectives of Statistics and Types of Data",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தரவு சேகரித்தலும் மாதிரி கணிப்பு முறைகளும்",
+          "titleEn": "Collection of Data and Sampling Methods",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தரவுகளை வகைப்படுத்துதலும் அட்டவணைப்படுத்துதலும்",
+          "titleEn": "Classification and Tabulation of Data",
+          "bookStart": 45
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தரவுகளின் விளக்கப்படங்களும் வரைபடங்களும்",
+          "titleEn": "Diagrammatic and Graphical Representation of Data",
+          "bookStart": 76
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மைய அளவைகள்",
+          "titleEn": "Measures of Central Tendency",
+          "bookStart": 116
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சிதறல் அளவைகள்",
+          "titleEn": "Measures of Dispersion",
+          "bookStart": 163
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "சில கணித முறைகள்",
+          "titleEn": "Some Mathematical Methods",
+          "bookStart": 196
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "அடிப்படை நிகழ்தகவு கோட்பாடுகள்",
+          "titleEn": "Basic Probability Theory",
+          "bookStart": 223
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "வாய்ப்பு மாறிகளும் கணித எதிர்பார்ப்பும்",
+          "titleEn": "Random Variables and Mathematical Expectation",
+          "bookStart": 258
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நிகழ்தகவு பரவல்கள்",
+          "titleEn": "Probability Distributions",
+          "bookStart": 293
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-accountancy": {
+    "key": "c12-tm-accountancy",
+    "class": "12",
+    "subject": "Accountancy",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-accountancy-tamil-medium-2024.pdf",
+    "totalPdfPages": 368,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "முழுமை பெறா பதிவேடுகளிலிருந்து கணக்குகள்",
+          "titleEn": "Accounts from Incomplete Records",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இலாப நோக்கற்ற அமைப்புகளின் கணக்குகள்",
+          "titleEn": "Accounts of Not-for-Profit Organisation",
+          "bookStart": 39
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "கூட்டாண்மை நிறுவனக் கணக்குகள் - அடிப்படைய்கள்",
+          "titleEn": "Accounts of Partnership Firms - Fundamentals",
+          "bookStart": 81
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "கூட்டாண்மை கணக்குகள் - நற்பெயர்",
+          "titleEn": "Partnership Accounts - Goodwill",
+          "bookStart": 119
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "கூட்டாளி சேர்ப்பு",
+          "titleEn": "Admission of a Partner",
+          "bookStart": 137
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "கூட்டாளி விலகல் மற்றும் கூட்டாளி இறப்பு",
+          "titleEn": "Retirement and Death of a Partner",
+          "bookStart": 183
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "நிறுமக் கணக்குகள்",
+          "titleEn": "Company Accounts",
+          "bookStart": 225
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "நிதிநிலை அறிக்கை பகுப்பாய்வு",
+          "titleEn": "Financial Statement Analysis",
+          "bookStart": 263
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "விகிதப் பகுப்பாய்வு",
+          "titleEn": "Ratio Analysis",
+          "bookStart": 293
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "கணினி கணக்கியல் முறை",
+          "titleEn": "Computerised Accounting System",
+          "bookStart": 327
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-bio-botany": {
+    "key": "c12-tm-bio-botany",
+    "class": "12",
+    "subject": "Biology",
+    "part": "Bio-Botany",
+    "medium": "tamil",
+    "pdf": "12th-bio-botany-tamil-medium-2024.pdf",
+    "totalPdfPages": 280,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "தாவரங்களில் பாலிலா இனப்பெருக்கம் மற்றும் பாலினப்பெருக்கம்",
+          "titleEn": "Asexual and Sexual Reproduction in Plants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பாரம்பரிய மரபியல்",
+          "titleEn": "Classical Genetics",
+          "bookStart": 33
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "குரோமோசோம் அடிப்படையிலான பாரம்பரியம்",
+          "titleEn": "Chromosomal Basis of Inheritance",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "உயிரிதொழில்நுட்பவியல் நெறிமுறைகளும் செயல்முறைகளும்",
+          "titleEn": "Biotechnology: Principles and Processes",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "தாவரத் திசு வளர்ப்பு",
+          "titleEn": "Plant Tissue Culture",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சூழ்நிலையியல் கோட்பாடுகள்",
+          "titleEn": "Principles of Ecology",
+          "bookStart": 118
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "சுழல்மண்டலம்",
+          "titleEn": "Ecosystem",
+          "bookStart": 146
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "சுற்றுச்சூழல் பிரச்சினைகள்",
+          "titleEn": "Environmental Issues",
+          "bookStart": 168
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "யிர் பெருக்கம்",
+          "titleEn": "Plant Breeding",
+          "bookStart": 185
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "பொருாதாரப் பயனுள்ள தாவரங்களும் தொழில்முனைவத் தாவரவியலும்",
+          "titleEn": "Economically Useful Plants and Entrepreneurial Botany",
+          "bookStart": 201
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c11-tm-zoology": {
+    "key": "c11-tm-zoology",
+    "class": "11",
+    "subject": "Zoology",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "11th-zoology-tamil-medium-2024.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உயிருலகம்",
+          "titleEn": "Living World",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "விலங்குலகம்",
+          "titleEn": "Kingdom Animalia",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "திசு அளவிலான கட்டமைப்பு",
+          "titleEn": "Tissue Level of Organization",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "விலங்குகளின் உறுப்பு மற்றும் உறுப்பு மண்டலங்கள்",
+          "titleEn": "Organ and Organ Systems in Animals",
+          "bookStart": 56
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "செரித்தல் மற்றும் உட்கிரகித்தல்",
+          "titleEn": "Digestion and Absorption",
+          "bookStart": 86
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சுவாசம்",
+          "titleEn": "Respiration",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "உடல் திரவங்கள் மற்றும் சுற்றோட்டம்",
+          "titleEn": "Body Fluids and Circulation",
+          "bookStart": 129
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "கழிவு நீக்கம்",
+          "titleEn": "Excretion",
+          "bookStart": 156
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "இடப்பெயர்ச்சி மற்றும் இயக்கம்",
+          "titleEn": "Locomotion and Movement",
+          "bookStart": 178
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நரம்பு கட்டுப்பாடு மற்றும் ஒருங்கிணைப்பு",
+          "titleEn": "Neural Control and Coordination",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "வேதிய ஒருங்கிணைப்பு",
+          "titleEn": "Chemical Coordination",
+          "bookStart": 232
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "அடிப்படை மருத்துவக் கருவிகள் மற்றும் தொழில் நுட்பங்கள்",
+          "titleEn": "Basic Medical Instruments and Techniques",
+          "bookStart": 254
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "வணிக விலங்கியலின் போக்குகள்",
+          "titleEn": "Trends in Economic Zoology",
+          "bookStart": 270
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-bio-zoology": {
+    "key": "c12-tm-bio-zoology",
+    "class": "12",
+    "subject": "Biology",
+    "part": "Bio-Zoology",
+    "medium": "tamil",
+    "pdf": "12th-bio-zoology-tamil-medium-2024.pdf",
+    "totalPdfPages": 312,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உயிரிகளின் இனப்பெருக்கம்",
+          "titleEn": "Reproduction in Organisms",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மனித இனப்பெருக்கம்",
+          "titleEn": "Human Reproduction",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இனப்பெருக்க நலன்",
+          "titleEn": "Reproductive Health",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "மரபுக் கடத்தல் கொள்கைகள் மற்றும் மாறுபாடுகள்",
+          "titleEn": "Principles of Inheritance and Variation",
+          "bookStart": 52
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மூலக்கூறு மரபியல்",
+          "titleEn": "Molecular Genetics",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பரிணாமம்",
+          "titleEn": "Evolution",
+          "bookStart": 104
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "மனித நலன் மற்றும் நோய்கள்",
+          "titleEn": "Human Health and Diseases",
+          "bookStart": 126
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "மனித நலனில் நுண்ணுயிரிகள்",
+          "titleEn": "Microbes in Human Welfare",
+          "bookStart": 162
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "உயிர் தொழில் நுட்பவியலின் பயன்பாடுகள்",
+          "titleEn": "Applications of Biotechnology",
+          "bookStart": 174
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "உயிரினங்கள் மற்றும் இனக்குழுட்டம்",
+          "titleEn": "Organisms and Populations",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "உயிரியல் பலவகைத்தன்மை மற்றும் அதன் பாதுகாப்பு",
+          "titleEn": "Biodiversity and its Conservation",
+          "bookStart": 216
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "சுற்றுச்சூழல் இடர்பாடுகள்",
+          "titleEn": "Environmental Issues",
+          "bookStart": 242
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-botany": {
+    "key": "c12-tm-botany",
+    "class": "12",
+    "subject": "Botany",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-botany-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 6,
+          "titleTa": "தாவரங்களில் இனப்பெருக்கம்",
+          "titleEn": "Reproduction in Plants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "மரபியல்",
+          "titleEn": "Genetics",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "உயிரிதொழில்நுட்பவியல்",
+          "titleEn": "Biotechnology",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "தாவரச் சூழ்நிலையியல்",
+          "titleEn": "Plant Ecology",
+          "bookStart": 133
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "பொருளாதாரத் தாவரவியல்",
+          "titleEn": "Economic Botany",
+          "bookStart": 213
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-business-maths-and-statistics": {
+    "key": "c12-tm-business-maths-and-statistics",
+    "class": "12",
+    "subject": "Business Maths and Statistics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-business-maths-and-statistics-tamil-medium-2023.pdf",
+    "totalPdfPages": 312,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அணிகள் மற்றும் அணிக்கோவைகளின் பயன்பாடுகள்",
+          "titleEn": "Applications of Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தொகை நுண்கணிதம் - I",
+          "titleEn": "Integral Calculus - I",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தொகை நுண்கணிதம் - II",
+          "titleEn": "Integral Calculus - II",
+          "bookStart": 63
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வகைக்கெழுச் சமன்பாடுகள்",
+          "titleEn": "Differential Equations",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "எண்ணியல் முறைகள்",
+          "titleEn": "Numerical Methods",
+          "bookStart": 108
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சவாய்ப்பு மாறி மற்றும் கணக்கியல் எதிர்பார்த்தல்",
+          "titleEn": "Random Variable and Mathematical Expectation",
+          "bookStart": 128
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "நிக்தகவு பரவல்கள்",
+          "titleEn": "Probability Distributions",
+          "bookStart": 155
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "கூறெடுப்பு முறைகளும் புள்ளியியல் அனுமானித்தலும்",
+          "titleEn": "Sampling Theory and Statistical Inference",
+          "bookStart": 182
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "பயன்பாட்டுப் புள்ளியியல்",
+          "titleEn": "Applied Statistics",
+          "bookStart": 211
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "செயல்முறைகள் ஆராய்ச்சி",
+          "titleEn": "Operations Research",
+          "bookStart": 249
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-chemistry-2": {
+    "key": "c12-tm-chemistry-2",
+    "class": "12",
+    "subject": "Chemistry",
+    "part": "Vol 2",
+    "medium": "tamil",
+    "pdf": "12th-chemistry-tamil-medium-volume-2-2024.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 8,
+          "titleTa": "அயனிச் சமநிலை",
+          "titleEn": "Ionic Equilibrium",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "மின் வேதியியல்",
+          "titleEn": "Electrochemistry",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "புறப்பரப்பு வேதியியல்",
+          "titleEn": "Surface Chemistry",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "ஹைட்ராக্সি சேர்மங்கள் மற்றும் ஈதர்கள்",
+          "titleEn": "Hydroxy Compounds and Ethers",
+          "bookStart": 110
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "கார்பனைல் சேர்மங்கள் மற்றும் கார்பாக்சிலிக் அமிலங்கள்",
+          "titleEn": "Carbonyl Compounds and Carboxylic Acids",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 13,
+          "titleTa": " கரிம நைட்ரஜன் சேர்மங்கள்",
+          "titleEn": "Organic Nitrogen Compounds",
+          "bookStart": 205
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "உயிரியல் மூலக்கூறுகள்",
+          "titleEn": "Biomolecules",
+          "bookStart": 246
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "அன்றாட வாழ்வில் வேதியியல்",
+          "titleEn": "Chemistry in Everyday Life",
+          "bookStart": 285
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-chemistry-1": {
+    "key": "c12-tm-chemistry-1",
+    "class": "12",
+    "subject": "Chemistry",
+    "part": "Vol 1",
+    "medium": "tamil",
+    "pdf": "12th-chemistry-tamil-medium-volume-1-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உலோகவியல்",
+          "titleEn": "Metallurgy",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "p-தொகுதி தனிமங்கள் - I",
+          "titleEn": "p-Block Elements - I",
+          "bookStart": 29
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "p-தொகுதி தனிமங்கள் - II",
+          "titleEn": "p-Block Elements - II",
+          "bookStart": 64
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இடைநிலை மற்றும் உள்இடைநிலைத் தனிமங்கள்",
+          "titleEn": "Transition and Inner Transition Elements",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "அணைவு வேதியியல்",
+          "titleEn": "Coordination Chemistry",
+          "bookStart": 146
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "திட நிலைமை",
+          "titleEn": "Solid State",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "வேதிவினை வேகவியல்",
+          "titleEn": "Chemical Kinetics",
+          "bookStart": 227
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-commerce": {
+    "key": "c12-tm-commerce",
+    "class": "12",
+    "subject": "Commerce",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-commerce-tamil-medium-2024.pdf",
+    "totalPdfPages": 288,
+    "toc": {
+      "firstLessonPdfPage": 15,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மேலாண்மைச் செயல்முறைகள்",
+          "titleEn": "Management Processes",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மேலாண்மை செயல்பாடுகள்",
+          "titleEn": "Functions of Management",
+          "bookStart": 11
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "குறியிலக்கு மேலாண்மை மற்றும் விதிவிலக்கு மேலாண்மை",
+          "titleEn": "Management by Objectives and Management by Exception",
+          "bookStart": 16
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நிதிச் சந்தை - ஓர் அறிமுகம்",
+          "titleEn": "Financial Market - An Introduction",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மூலதனச் சந்தை",
+          "titleEn": "Capital Market",
+          "bookStart": 27
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பணச் சந்தை",
+          "titleEn": "Money Market",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பங்கு மாற்றகம்",
+          "titleEn": "Stock Exchange",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "இந்தியப் பத்திர மற்றும் மாற்றங்களின் வாரியம் (செபி)",
+          "titleEn": "Securities and Exchange Board of India (SEBI)",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "மனித வள மேம்பாட்டின் அடிப்படைகள்",
+          "titleEn": "Basics of Human Resource Development",
+          "bookStart": 67
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "ஆட்சேர்ப்பு முறைகள்",
+          "titleEn": "Recruitment Methods",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "பணியாளர் தேர்ந்தெடுத்தல்",
+          "titleEn": "Selection of Employees",
+          "bookStart": 78
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "பணியாளர் பயிற்சி முறை",
+          "titleEn": "Training Methods of Employees",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "சந்தை மற்றும் சந்தையியுகையாளர்",
+          "titleEn": "Market and Marketer",
+          "bookStart": 99
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "சந்தையியுகை மற்றும் சந்தையியுகையின் கலைவை",
+          "titleEn": "Marketing Mix",
+          "bookStart": 107
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "சந்தையிடுதல் நவீன போக்கு",
+          "titleEn": "Recent Trends in Marketing",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "நுகர்வோரியல்",
+          "titleEn": "Consumerism",
+          "bookStart": 124
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "நுகர்வோரின் உரிமைகள், கடமைகள் மற்றும் பொறுப்புகள்",
+          "titleEn": "Rights, Duties and Responsibilities of Consumers",
+          "bookStart": 137
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "குறை தீர்ப்பு செயல்முறை",
+          "titleEn": "Grievance Redressal Mechanism",
+          "bookStart": 144
+        },
+        {
+          "unitNo": 19,
+          "titleTa": "சுற்றுச் சூழல் காரணிகள்",
+          "titleEn": "Environmental Factors",
+          "bookStart": 152
+        },
+        {
+          "unitNo": 20,
+          "titleTa": "தாராளமயமாக்கல், தனியார்மயமாக்கல், உலகமயமாக்கல்",
+          "titleEn": "Liberalisation, Privatisation and Globalisation",
+          "bookStart": 162
+        },
+        {
+          "unitNo": 21,
+          "titleTa": "சரக்கு விற்பனைச்சட்டம் 1930",
+          "titleEn": "The Sale of Goods Act, 1930",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 22,
+          "titleTa": "மாற்றுமுறை ஆவணச்சட்டம் 1881",
+          "titleEn": "The Negotiable Instruments Act, 1881",
+          "bookStart": 184
+        },
+        {
+          "unitNo": 23,
+          "titleTa": "தொழில் முனைவுக்கான அடிப்படைக் கூறுகள்",
+          "titleEn": "Basic Elements of Entrepreneurship",
+          "bookStart": 198
+        },
+        {
+          "unitNo": 24,
+          "titleTa": "தொழில் முனைவோர்களின் வகைகள்",
+          "titleEn": "Types of Entrepreneurs",
+          "bookStart": 214
+        },
+        {
+          "unitNo": 25,
+          "titleTa": "தொழில் முனைவோருக்கான அரசின் திட்டங்கள்",
+          "titleEn": "Government Schemes for Entrepreneurs",
+          "bookStart": 222
+        },
+        {
+          "unitNo": 26,
+          "titleTa": "நிறுமச் சட்டம், 2013",
+          "titleEn": "Companies Act, 2013",
+          "bookStart": 231
+        },
+        {
+          "unitNo": 27,
+          "titleTa": "நிறும மேலாண்மை",
+          "titleEn": "Company Management",
+          "bookStart": 243
+        },
+        {
+          "unitNo": 28,
+          "titleTa": "நிறுமச்செயலாளர்",
+          "titleEn": "Company Secretary",
+          "bookStart": 259
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-computer-applications": {
+    "key": "c12-tm-computer-applications",
+    "class": "12",
+    "subject": "Computer Applications",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-computer-applications-tamil-medium-2024.pdf",
+    "totalPdfPages": 328,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பல்லூடகம்",
+          "titleEn": "Multimedia",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "அடோப் பேஜ்மேக்கர் - ஓர் அறிமுகம்",
+          "titleEn": "Adobe PageMaker - An Introduction",
+          "bookStart": 18
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தரவுதள மேலாண்மை அமைப்பு - ஓர் அறிமுகம்",
+          "titleEn": "Database Management System - An Introduction",
+          "bookStart": 62
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "மீவுரை முன்செயலி (PHP) - ஓர் அறிமுகம்",
+          "titleEn": "Hypertext Preprocessor (PHP) - An Introduction",
+          "bookStart": 94
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "PHP செயற்குறிகள் மற்றும் அணிகள்",
+          "titleEn": "PHP Operators and Arrays",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "PHPஇல் உள்ள நிபந்தனைக் கூற்றுக்கள்",
+          "titleEn": "Conditional Statements in PHP",
+          "bookStart": 122
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "PHPஇல் மடக்குகள்",
+          "titleEn": "Loops in PHP",
+          "bookStart": 131
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "படிவங்கள் மற்றும் கோப்புகள்",
+          "titleEn": "Forms and Files",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "PHP-உடன் MySQL-ஐ இணைத்தல்",
+          "titleEn": "Connecting MySQL with PHP",
+          "bookStart": 147
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "கணினி வலையமைப்பு ஓர் அறிமுகம்",
+          "titleEn": "Computer Networks - An Introduction",
+          "bookStart": 154
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "வலையமைப்பு எடுத்துக்காட்டுகள் மற்றும் நெறிமுறைகள்",
+          "titleEn": "Network Examples and Protocols",
+          "bookStart": 165
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "களப்பெயர் முறைமை (DNS)",
+          "titleEn": "Domain Name System (DNS)",
+          "bookStart": 181
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "வலையமைப்பு வடமிடல்",
+          "titleEn": "Network Cabling",
+          "bookStart": 197
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "திறந்த மூல கருத்துரூக்கள்",
+          "titleEn": "Open Source Concepts",
+          "bookStart": 210
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "மின்-வணிகம்",
+          "titleEn": "E-Commerce",
+          "bookStart": 218
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "மின்னணு செலுத்தல் முறைகள்",
+          "titleEn": "Electronic Payment Systems",
+          "bookStart": 243
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "மின்-வணிக பாதுகாப்பு அமைப்புகள்",
+          "titleEn": "E-Commerce Security Systems",
+          "bookStart": 261
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "மின்னணு தரவு பரிமாற்றம்",
+          "titleEn": "Electronic Data Interchange (EDI)",
+          "bookStart": 274
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-economics": {
+    "key": "c12-tm-economics",
+    "class": "12",
+    "subject": "Economics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-economics-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "பேரியல் பொருளாதாரம்",
+          "titleEn": "Macro Economics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நாட்டு வருமானம்",
+          "titleEn": "National Income",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "வேலைவாய்ப்பும் வருமான கோட்பாடுகளும்",
+          "titleEn": "Theories of Employment and Income",
+          "bookStart": 44
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நுகர்வு சார்பும் முதலீடு சார்பும்",
+          "titleEn": "Consumption and Investment Functions",
+          "bookStart": 62
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பணவியல் பொருளாதாரம்",
+          "titleEn": "Monetary Economics",
+          "bookStart": 88
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "வங்கியியல்",
+          "titleEn": "Banking",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பன்னாட்டுப் பொருளாதாரம்",
+          "titleEn": "International Economics",
+          "bookStart": 147
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "பன்னாட்டுப் பொருளாதார அமைப்புகள்",
+          "titleEn": "International Economic Organisations",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "நிதிப் பொருளாதாரம்",
+          "titleEn": "Fiscal Economics",
+          "bookStart": 206
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "சுற்றுச்சூழல் பொருளாதாரம்",
+          "titleEn": "Environmental Economics",
+          "bookStart": 245
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "பொருளாதார மேம்பாடும் திட்டமிடலும்",
+          "titleEn": "Economic Development and Planning",
+          "bookStart": 274
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "புள்ளியியல் முறைகளும் பொருளாதார அளவையியலும் ஓர் அறிமுகம்",
+          "titleEn": "Introduction to Statistical Methods and Econometrics",
+          "bookStart": 299
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-computer-science": {
+    "key": "c12-tm-computer-science",
+    "class": "12",
+    "subject": "Computer Science",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-computer-science-tamil-medium-2024.pdf",
+    "totalPdfPages": 360,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "செயற்கூறு",
+          "titleEn": "Functions",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தரவு அருவமாக்கம்",
+          "titleEn": "Data Abstraction",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "வரையெல்லை",
+          "titleEn": "Scoping",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நெறிமுறையின் யுக்திகள்",
+          "titleEn": "Algorithmic Strategies",
+          "bookStart": 32
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "பைத்தான் அறிமுகம்-மாறிகள் மற்றும் செயற்குறிகள்",
+          "titleEn": "Python - Introduction and Operators",
+          "bookStart": 49
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "கட்டுப்பாட்டுக் கட்டமைப்புக்கள்",
+          "titleEn": "Control Structures",
+          "bookStart": 71
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பைத்தான் செயற்கூறுகள்",
+          "titleEn": "Python Functions",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "சரங்கள் மற்றும் சரங்களைக் கையாளுதல்",
+          "titleEn": "Strings and String Manipulation",
+          "bookStart": 118
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "(List, Tuples, Set மற்றும் Dictionary) தொகுப்பு தரவினங்கள்",
+          "titleEn": "Python - Sets and Dictionaries",
+          "bookStart": 136
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "பைத்தான் இனக்குழுக்கள் மற்றும் பொருள்கள்",
+          "titleEn": "Classes and Objects",
+          "bookStart": 174
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "தரவுதள கருத்துருக்கள்",
+          "titleEn": "Database Concepts",
+          "bookStart": 187
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "வினவல் அமைப்பு மொழி (SQL)",
+          "titleEn": "Structured Query Language (SQL)",
+          "bookStart": 203
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "பைத்தான் மற்றும் CSV கோப்புகள்",
+          "titleEn": "Python and CSV Files",
+          "bookStart": 231
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "பைத்தானில் C++ நிரல்களை தருவித்தல்",
+          "titleEn": "Importing C++ Programs in Python",
+          "bookStart": 266
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "SQL மூலம் தரவுகளைக் கையாளுதல்",
+          "titleEn": "Data Manipulation through SQL",
+          "bookStart": 285
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "தரவுக் காட்சிப்படுத்துதல்: PYPLOT பயன்படுத்தி - கோட்டு வரைபடம், வட்ட வரைபடம் மற்றும் பட்டை வரைபடம் உருவாக்குதல்",
+          "titleEn": "Data Visualization: PYPLOT - Line Chart, Pie Chart and Bar Chart",
+          "bookStart": 313
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-geography": {
+    "key": "c12-tm-geography",
+    "class": "12",
+    "subject": "Geography",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-geography-tamil-medium-2024.pdf",
+    "totalPdfPages": 232,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மக்கள் தொகை புவியியல்",
+          "titleEn": "Population Geography",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மனிதக் குடியிருப்புகள்",
+          "titleEn": "Human Settlements",
+          "bookStart": 23
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "வளங்கள்",
+          "titleEn": "Resources",
+          "bookStart": 48
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தொழில்கள்",
+          "titleEn": "Industries",
+          "bookStart": 70
+        },
+        {
+          "unitNo": 5,
+          "titleTa": " கலாச்சார மற்றும் அரசியல் புவியியல்",
+          "titleEn": "Cultural and Political Geography",
+          "bookStart": 95
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "புவித் தகவலியல்",
+          "titleEn": "Geoinformatics",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "பேணத் தகுந்த மேம்பாடு",
+          "titleEn": "Sustainable Development",
+          "bookStart": 141
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "மனிதனால் ஏற்படும் பேரிடர்கள் – பேரிடர் அபாய குறைப்பு விழிப்புணர்வு",
+          "titleEn": "Man-made Disasters – Disaster Risk Reduction Awareness",
+          "bookStart": 157
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "அளவாய்வு செய்தல்",
+          "titleEn": "Surveying",
+          "bookStart": 174
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நிலவரைபட கோட்டுச்சட்டங்கள்",
+          "titleEn": "Map Projections",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "கருத்துசார் நிலவரைபடம்",
+          "titleEn": "Thematic Map",
+          "bookStart": 192
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "புவியியல் தரவுகளை காட்டும் முறைகள்",
+          "titleEn": "Methods of Representing Geographical Data",
+          "bookStart": 201
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "புள்ளியியல் நுட்பங்கள்",
+          "titleEn": "Statistical Techniques",
+          "bookStart": 211
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-maths-1": {
+    "key": "c12-tm-maths-1",
+    "class": "12",
+    "subject": "Mathematics",
+    "part": "Vol 1",
+    "medium": "tamil",
+    "pdf": "12th-maths-tamil-medium-volume-1-2025.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அணிகள் மற்றும் அணிக்கோவைகளின் பயன்பாடுகள்",
+          "titleEn": "Applications of Matrices and Determinants",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "கலப்பு எண்கள்",
+          "titleEn": "Complex Numbers",
+          "bookStart": 58
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "சமன்பாட்டியல்",
+          "titleEn": "Theory of Equations",
+          "bookStart": 103
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நேர்மாறு முக்கோணவியல் சார்புகள்",
+          "titleEn": "Inverse Trigonometric Functions",
+          "bookStart": 142
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "இரு பரிமாண பகுமுறை வடிவியல்-II",
+          "titleEn": "Two Dimensional Analytical Geometry-II",
+          "bookStart": 189
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "வெக்டர் இயற்கணிதத்தின் பயன்பாடுகள்",
+          "titleEn": "Applications of Vector Algebra",
+          "bookStart": 241
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-history": {
+    "key": "c12-tm-history",
+    "class": "12",
+    "subject": "History",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-history-tamil-medium-2025.pdf",
+    "totalPdfPages": 312,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "இந்தியாவில் தேசியத்தின் எழுச்சி",
+          "titleEn": "Rise of Nationalism in India",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தீவிர தேசியவாதத்தின் எழுச்சியும் சுதேசி இயக்கமும்",
+          "titleEn": "Rise of Extremism and Swadeshi Movement",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இந்திய விடுதலைப்போரில் முதல் உலகப்போரின் தாக்கம்",
+          "titleEn": "Impact of World War I on Indian Freedom Struggle",
+          "bookStart": 34
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "காந்தியடிகள் தேசிய தலைவராக உருவெடுத்து மக்களை ஒன்றிணைத்தல்",
+          "titleEn": "Gandhijee Emerges as a National Leader and Masses Mobilised",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "ஏகாதிபத்தியத்திற்கு எதிரான போராட்டங்களில் புரட்சிகர தேசியவாதத்தின் காலம்",
+          "titleEn": "Period of Revolutionary Nationalism in anti-imperialist struggles",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "தேசியவாத அரசியலில் வகுப்புவாதம்",
+          "titleEn": "Communalism in Nationalist Politics",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "இந்திய தேசிய இயக்கத்தின் இறுதிக்கட்டம்",
+          "titleEn": "Final Phase of Indian National Movement",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "காலனியத்துவக்குப் பிந்தைய இந்தியாவின் மறுகட்டமைப்பு",
+          "titleEn": "Post-colonial Reconstruction of India",
+          "bookStart": 111
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "ஓர் புதிய சமூக - பொருளாதார ஒழுங்கமைவை எதிர் நோக்குதல்",
+          "titleEn": "Envisaging a New Socio-Economic Order",
+          "bookStart": 128
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நவீன உலகம்: பகுத்தறிவின் காலம்",
+          "titleEn": "Modern World: Age of Reason",
+          "bookStart": 146
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "புரட்சிகளின் காலம்",
+          "titleEn": "Age of Revolutions",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "ஐரோப்பாவில் அமைதியின்மை",
+          "titleEn": "Unrest in Europe",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "ஏகாதிபத்தியமும் அதன் தாக்கமும்",
+          "titleEn": "Imperialism and its Impact",
+          "bookStart": 222
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "இரண்டாம் உலகப்போரும் காலனிய நாடுகளில் அதன் தாக்கமும்",
+          "titleEn": "World War II and its Impact on Colonial Countries",
+          "bookStart": 251
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "இரண்டாம் உலகப்போருக்குப் பிந்தைய உலகம்",
+          "titleEn": "Post-World War II World",
+          "bookStart": 280
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-maths-2": {
+    "key": "c12-tm-maths-2",
+    "class": "12",
+    "subject": "Mathematics",
+    "part": "Vol 2",
+    "medium": "tamil",
+    "pdf": "12th-maths-tamil-medium-volume-2-2025.pdf",
+    "totalPdfPages": 288,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 7,
+          "titleTa": "வகை நுண்கணிதத்தின் பயன்பாடுகள்",
+          "titleEn": "Applications of Differential Calculus",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "வகையீடுகள் மற்றும் பகுதி வகەکەெழுக்கள்",
+          "titleEn": "Differentials and Partial Derivatives",
+          "bookStart": 61
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "தொகை நுண்கணிதத்தின் பயன்பாடுகள்",
+          "titleEn": "Applications of Integration",
+          "bookStart": 94
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "சாதாரண வகைக்கெழுச் சமன்பாடுகள்",
+          "titleEn": "Ordinary Differential Equations",
+          "bookStart": 151
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "நிகழ்தகவு பரவல்கள்",
+          "titleEn": "Probability Distributions",
+          "bookStart": 190
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "தனிநிலைக் கணிதம்",
+          "titleEn": "Discrete Mathematics",
+          "bookStart": 237
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-physics-1": {
+    "key": "c12-tm-physics-1",
+    "class": "12",
+    "subject": "Physics",
+    "part": "Vol 1",
+    "medium": "tamil",
+    "pdf": "12th-physics-tamil-medium-volume-1-2024.pdf",
+    "totalPdfPages": 352,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "நிலை மின்னியல்",
+          "titleEn": "Electrostatics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மின்னோட்டவியல்",
+          "titleEn": "Current Electricity",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "காந்தவியல் மற்றும் மின்னோட்டத்தின் காந்த விளைவுகள்",
+          "titleEn": "Magnetism and Magnetic Effects of Electric Current",
+          "bookStart": 125
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "மின்னகாந்தத் தூண்டலும் மாறுதிசை மின்னோட்டமும்",
+          "titleEn": "Electromagnetic Induction and Alternating Current",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மின்ன்காந்த அலைகள்",
+          "titleEn": "Electromagnetic Waves",
+          "bookStart": 267
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-political-science": {
+    "key": "c12-tm-political-science",
+    "class": "12",
+    "subject": "Political Science",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-political-science-tamil-medium-2024.pdf",
+    "totalPdfPages": 360,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "இந்திய அரசமைப்பு",
+          "titleEn": "Constitution of India",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "சட்டமன்றம்",
+          "titleEn": "Legislature",
+          "bookStart": 19
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "ஆட்சித்துறை",
+          "titleEn": "Executive",
+          "bookStart": 47
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "இந்திய நீதித்துறை",
+          "titleEn": "Judiciary in India",
+          "bookStart": 68
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "இந்தியாவில் கூட்டாட்சி",
+          "titleEn": "Federalism in India",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "இந்தியாவில் நிர்வாக அமைப்பு",
+          "titleEn": "Administrative System in India",
+          "bookStart": 116
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "தேச கட்டமைப்புக்கான சவால்கள்",
+          "titleEn": "Challenges of Nation Building",
+          "bookStart": 141
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "திட்டமிடலும் வளர்ச்சி அரசியலும்",
+          "titleEn": "Planning and Developmental Politics",
+          "bookStart": 168
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "இந்தியாவும் உலகமும்",
+          "titleEn": "India and the World",
+          "bookStart": 200
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "இந்தியாவும் அண்டை நாடுகளும்",
+          "titleEn": "India and its Neighbours",
+          "bookStart": 226
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "சர்வதேச அமைப்புகள்",
+          "titleEn": "International Organisations",
+          "bookStart": 271
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "சுற்றுச்சூழல் அக்கறைகளும் உலகமயமாக்கலும்",
+          "titleEn": "Environmental Concerns and Globalisation",
+          "bookStart": 304
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-statistics": {
+    "key": "c12-tm-statistics",
+    "class": "12",
+    "subject": "Statistics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-statistics-tamil-medium-2024.pdf",
+    "totalPdfPages": 296,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மிகைகாண் சோதனைகள் - அடிப்படைக் கோட்பாடுகளும் பெருகூறுசோதனைகளும்",
+          "titleEn": "Tests of Significance - Basic Concepts and Large Sample Tests",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மாதிரிப்பரவல் அடிப்படையிலான சோதனைகள் – I",
+          "titleEn": "Tests Based on Sampling Distributions - I",
+          "bookStart": 42
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மாதிரிப்பரவல் அடிப்படையிலான சோதனைகள் – II",
+          "titleEn": "Tests Based on Sampling Distributions - II",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "ஒட்டுறவு பகுப்பாய்வு",
+          "titleEn": "Correlation Analysis",
+          "bookStart": 115
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "உட்தொடர்பு பகுப்பாய்வு",
+          "titleEn": "Regression Analysis",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "குறியீட்டு எண்கள்",
+          "titleEn": "Index Numbers",
+          "bookStart": 163
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "காலத்தொடர்வரிசையும் முன்ன்கணிப்பும்",
+          "titleEn": "Time Series and Forecasting",
+          "bookStart": 194
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "வாழ்நிலைப்புள்ளியியலும் நிர்வாகப்புள்ளியியலும்",
+          "titleEn": "Vital Statistics and Official Statistics",
+          "bookStart": 220
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "திட்டப்பணி",
+          "titleEn": "Operations Research",
+          "bookStart": 263
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-tamil": {
+    "key": "c12-tm-tamil",
+    "class": "12",
+    "subject": "Tamil",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-tamil-tamil-medium-2025.pdf",
+    "totalPdfPages": 176,
+    "toc": {
+      "firstLessonPdfPage": 13,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மொழி, கலை - உயிரினும் ஓம்பப் படும்",
+          "titleEn": "Language, Art - Cherished more than life itself",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயற்கை, வேளாண்மை, சுற்றுச்சூழல் - பெய்யெனப் பெய்யும் மழை",
+          "titleEn": "Nature, Agriculture, Environment - Rain falls as invoked",
+          "bookStart": 22
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பண்பாடு - சுற்றத்தார் கண்ணே உள",
+          "titleEn": "Culture - Kinship resides in the eyes of relatives",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "கல்வி, அழகியல் - செல்வத்துள் எல்லாம் தலை",
+          "titleEn": "Education, Aesthetics - Education is the greatest wealth",
+          "bookStart": 74
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "நாகரிகம், தொழில், வணிகம், ஆளுமை - அருமை உடை ய செயல்",
+          "titleEn": "Civilization, Occupation, Commerce, Personality - Difficult tasks",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "நாடு, சமூகம், நிர்வாகம், மனிதம் - எல்லா உயிரும் தொழும்",
+          "titleEn": "Country, Society, Administration, Humanity - Worshipped by all lives",
+          "bookStart": 130
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-zoology": {
+    "key": "c12-tm-zoology",
+    "class": "12",
+    "subject": "Zoology",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "12th-zoology-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "உயிரிகளின் இனப்பெருக்கம்",
+          "titleEn": "Reproduction in Organisms",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மனித இனப்பெருக்கம்",
+          "titleEn": "Human Reproduction",
+          "bookStart": 12
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இனப்பெருக்க நலம்",
+          "titleEn": "Reproductive Health",
+          "bookStart": 36
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "மரபுக் கடத்தல் கொள்கைகள் மற்றும் மாறுபாடுகள்",
+          "titleEn": "Principles of Inheritance and Variation",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "மூலக்கூறு மரபியல்",
+          "titleEn": "Molecular Genetics",
+          "bookStart": 73
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "பரிணாமம்",
+          "titleEn": "Evolution",
+          "bookStart": 109
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "மனித நலன் மற்றும் நோய்கள்",
+          "titleEn": "Human Health and Diseases",
+          "bookStart": 134
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "நேய்த்தடைக்காப்பியியல்",
+          "titleEn": "Immunology",
+          "bookStart": 153
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "மனித நலனில் நுண்ணுயிரிகள்",
+          "titleEn": "Microbes in Human Welfare",
+          "bookStart": 176
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "உயிர் தொழில் நுட்பவியலின் பயன்பாடுகள்",
+          "titleEn": "Applications of Biotechnology",
+          "bookStart": 188
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "உயிரினங்கள் மற்றும் இனக்குழுட்டம்",
+          "titleEn": "Organisms and Populations",
+          "bookStart": 211
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "உயிரியல்வமைக்கத்தன்மைமற்றும் அதன் பாதுகாப்பு",
+          "titleEn": "Biodiversity and its Conservation",
+          "bookStart": 237
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "சுற்றுச்சூழல் இடர்பாடுகள்",
+          "titleEn": "Environmental Issues",
+          "bookStart": 265
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c12-tm-physics-2": {
+    "key": "c12-tm-physics-2",
+    "class": "12",
+    "subject": "Physics",
+    "part": "Vol 2",
+    "medium": "tamil",
+    "pdf": "12th-physics-tamil-medium-volume-2-2024.pdf",
+    "totalPdfPages": 312,
+    "toc": {
+      "firstLessonPdfPage": 9,
+      "units": [
+        {
+          "unitNo": 6,
+          "titleTa": "கதிர் ஒளியியல்",
+          "titleEn": "Ray Optics",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "அலை ஒளியியல்",
+          "titleEn": "Wave Optics",
+          "bookStart": 53
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "கதிர்வீச்சு மற்றும் பருப்பொருளின் இருமைப்பண்பு",
+          "titleEn": "Dual Nature of Radiation and Matter",
+          "bookStart": 108
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "அணு மற்றும் அணுக்ககரு இயற்பியல்",
+          "titleEn": "Atomic and Nuclear Physics",
+          "bookStart": 141
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "எலக்ட்ரானியல் மற்றும் தகவல் தொடர்பு அமைப்புகள்",
+          "titleEn": "Electronics and Communication Systems",
+          "bookStart": 195
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "இயற்பியலின் அண்மைக்கால வளர்ச்சிகள்",
+          "titleEn": "Recent Developments in Physics",
+          "bookStart": 253
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-tm-science": {
+    "key": "c9-tm-science",
+    "class": "9",
+    "subject": "Science",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "9th-science-tamil-medium-2024.pdf",
+    "totalPdfPages": 336,
+    "toc": {
+      "firstLessonPdfPage": 5,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "அளவீடு",
+          "titleEn": "Measurement",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயக்கம்",
+          "titleEn": "Motion",
+          "bookStart": 14
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பாய்பாய்மங்கள்",
+          "titleEn": "Fluids",
+          "bookStart": 26
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "மின்மூட்டமும் மின்னோட்டமும்",
+          "titleEn": "Electric Charge and Electric Current",
+          "bookStart": 39
+        },
+        {
+          "titleTa": "காந்தவியல் மற்றும் மின்காந்தவியல்",
+          "titleEn": "Magnetism and Electromagnetism",
+          "unitNo": 5,
+          "bookStart": 52
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "ஒளி",
+          "titleEn": "Light",
+          "bookStart": 66
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "வெப்பம்",
+          "titleEn": "Heat",
+          "bookStart": 80
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "ஒலி",
+          "titleEn": "Sound",
+          "bookStart": 92
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "அண்டம்",
+          "titleEn": "Universe",
+          "bookStart": 103
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "நம்மைச் சுற்றியுள்ள பொருட்கள்",
+          "titleEn": "Matter Around Us",
+          "bookStart": 114
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "அணு அமைப்பு",
+          "titleEn": "Atomic Structure",
+          "bookStart": 126
+        },
+        {
+          "unitNo": 12,
+          "titleTa": "தனிமங்களின் வகைப்பாட்டு அட்டவணை",
+          "titleEn": "Periodic Classification of Elements",
+          "bookStart": 139
+        },
+        {
+          "unitNo": 13,
+          "titleTa": "வேதிப்பிணைப்பு",
+          "titleEn": "Chemical Bonding",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 14,
+          "titleTa": "அமிலங்கள், காரங்கள் மற்றும் உப்புகள்",
+          "titleEn": "Acids, Bases and Salts",
+          "bookStart": 163
+        },
+        {
+          "unitNo": 15,
+          "titleTa": "கார்பனும் அவற்றின் சேர்மங்களும்",
+          "titleEn": "Carbon and its Compounds",
+          "bookStart": 173
+        },
+        {
+          "unitNo": 16,
+          "titleTa": "பயன்பாட்டு வேதியியல்",
+          "titleEn": "Applied Chemistry",
+          "bookStart": 187
+        },
+        {
+          "unitNo": 17,
+          "titleTa": "விலங்குலகம்",
+          "titleEn": "Animal Kingdom",
+          "bookStart": 202
+        },
+        {
+          "unitNo": 18,
+          "titleTa": "திசுக்களின் அமைப்பு",
+          "titleEn": "Organization of Tissues",
+          "bookStart": 213
+        },
+        {
+          "unitNo": 19,
+          "titleTa": "தாவர உலகம் - தாவர செயலியல்",
+          "titleEn": "Plant Kingdom and Plant Physiology",
+          "bookStart": 230
+        },
+        {
+          "unitNo": 20,
+          "titleTa": "விலங்குகளின் உறுப்பு மண்டலங்கள்",
+          "titleEn": "Organ Systems in Animals",
+          "bookStart": 237
+        },
+        {
+          "unitNo": 21,
+          "titleTa": "ஊட்டச்சத்து மற்றும் ஆரோக்கியம்",
+          "titleEn": "Nutrition and Health",
+          "bookStart": 252
+        },
+        {
+          "unitNo": 22,
+          "titleTa": "நுண்ணுயிரிகளின் உலகம்",
+          "titleEn": "World of Microbes",
+          "bookStart": 264
+        },
+        {
+          "unitNo": 23,
+          "titleTa": "பொருளாதார உயிரியல்",
+          "titleEn": "Economic Biology",
+          "bookStart": 282
+        },
+        {
+          "unitNo": 24,
+          "titleTa": "சுற்றுச்சூழல் அறிவியல்",
+          "titleEn": "Environmental Science",
+          "bookStart": 299
+        },
+        {
+          "unitNo": 25,
+          "titleTa": "லிப்ரேஆபீஸ் இம்ப்ரஸ்",
+          "titleEn": "LibreOffice Impress",
+          "bookStart": 313
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-tm-maths": {
+    "key": "c9-tm-maths",
+    "class": "9",
+    "subject": "Mathematics",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "9th-maths-tamil-medium-2025.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "கண மொழி",
+          "titleEn": "Set Language",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "மெய்யெண்கள்",
+          "titleEn": "Real Numbers",
+          "bookStart": 43
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "இயற்கணிதம்",
+          "titleEn": "Algebra",
+          "bookStart": 84
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "வடிவியல்",
+          "titleEn": "Geometry",
+          "bookStart": 149
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "ஆயத்தொலை வடிவியல்",
+          "titleEn": "Coordinate Geometry",
+          "bookStart": 197
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "முக்கோணவியல்",
+          "titleEn": "Trigonometry",
+          "bookStart": 236
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "அளவியல்",
+          "titleEn": "Mensuration",
+          "bookStart": 262
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "புள்ளியியல்",
+          "titleEn": "Statistics",
+          "bookStart": 281
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "நிகழ்தகவு",
+          "titleEn": "Probability",
+          "bookStart": 307
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-tm-social-science": {
+    "key": "c9-tm-social-science",
+    "class": "9",
+    "subject": "Social Science",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "9th-social-science-tamil-medium-2025.pdf",
+    "totalPdfPages": 344,
+    "toc": {
+      "firstLessonPdfPage": 7,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மனிதப் பரிணாம வளர்ச்சியும் சமூகமும்: வரலாற்றுக்கு முந்தைய காலம்",
+          "titleEn": "Human Evolution and Society: Prehistoric Period",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "பண்டைய நாகரிகங்கள்",
+          "titleEn": "Ancient Civilizations",
+          "bookStart": 17
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "தொடக்ககால தமிழ்ச் சமூகமும் பண்பாடும்",
+          "titleEn": "Early Tamil Society and Culture",
+          "bookStart": 35
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "றிவு மலர்ச்சியும், சமூக-அரசியல் மாற்றங்களும்",
+          "titleEn": "Intellectual Awakening and Socio-Political Changes",
+          "bookStart": 56
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "செவ்வியல் உலகம்",
+          "titleEn": "Classical World",
+          "bookStart": 70
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "இடைக்காலம்",
+          "titleEn": "Middle Ages",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "இடைக்கால இந்தியாவில் அரசும் சமூகமும்",
+          "titleEn": "State and Society in Medieval India",
+          "bookStart": 93
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "நவீன யுகத்தின் தொடக்கம்",
+          "titleEn": "The Beginning of Modern Age",
+          "bookStart": 107
+        },
+        {
+          "unitNo": 9,
+          "titleTa": "புரட்சிகளின் காலம்",
+          "titleEn": "Age of Revolutions",
+          "bookStart": 121
+        },
+        {
+          "unitNo": 10,
+          "titleTa": "தொழிற்பரட்சி",
+          "titleEn": "Industrial Revolution",
+          "bookStart": 140
+        },
+        {
+          "unitNo": 11,
+          "titleTa": "ஆசிய, ஆப்பிரிக்க நாடுகளில் காலனிவாதிகம்",
+          "titleEn": "Colonialism in Asia and Africa",
+          "bookStart": 153
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "நிலக்கோளம் - I புவி அகச்செயல்பாடுகள்",
+          "titleEn": "Lithosphere - I Endogenic Processes",
+          "bookStart": 170
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "நிலக்கோளம் - II புவி புறச்செயல்பாடுகள்",
+          "titleEn": "Lithosphere - II Exogenic Processes",
+          "bookStart": 180
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "வளிமண்டலம்",
+          "titleEn": "Atmosphere",
+          "bookStart": 193
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "நீர்க்கோளம்",
+          "titleEn": "Hydrosphere",
+          "bookStart": 206
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "உயிர்க்கோளம்",
+          "titleEn": "Biosphere",
+          "bookStart": 217
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "மனிதனும் சுற்றுச் சூழலும்",
+          "titleEn": "Man and Environment",
+          "bookStart": 226
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "நிலவரைபடத் திறன்கள்",
+          "titleEn": "Mapping Skills",
+          "bookStart": 236
+        },
+        {
+          "unitNo": 8,
+          "titleTa": "பேரிடர் மேலாண்மை - பேரிடரை எதிர்கொள்ளுதல்",
+          "titleEn": "Disaster Management: Responding to Disasters",
+          "bookStart": 246
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "அசாங்க அமைப்புகள் மற்றும் மக்களாட்சி",
+          "titleEn": "Forms of Government and Democracy",
+          "bookStart": 254
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "தேர்தல், அரசியல் கட்சிகள் மற்றும் அழுத்தக் குழுக்கள்",
+          "titleEn": "Elections, Political Parties and Pressure Groups",
+          "bookStart": 262
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "மனித உரிமைகள்",
+          "titleEn": "Human Rights",
+          "bookStart": 269
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "அசாங்கங்களின் வகைகள்",
+          "titleEn": "Forms of Governments",
+          "bookStart": 282
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "உள்ளாட்சி அமைப்புகள்",
+          "titleEn": "Local Bodies",
+          "bookStart": 288
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "சாலை பாதுகாப்பு",
+          "titleEn": "Road Safety",
+          "bookStart": 296
+        },
+        {
+          "unitNo": 1,
+          "titleTa": "மேம்பாட்டை அறிவோம்: தொலைநோக்கு, அளவீடு மற்றும் நிலைத் தன்மை",
+          "titleEn": "Understanding Development: Perspectives, Measurement and Sustainability",
+          "bookStart": 302
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இந்தியா மற்றும் தமிழ்நாட்டில் வேலைவாய்ப்பு",
+          "titleEn": "Employment in India and Tamil Nadu",
+          "bookStart": 310
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பணம் மற்றும் கடன்",
+          "titleEn": "Money and Credit",
+          "bookStart": 317
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "தமிழ்நாட்டில் வேளாண்மை",
+          "titleEn": "Agriculture in Tamil Nadu",
+          "bookStart": 325
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "இடபெயர்தல்",
+          "titleEn": "Migration",
+          "bookStart": 331
+        }
+      ]
+    },
+    "status": "ok"
+  },
+  "c9-tm-tamil": {
+    "key": "c9-tm-tamil",
+    "class": "9",
+    "subject": "Tamil",
+    "part": "",
+    "medium": "tamil",
+    "pdf": "9th-tamil-tamil-medium-2025.pdf",
+    "totalPdfPages": 192,
+    "toc": {
+      "firstLessonPdfPage": 11,
+      "units": [
+        {
+          "unitNo": 1,
+          "titleTa": "மொழி",
+          "titleEn": "Language",
+          "bookStart": 1
+        },
+        {
+          "unitNo": 2,
+          "titleTa": "இயற்கை, சுற்றுச்சூழல்",
+          "titleEn": "Nature, Environment",
+          "bookStart": 24
+        },
+        {
+          "unitNo": 3,
+          "titleTa": "பண்பாடு, மனிதம்",
+          "titleEn": "Culture, Humanity",
+          "bookStart": 50
+        },
+        {
+          "unitNo": 4,
+          "titleTa": "கல்வி",
+          "titleEn": "Education",
+          "bookStart": 82
+        },
+        {
+          "unitNo": 5,
+          "titleTa": "கலை, அழகியல், புதுமை",
+          "titleEn": "Art, Aesthetics, Innovation",
+          "bookStart": 106
+        },
+        {
+          "unitNo": 6,
+          "titleTa": "நாடு, சமூகம், அரசு, நிர்வாகம்",
+          "titleEn": "Country, Society, Government, Administration",
+          "bookStart": 130
+        },
+        {
+          "unitNo": 7,
+          "titleTa": "அறம், தத்துவம், சிந்தனை",
+          "titleEn": "Morality, Philosophy, Thought",
+          "bookStart": 154
+        }
+      ]
+    },
+    "status": "ok"
+  }
+}

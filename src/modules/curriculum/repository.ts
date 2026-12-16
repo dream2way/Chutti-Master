@@ -25,6 +25,7 @@ import { TEXTBOOK_CATALOGUE_SEED, type TextbookCatalogueRow } from './data';
 import {
   getBundledChunksForClassLevel,
   getBundledClasses1To7AllChunks,
+  getBundledClasses9To12AllChunks,
   getBundledClass10AllChunks,
   isBilingualStemKnowledgeSubject,
   resetKnowledgeBankCache,
@@ -825,14 +826,24 @@ export async function retrievePermittedChunks(params: {
         });
       } else if (getServerEnv().nodeEnv !== 'production') {
         seedLocalCurriculum();
-        candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClasses1To7AllChunks()];
+        candidates = [
+          ...localChunks,
+          ...getBundledClass10AllChunks(),
+          ...getBundledClasses1To7AllChunks(),
+          ...getBundledClasses9To12AllChunks(),
+        ];
       } else {
         assertLocalDevDatabaseFallback('Curriculum chunks');
       }
     }
   } else {
     seedLocalCurriculum();
-    candidates = [...localChunks, ...getBundledClass10AllChunks(), ...getBundledClasses1To7AllChunks()];
+    candidates = [
+      ...localChunks,
+      ...getBundledClass10AllChunks(),
+      ...getBundledClasses1To7AllChunks(),
+      ...getBundledClasses9To12AllChunks(),
+    ];
   }
 
   const scored = candidates

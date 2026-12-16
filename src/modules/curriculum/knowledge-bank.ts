@@ -13,8 +13,11 @@ import class5Bundle from './class5-knowledge.json';
 import class6Bundle from './class6-knowledge.json';
 import class7Bundle from './class7-knowledge.json';
 import class8Bundle from './class8-knowledge.json';
+import class9Bundle from './class9-knowledge.json';
 import class10MathsBundle from './class10-maths-ta-knowledge.json';
 import class10SubjectsBundle from './class10-subjects-knowledge.json';
+import class11Bundle from './class11-knowledge.json';
+import class12Bundle from './class12-knowledge.json';
 
 export interface KnowledgeConceptRecord {
   conceptSlug: string;
@@ -71,7 +74,22 @@ export function isBilingualStemKnowledgeSubject(subject: string): boolean {
     s === 'mathematics' ||
     s === 'science' ||
     s === 'social science' ||
-    s === 'environmental studies'
+    s === 'environmental studies' ||
+    s === 'physics' ||
+    s === 'chemistry' ||
+    s === 'biology' ||
+    s === 'botany' ||
+    s === 'zoology' ||
+    s === 'computer science' ||
+    s === 'computer applications' ||
+    s === 'business maths and statistics' ||
+    s === 'statistics' ||
+    s === 'accountancy' ||
+    s === 'commerce' ||
+    s === 'economics' ||
+    s === 'geography' ||
+    s === 'history' ||
+    s === 'political science'
   );
 }
 
@@ -218,7 +236,10 @@ const BUNDLED_CLASS_MAP: Partial<Record<ClassLevel, () => KnowledgeConceptRecord
   '6': () => (class6Bundle.concepts ?? []) as KnowledgeConceptRecord[],
   '7': () => (class7Bundle.concepts ?? []) as KnowledgeConceptRecord[],
   '8': () => (class8Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '9': () => (class9Bundle.concepts ?? []) as KnowledgeConceptRecord[],
   '10': getAllBundledClass10Records,
+  '11': () => (class11Bundle.concepts ?? []) as KnowledgeConceptRecord[],
+  '12': () => (class12Bundle.concepts ?? []) as KnowledgeConceptRecord[],
 };
 
 export function getBundledRecordsForClassLevel(classLevel: ClassLevel): KnowledgeConceptRecord[] {
@@ -291,6 +312,11 @@ export function getBundledClasses1To8AllChunks(): BundledCurriculumChunk[] {
   return levels.flatMap((lvl) => getBundledChunksForClassLevel(lvl));
 }
 
+export function getBundledClasses9To12AllChunks(): BundledCurriculumChunk[] {
+  const levels: ClassLevel[] = ['9', '11', '12'];
+  return levels.flatMap((lvl) => getBundledChunksForClassLevel(lvl));
+}
+
 export function getAllBundledClass10Records(): KnowledgeConceptRecord[] {
   const maths = ((class10MathsBundle.concepts ?? []) as KnowledgeConceptRecord[]).map((c) => ({
     ...c,
@@ -355,7 +381,7 @@ export async function findMatchingKnowledgeConcept(params: {
   question: string;
   eligibleSubjects?: readonly string[];
 }): Promise<MatchedConceptResult | null> {
-  const supportedConceptClasses = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '10']);
+  const supportedConceptClasses = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
   if (params.boardCode !== 'TN_STATE' || !supportedConceptClasses.has(params.classLevel)) {
     return null;
   }

@@ -243,7 +243,10 @@ describe('Audit Bugfix Regressions', () => {
       verifiedParentNames: [],
     });
     const mathC9 = c9Subjects.subjects.find((s) => s.name === 'Mathematics');
-    expect(mathC9?.chapters.every((c) => c.id.includes('-cls-9-'))).toBe(true);
+    expect(mathC9?.chapters.length).toBeGreaterThan(0);
+    expect(
+      mathC9?.chapters.every((c) => c.id.startsWith('c9-') || c.id.includes('-cls-9-')),
+    ).toBe(true);
 
     const engMedMath = await findMatchingKnowledgeConcept({
       boardCode: 'TN_STATE',

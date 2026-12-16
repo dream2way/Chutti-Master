@@ -259,7 +259,7 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
   },
   ...(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] as ClassLevel[]).map(
     (cls) => {
-      const isPublished = ['1', '2', '3', '4', '5', '6', '7', '8', '10'].includes(cls);
+      const isPublished = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].includes(cls);
       const subjectLabel =
         cls === '11' || cls === '12'
           ? 'Subject-Group & Vocational Mapping'
@@ -279,9 +279,13 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
               ? `Class ${cls} Terms 1–3 all 5 core subjects ingested`
               : cls === '8'
                 ? 'Class 8 full-year Tamil, English, Maths, Science & Social Science ingested'
-                : cls === '10'
-                  ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
-                  : 'To be catalogued after source verification';
+                : cls === '9'
+                  ? 'Class 9 Tamil-medium Samacheer Kalvi core subjects ingested'
+                  : cls === '10'
+                    ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
+                    : cls === '11' || cls === '12'
+                      ? `Class ${cls} Tamil-medium Higher Secondary subjects ingested`
+                      : 'To be catalogued after source verification';
       return {
         id: `cat-${cls}`,
         classLevel: cls,
@@ -335,8 +339,46 @@ export const TN_CLASS_SUBJECT_MAP: Record<ClassLevel, readonly string[]> = {
   '8': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science', 'Computer Science'],
   '9': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
   '10': ['Tamil', 'English', 'Mathematics', 'Science', 'Social Science'],
-  '11': ['Tamil', 'English', 'Physics', 'Chemistry', 'Mathematics', 'Biology', 'Computer Science', 'Accountancy', 'Commerce', 'Economics'],
-  '12': ['Tamil', 'English', 'Physics', 'Chemistry', 'Mathematics', 'Biology', 'Computer Science', 'Accountancy', 'Commerce', 'Economics'],
+  '11': [
+    'Tamil',
+    'English',
+    'Physics',
+    'Chemistry',
+    'Mathematics',
+    'Biology',
+    'Botany',
+    'Zoology',
+    'Computer Science',
+    'Computer Applications',
+    'Business Maths and Statistics',
+    'Statistics',
+    'Accountancy',
+    'Commerce',
+    'Economics',
+    'History',
+    'Geography',
+    'Political Science',
+  ],
+  '12': [
+    'Tamil',
+    'English',
+    'Physics',
+    'Chemistry',
+    'Mathematics',
+    'Biology',
+    'Botany',
+    'Zoology',
+    'Computer Science',
+    'Computer Applications',
+    'Business Maths and Statistics',
+    'Statistics',
+    'Accountancy',
+    'Commerce',
+    'Economics',
+    'History',
+    'Geography',
+    'Political Science',
+  ],
 };
 
 export function filterSubjectsByMedium(
