@@ -5,6 +5,7 @@ import { isAutoSubject } from '@/lib/ai/grade-scope';
 import { supabaseRestFetch } from '@/lib/database/supabase';
 import type { ClassLevel, Medium } from '@/types/domain';
 import class1Term1Bundle from './class1-term1-knowledge.json';
+import class1Term2Bundle from './class1-term2-knowledge.json';
 import class10MathsBundle from './class10-maths-ta-knowledge.json';
 import class10SubjectsBundle from './class10-subjects-knowledge.json';
 
@@ -196,7 +197,9 @@ function scoreConceptMatch(
 }
 
 export function getAllBundledClass1Records(): KnowledgeConceptRecord[] {
-  return (class1Term1Bundle.concepts ?? []) as KnowledgeConceptRecord[];
+  const term1 = (class1Term1Bundle.concepts ?? []) as KnowledgeConceptRecord[];
+  const term2 = (class1Term2Bundle.concepts ?? []) as KnowledgeConceptRecord[];
+  return [...term1, ...term2];
 }
 
 export function getBundledRecordsForClassLevel(classLevel: ClassLevel): KnowledgeConceptRecord[] {
@@ -307,7 +310,8 @@ export async function findMatchingKnowledgeConcept(params: {
   question: string;
   eligibleSubjects?: readonly string[];
 }): Promise<MatchedConceptResult | null> {
-  if (params.boardCode !== 'TN_STATE' || (params.classLevel !== '10' && params.classLevel !== '1')) {
+  const supportedConceptClasses = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '10']);
+  if (params.boardCode !== 'TN_STATE' || !supportedConceptClasses.has(params.classLevel)) {
     return null;
   }
 

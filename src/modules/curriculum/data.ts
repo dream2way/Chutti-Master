@@ -199,6 +199,10 @@ export const CLASS_1_SUBJECT_CHAPTERS: Record<string, ChapterItem[]> = {
     { id: 'c1t2', number: 2, title: 'கண்டுபிடி... கண்டுபிடி... (Discovering Sounds & Letters)', topics: ['உயிரெழுத்துகள்', 'படம் பார்த்துப் பேசுதல்'], completed: false },
     { id: 'c1t3', number: 3, title: 'பாப்பாவோடு பாடலாம்! (Songs, Letters & Simple Words)', topics: ['குழந்தைப் பாடல்கள்', 'எளிய சொற்கள்'], completed: false },
     { id: 'c1t4', number: 4, title: 'வந்த பாதை (Term 1 Review & Picture Practice)', topics: ['பயிற்சிகள்', 'திருப்புதல்'], completed: false },
+    { id: 'c1t5', number: 5, title: 'பருவம் 2 · ஐ... மகிழ்ச்சி! (Term 2 Recall)', topics: ['கேட்டல்', 'பேசுதல்', 'படித்தல்'], completed: false },
+    { id: 'c1t6', number: 6, title: 'பருவம் 2 · கண்ணாமூச்சி (அ, ஆ வரிசை)', topics: ['படக்கதை', 'உயிர்மெய் எழுத்துகள்'], completed: false },
+    { id: 'c1t7', number: 7, title: 'பருவம் 2 · கிலிங்... கிலிங்... (இ, ஈ வரிசை)', topics: ['படக்கதை', 'உயிர்மெய் எழுத்துகள்'], completed: false },
+    { id: 'c1t8', number: 8, title: 'பருவம் 2 · எதனால்? எதனால்? (உ, ஊ வரிசை)', topics: ['படக்கதை', 'உயிர்மெய் எழுத்துகள்'], completed: false },
   ],
   English: [
     { id: 'c1e1', number: 1, title: 'Unit 1.1: Hi! Hello! (Greetings & Self-Introduction)', topics: ['Greetings', 'My Name'], completed: false },
@@ -208,6 +212,13 @@ export const CLASS_1_SUBJECT_CHAPTERS: Record<string, ChapterItem[]> = {
     { id: 'c1e5', number: 5, title: "Unit 2.1: Anu's Red Ribbon (Family, Colours & Story)", topics: ['Colours', 'Storytelling'], completed: false },
     { id: 'c1e6', number: 6, title: 'Unit 2.2: My Finger Family (Family Members Rhyme)', topics: ['Family Words', 'Rhyme'], completed: false },
     { id: 'c1e7', number: 7, title: 'Unit 2.3: The Big Big Beetroot (Cooperation Story)', topics: ['Teamwork', 'Vocabulary'], completed: false },
+    { id: 'c1e8', number: 8, title: 'Term 2 · Unit 1.1: My School Bag', topics: ['Classroom Objects', 'Numbers 1–10'], completed: false },
+    { id: 'c1e9', number: 9, title: 'Term 2 · Unit 1.2: The Train Station', topics: ["Short 'a' Sound", 'Action Words'], completed: false },
+    { id: 'c1e10', number: 10, title: 'Term 2 · Unit 1.3: Bits of Paper', topics: ['Cleanliness Rhyme', 'This is a / an'], completed: false },
+    { id: 'c1e11', number: 11, title: "Term 2 · Unit 1.4: The Cat's Hat", topics: ['Phonics', 'Sight Words'], completed: false },
+    { id: 'c1e12', number: 12, title: 'Term 2 · Unit 2.1: The Orange Flowers', topics: ['Flowers', 'Colours & Nature'], completed: false },
+    { id: 'c1e13', number: 13, title: 'Term 2 · Unit 2.2: The Little Caterpillar', topics: ['Insects', "Short 'i' Sound"], completed: false },
+    { id: 'c1e14', number: 14, title: 'Term 2 · Unit 2.3: A Pig in the Pit', topics: ['Phonics Story', 'Term 2 Review'], completed: false },
   ],
   Mathematics: [
     { id: 'c1m1', number: 1, title: 'பந்து எங்கே? (Where is the Ball? — Spatial Positions)', topics: ['உள்ளே / வெளியே', 'மேலே / கீழே'], completed: false },
@@ -218,12 +229,20 @@ export const CLASS_1_SUBJECT_CHAPTERS: Record<string, ChapterItem[]> = {
     { id: 'c1m6', number: 6, title: 'மொத்த பலூன்கள் (Introduction to Addition up to 9)', topics: ['கூட்டல் (+)', 'மொத்தம்'], completed: false },
     { id: 'c1m7', number: 7, title: 'என்னைச் சுற்றியுள்ள பொருள்கள் (Flat & Solid Shapes)', topics: ['வட்டம், சதுரம், முக்கோணம்'], completed: false },
     { id: 'c1m8', number: 8, title: 'மீதி பலூன்கள் (Introduction to Subtraction)', topics: ['கழித்தல் (−)', 'மீதி'], completed: false },
+    { id: 'c1m9', number: 9, title: 'பருவம் 2 · தாகமுள்ள பறவைகள் (Numbers 11–20)', topics: ['எண்கள் 11–20', 'பத்துகள் & ஒன்றுகள்'], completed: false },
+    { id: 'c1m10', number: 10, title: 'பருவம் 2 · நிழல் விளையாட்டு (Shadow Play & Shapes)', topics: ['வடிவங்கள்', 'நிழல்கள்'], completed: false },
+    { id: 'c1m11', number: 11, title: 'பருவம் 2 · எங்களின் புதிய வளையல்கள் (Addition up to 20)', topics: ['கூட்டல்', 'எண் இணைப்புகள்'], completed: false },
+    { id: 'c1m12', number: 12, title: 'பருவம் 2 · பள்ளி செல்லும் வழியில் (Paths & Directions)', topics: ['வழித்தடங்கள்', 'திசைகள்'], completed: false },
+    { id: 'c1m13', number: 13, title: 'பருவம் 2 · என்னால் முடியும், உன்னால் முடியுமா? (Measurement)', topics: ['அளவீடு', 'ஒப்பீடு'], completed: false },
+    { id: 'c1m14', number: 14, title: 'பருவம் 2 · பெட்டியில் உள்ள வளையல்கள் (Subtraction up to 20)', topics: ['கழித்தல்', 'தொகுத்தல்'], completed: false },
   ],
   'Environmental Studies': [
     { id: 'c1ev1', number: 1, title: 'என் உலகம் (My World — Living & Non-Living Things)', topics: ['உயிருள்ளவை', 'உயிரற்றவை'], completed: false },
     { id: 'c1ev2', number: 2, title: 'என் நலம் (My Health — Hygiene, Food & Safety)', topics: ['தன் சுத்தம்', 'ஆரோக்கிய உணவு'], completed: false },
     { id: 'c1ev3', number: 3, title: 'இயற்கையின் பரிசுகள் (Gifts of Nature)', topics: ['தாவரங்கள்', 'நீர், காற்று, சூரியன்'], completed: false },
     { id: 'c1ev4', number: 4, title: 'என்னைச் சுற்றியுள்ள விலங்குகள் (Animals Around Me)', topics: ['வீட்டு விலங்குகள்', 'காட்டு விலங்குகள்', 'பறவைகள்'], completed: false },
+    { id: 'c1ev5', number: 5, title: 'பருவம் 2 · நமது பசுமை நண்பர்கள் (Our Green Friends)', topics: ['தாவரங்கள்', 'விதைகள் & பாகங்கள்'], completed: false },
+    { id: 'c1ev6', number: 6, title: "பருவம் 2 · ஜீனியின் தோட்டம் (Jeeni's Garden)", topics: ['தோட்டம்', 'இயற்கை பாதுகாப்பு'], completed: false },
   ],
 };
 
@@ -247,7 +266,7 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
         cls === '11' || cls === '12'
           ? 'Subject-Group & Vocational Mapping'
           : cls === '1'
-            ? 'Term 1: Tamil, English, Mathematics & EVS'
+            ? 'Term 1 & Term 2: Tamil, English, Mathematics & EVS'
             : 'Core State Board Subjects',
       editionYear: '2026-27',
       workflowStatus: (cls === '1' || cls === '10'
@@ -258,7 +277,7 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
       licenceStatus: (cls === '1' || cls === '10' ? 'cleared' : 'pending_verification') as LicenceStatus,
       sourceNote:
         cls === '1'
-          ? 'Class 1 Term 1 (2026–27) Tamil, English, Maths & EVS ingested'
+          ? 'Class 1 Term 1 & Term 2 (2026–27) Tamil, English, Maths & EVS ingested'
           : cls === '10'
             ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
             : index === 7

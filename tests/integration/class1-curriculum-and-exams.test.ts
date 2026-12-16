@@ -43,9 +43,9 @@ describe('Class 1 Term 1 Textbooks, Knowledge Bank, AI Teacher & Assessments', (
     resetLocalExamState();
   });
 
-  it('loads all 23 enriched Class 1 Term 1 lessons across 4 subjects and authenticates demo student', async () => {
+  it('loads all 42 enriched Class 1 Term 1 & Term 2 lessons across 4 subjects and authenticates demo student', async () => {
     const records = getAllBundledClass1Records();
-    expect(records).toHaveLength(23);
+    expect(records).toHaveLength(42);
     expect(records.every((r) => Boolean(r.explanationTa) && Boolean(r.explanationEn))).toBe(true);
 
     const auth = await loginAccount(
@@ -82,7 +82,7 @@ describe('Class 1 Term 1 Textbooks, Knowledge Bank, AI Teacher & Assessments', (
       'Environmental Studies',
     ]);
     const totalChapters = eligibleJson.data.subjects.reduce((sum, s) => sum + s.chapters.length, 0);
-    expect(totalChapters).toBe(23);
+    expect(totalChapters).toBe(42);
   });
 
   it('serves Class 1 Term 1 bilingual concept notes with strict grade isolation', async () => {
@@ -150,6 +150,18 @@ describe('Class 1 Term 1 Textbooks, Knowledge Bank, AI Teacher & Assessments', (
     expect(matchEvs).not.toBeNull();
     expect(matchEvs!.concept.subjectName).toBe('Environmental Studies');
     expect(matchEvs!.textbookTitle).toContain('Class 1');
+
+    const matchT2 = await findMatchingKnowledgeConcept({
+      boardCode: 'TN_STATE',
+      academicYear: '2026-27',
+      classLevel: '1',
+      medium: 'tamil',
+      subject: 'Environmental Studies',
+      question: 'நமது பசுமை நண்பர்கள் மற்றும் தாவரங்கள் பற்றி சொல்லுங்கள்',
+    });
+    expect(matchT2).not.toBeNull();
+    expect(matchT2!.concept.subjectName).toBe('Environmental Studies');
+    expect(matchT2!.textbookTitle).toContain('Class 1');
 
     const reply = await askAiTeacher(
       {

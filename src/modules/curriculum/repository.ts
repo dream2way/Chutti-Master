@@ -745,8 +745,9 @@ export async function retrievePermittedChunks(params: {
 }): Promise<{ chunks: CurriculumChunkRecord[]; citations: SourceCitation[] }> {
   const autoSubject = isAutoSubject(params.subject);
   const effectiveMedium = resolveSubjectMedium(params.subject, params.medium);
+  const supportedBilingualClasses = new Set(['1', '2', '3', '4', '5', '6', '7', '8', '10']);
   const acceptBilingualStem =
-    (params.classLevel === '10' || params.classLevel === '1') &&
+    supportedBilingualClasses.has(params.classLevel) &&
     effectiveMedium === 'english' &&
     isBilingualStemKnowledgeSubject(params.subject);
   let candidates: CurriculumChunkRecord[] = [];
@@ -861,7 +862,7 @@ export async function retrievePermittedChunks(params: {
 
       const chunkMedium = resolveSubjectMedium(c.subjectName, params.medium);
       const chunkBilingualStem =
-        (params.classLevel === '10' || params.classLevel === '1') &&
+        supportedBilingualClasses.has(params.classLevel) &&
         chunkMedium === 'english' &&
         isBilingualStemKnowledgeSubject(c.subjectName);
 
@@ -894,7 +895,7 @@ export async function retrievePermittedChunks(params: {
       ? subjectMatches.flatMap((c) => {
           const chunkMedium = resolveSubjectMedium(c.subjectName, params.medium);
           const chunkBilingualStem =
-            (params.classLevel === '10' || params.classLevel === '1') &&
+            supportedBilingualClasses.has(params.classLevel) &&
             chunkMedium === 'english' &&
             isBilingualStemKnowledgeSubject(c.subjectName);
           const allowedMedium =
