@@ -37,10 +37,10 @@ CURRICULUM_DIR = ROOT / "src" / "modules" / "curriculum"
 PDF_DIR = Path(r"C:\Users\Admin\Downloads\1-12 pdf")
 
 MODELS = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
     "gemini-flash-lite-latest",
     "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
 ]
 
 
@@ -307,7 +307,12 @@ def prepare_class_tasks(cls: str, toc_data: dict[str, Any]) -> tuple[list[dict[s
 
     books_meta: list[dict[str, Any]] = []
     tasks: list[dict[str, Any]] = []
-    chapter_counter: dict[str, int] = {}
+    # Classes 1-3 Terms 1-2 English were ingested earlier (14 chapters in C1, 4 each in C2/C3).
+    chapter_counter: dict[str, int] = (
+        {"English": 14}
+        if str(cls) == "1"
+        else ({"English": 4} if str(cls) in ("2", "3") else {})
+    )
 
     for entry in entries:
         key = entry["key"]

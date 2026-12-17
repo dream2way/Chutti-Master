@@ -6,6 +6,7 @@ import { supabaseRestFetch } from '@/lib/database/supabase';
 import type { ClassLevel, Medium } from '@/types/domain';
 import class1Term1Bundle from './class1-term1-knowledge.json';
 import class1Term2Bundle from './class1-term2-knowledge.json';
+import class1Term3Bundle from './class1-term3-knowledge.json';
 import class2Bundle from './class2-knowledge.json';
 import class3Bundle from './class3-knowledge.json';
 import class4Bundle from './class4-knowledge.json';
@@ -224,7 +225,8 @@ function scoreConceptMatch(
 export function getAllBundledClass1Records(): KnowledgeConceptRecord[] {
   const term1 = (class1Term1Bundle.concepts ?? []) as KnowledgeConceptRecord[];
   const term2 = (class1Term2Bundle.concepts ?? []) as KnowledgeConceptRecord[];
-  return [...term1, ...term2];
+  const term3 = (class1Term3Bundle.concepts ?? []) as KnowledgeConceptRecord[];
+  return [...term1, ...term2, ...term3];
 }
 
 const BUNDLED_CLASS_MAP: Partial<Record<ClassLevel, () => KnowledgeConceptRecord[]>> = {

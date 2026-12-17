@@ -43,9 +43,9 @@ describe('Class 1 Term 1 Textbooks, Knowledge Bank, AI Teacher & Assessments', (
     resetLocalExamState();
   });
 
-  it('loads all 42 enriched Class 1 Term 1 & Term 2 lessons across 4 subjects and authenticates demo student', async () => {
+  it('loads all 73 enriched Class 1 Terms 1-3 lessons across 4 subjects and authenticates demo student', async () => {
     const records = getAllBundledClass1Records();
-    expect(records).toHaveLength(42);
+    expect(records).toHaveLength(73);
     expect(records.every((r) => Boolean(r.explanationTa) && Boolean(r.explanationEn))).toBe(true);
 
     const auth = await loginAccount(

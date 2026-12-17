@@ -1,6 +1,9 @@
 import { requireRequestSession } from '@/lib/auth/session';
 import { jsonSuccess, withApiHandler } from '@/lib/security/api-response';
-import { getBundledRecordsForClassLevel } from '@/modules/curriculum/knowledge-bank';
+import {
+  getBundledRecordsForClassLevel,
+  resolveSubjectMedium,
+} from '@/modules/curriculum/knowledge-bank';
 import { retrievePermittedChunks } from '@/modules/curriculum/repository';
 import {
   getEligibleSubjectsForProfile,
@@ -71,6 +74,15 @@ export const GET = withApiHandler(async (request, { requestId }) => {
           (r) => (r.subjectName || 'Mathematics').toLowerCase() === matchedSubjectName.toLowerCase(),
         )
       : allRecords;
+
+    const mediumPool = pool.filter((r) => {
+      const subj = r.subjectName || matchedSubjectName || 'Mathematics';
+      const targetMedium = resolveSubjectMedium(subj, profile.medium);
+      return (r.medium ?? targetMedium) === targetMedium;
+    });
+    if (mediumPool.length > 0) {
+      pool = mediumPool;
+    }
 
     if (chapterFilter !== null) {
       if (profile.classLevel === '10' && matchedSubjectName === 'Social Science') {

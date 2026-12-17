@@ -35,10 +35,10 @@ CURRICULUM_DIR = ROOT / "src" / "modules" / "curriculum"
 PDF_DIR = Path(r"C:\Users\Admin\Downloads\1-12 pdf")
 
 MODELS = [
-    "gemini-3.5-flash",
     "gemini-3.5-flash-lite",
     "gemini-flash-lite-latest",
     "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
 ]
 
 PART_ORDER = {
@@ -554,9 +554,9 @@ def process_class(
                         warn_count += 1
                     if completed % 10 == 0 or completed == len(pending_tasks):
                         ordered = [
-                            results_by_slug[item["conceptSlug"]]
+                            results_by_slug.get(item["conceptSlug"]) or cached_by_slug[item["conceptSlug"]]
                             for item in tasks
-                            if item["conceptSlug"] in results_by_slug
+                            if item["conceptSlug"] in results_by_slug or item["conceptSlug"] in cached_by_slug
                         ]
                         save_merged_bundle(cls, existing_all, ordered)
                         print(
