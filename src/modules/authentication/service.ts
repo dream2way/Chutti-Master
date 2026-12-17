@@ -211,6 +211,46 @@ export function getLocalDevAuditTrail() {
   return [...localDevAuditTrail];
 }
 
+export function listLocalDevAccounts(): Array<{
+  userId: string;
+  email: string;
+  fullName: string;
+  roles: UserRole[];
+}> {
+  assertLocalDevAllowed();
+  seedLocalDevAccounts();
+  return Array.from(localDevUsers.values()).map((u) => ({
+    userId: u.userId,
+    email: u.email,
+    fullName: u.fullName,
+    roles: [...u.roles],
+  }));
+}
+
+export function updateLocalDevAccountRole(
+  userId: string,
+  role: UserRole,
+  action: 'grant' | 'revoke',
+): { userId: string; email: string; fullName: string; roles: UserRole[] } | null {
+  assertLocalDevAllowed();
+  seedLocalDevAccounts();
+  const target = Array.from(localDevUsers.values()).find((u) => u.userId === userId);
+  if (!target) return null;
+  if (action === 'grant') {
+    if (!target.roles.includes(role)) {
+      target.roles.push(role);
+    }
+  } else {
+    target.roles = target.roles.filter((r) => r !== role);
+  }
+  return {
+    userId: target.userId,
+    email: target.email,
+    fullName: target.fullName,
+    roles: [...target.roles],
+  };
+}
+
 export async function registerAccount(
   input: {
     fullName: string;

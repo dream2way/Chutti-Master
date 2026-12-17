@@ -78,8 +78,9 @@ export async function supabaseRestFetch<T>(
     bearerToken?: string;
     useServiceRole?: boolean;
     prefer?: string;
+    range?: string;
   } = {},
-): Promise<{ status: number; data: T }> {
+): Promise<{ status: number; data: T; totalCount?: number }> {
   const env = getServerEnv();
   if (options.useServiceRole) {
     if (!isSupabaseAdminConfigured()) {
@@ -102,6 +103,9 @@ export async function supabaseRestFetch<T>(
   if (options.prefer) {
     headers.Prefer = options.prefer;
   }
+  if (options.range) {
+    headers.Range = options.range;
+  }
 
   const baseUrl = env.supabaseUrl.replace(/\/$/, '');
   const response = await fetch(`${baseUrl}/rest/v1/${tableAndQuery}`, {
@@ -110,6 +114,15 @@ export async function supabaseRestFetch<T>(
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     cache: 'no-store',
   });
+
+  const contentRange = response.headers.get('content-range');
+  let totalCount: number | undefined;
+  if (contentRange && contentRange.includes('/')) {
+    const rawTotal = contentRange.split('/')[1]?.trim();
+    if (rawTotal && /^\d+$/.test(rawTotal)) {
+      totalCount = Number(rawTotal);
+    }
+  }
 
   const text = await response.text();
   let parsed: T;
@@ -120,10 +133,10 @@ export async function supabaseRestFetch<T>(
   }
 
   if (!response.ok && (options.method ?? 'GET') === 'GET') {
-    return { status: response.status, data: null as T };
+    return { status: response.status, data: null as T, totalCount };
   }
 
-  return { status: response.status, data: parsed };
+  return { status: response.status, data: parsed, totalCount };
 }
 
 /**

@@ -1,19 +1,35 @@
 import { randomUUID } from 'crypto';
+import type { ClassLevel, UserRole } from '@/types/domain';
 import type { SessionPayload } from '@/lib/auth/session';
-import { isSupabaseAdminConfigured } from '@/config/env';
+import { isGeminiConfigured, isSupabaseAdminConfigured } from '@/config/env';
 import {
   assertLocalDevDatabaseFallback,
   supabaseRestFetch,
 } from '@/lib/database/supabase';
-import { NotFoundError, ServiceUnavailableError } from '@/lib/security/api-response';
+import {
+  BadRequestError,
+  NotFoundError,
+  ServiceUnavailableError,
+} from '@/lib/security/api-response';
 import { logServerEvent } from '@/lib/security/logger';
-import { listBillingOverviewForAdmin } from '@/modules/billing/billing-service';
-import { getAllBundledClass10Records } from '@/modules/curriculum/knowledge-bank';
+import {
+  listAccountInvitations,
+  listLocalDevAccounts,
+  updateLocalDevAccountRole,
+  type AccountInvitationRecord,
+} from '@/modules/authentication/service';
+import {
+  listBillingOverviewForAdmin,
+  manageUserSubscription,
+} from '@/modules/billing/billing-service';
+import { getBundledRecordsForClassLevel } from '@/modules/curriculum/knowledge-bank';
+import { listCatalogueRows } from '@/modules/curriculum/repository';
 import { DEMO_ADMIN_QUEUE, type AdminApprovalItem } from '@/modules/reports/portals';
 
 export type AdminDefaultAiModel =
   | 'gemini-3.8-flash'
   | 'gemini-3.5-flash'
+  | 'gemini-3.5-flash-lite'
   | 'gpt-4o-mini'
   | 'gpt-4.1-mini';
 
@@ -31,6 +47,29 @@ export interface AdminTelemetrySummary {
   activeAiProvider: AdminDefaultAiModel;
 }
 
+export interface AdminUserSummary {
+  userId: string;
+  fullName: string;
+  email: string;
+  roles: UserRole[];
+  createdAt?: string;
+}
+
+export interface AdminCurriculumClassStat {
+  classLevel: ClassLevel;
+  tamilCount: number;
+  englishCount: number;
+  total: number;
+}
+
+export interface AdminSystemHealth {
+  supabaseConfigured: boolean;
+  geminiConfigured: boolean;
+  openaiConfigured: boolean;
+  googleTtsConfigured: boolean;
+  paymentWebhookConfigured: boolean;
+}
+
 export interface AdminManagedItem extends AdminApprovalItem {
   suspended?: boolean;
 }
@@ -45,6 +84,21 @@ export interface ImmutableAuditRecord {
   createdAt: string;
 }
 
+const ALL_CLASS_LEVELS: readonly ClassLevel[] = [
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+  '6',
+  '7',
+  '8',
+  '9',
+  '10',
+  '11',
+  '12',
+];
+
 const adminQueue: AdminManagedItem[] = [];
 const adminAuditLogs: ImmutableAuditRecord[] = [];
 let aiConfig: PlatformAiConfig = {
@@ -56,6 +110,35 @@ let aiConfig: PlatformAiConfig = {
 
 export function getPlatformAiConfig(): PlatformAiConfig {
   return { ...aiConfig };
+}
+
+function getSystemHealthSummary(): AdminSystemHealth {
+  return {
+    supabaseConfigured: isSupabaseAdminConfigured(),
+    geminiConfigured: isGeminiConfigured(),
+    openaiConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+    googleTtsConfigured: Boolean(process.env.GOOGLE_TTS_API_KEY?.trim()),
+    paymentWebhookConfigured: Boolean(process.env.PAYMENT_WEBHOOK_SECRET?.trim()),
+  };
+}
+
+function computeBundledCurriculumBreakdown(): {
+  totalUnits: number;
+  byClass: AdminCurriculumClassStat[];
+} {
+  const byClass: AdminCurriculumClassStat[] = ALL_CLASS_LEVELS.map((classLevel) => {
+    const records = getBundledRecordsForClassLevel(classLevel);
+    const tamilCount = records.filter((r) => (r.medium ?? 'tamil') === 'tamil').length;
+    const englishCount = records.filter((r) => r.medium === 'english').length;
+    return {
+      classLevel,
+      tamilCount,
+      englishCount,
+      total: records.length,
+    };
+  });
+  const totalUnits = byClass.reduce((sum, item) => sum + item.total, 0);
+  return { totalUnits, byClass };
 }
 
 function seedAdminState(): void {
@@ -76,43 +159,107 @@ function seedAdminState(): void {
   });
 }
 
-export async function getAdminOverview(session: SessionPayload, requestId: string) {
+async function persistAuditEntry(params: {
+  actorUserId: string;
+  actorEmail: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  reason: string;
+  extraMetadata?: Record<string, unknown>;
+}): Promise<ImmutableAuditRecord> {
+  const audit: ImmutableAuditRecord = {
+    id: `aud-${randomUUID().slice(0, 8)}`,
+    actorUserId: params.actorUserId,
+    actorEmail: params.actorEmail,
+    action: params.action,
+    resourceId: params.resourceId,
+    reason: params.reason,
+    createdAt: new Date().toISOString(),
+  };
+
   if (isSupabaseAdminConfigured()) {
-    const emptyList = <T,>() => ({ status: 200, data: [] as T[] });
+    const auditRes = await supabaseRestFetch('audit_logs', {
+      method: 'POST',
+      useServiceRole: true,
+      body: {
+        actor_user_id: params.actorUserId,
+        action: params.action,
+        resource_type: params.resourceType,
+        resource_id: params.resourceId,
+        metadata: {
+          actorEmail: params.actorEmail,
+          reason: params.reason,
+          ...(params.extraMetadata ?? {}),
+        },
+      },
+    });
+    if (auditRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to record immutable audit entry.');
+    }
+  } else {
+    seedAdminState();
+    adminAuditLogs.unshift(audit);
+  }
+
+  return audit;
+}
+
+export async function getAdminOverview(session: SessionPayload, requestId: string) {
+  const curriculumBreakdown = computeBundledCurriculumBreakdown();
+  const systemHealth = getSystemHealthSummary();
+
+  if (isSupabaseAdminConfigured()) {
+    const emptyList = <T,>() => ({ status: 200, data: [] as T[], totalCount: undefined });
     const [
       schoolsRes,
       docsRes,
       conceptsRes,
       profilesRes,
+      rolesRes,
       examsRes,
       auditsRes,
       aiReqRes,
       usageRes,
       aiConfigAuditRes,
       billingOverview,
+      invitations,
+      catalogueRows,
     ] = await Promise.all([
       supabaseRestFetch<Array<{ id: string; name: string; code: string; verified: boolean }>>(
         'schools?select=id,name,code,verified&order=created_at.desc&limit=200',
-        { method: 'GET', useServiceRole: true },
+        { method: 'GET', useServiceRole: true, prefer: 'count=exact' },
       ).catch(() => emptyList<{ id: string; name: string; code: string; verified: boolean }>()),
-      supabaseRestFetch<Array<{ id: string }>>('source_documents?select=id', {
+      supabaseRestFetch<Array<{ id: string }>>('source_documents?select=id&limit=500', {
         method: 'GET',
         useServiceRole: true,
+        prefer: 'count=exact',
       }).catch(() => emptyList<{ id: string }>()),
       supabaseRestFetch<Array<{ id: string }>>(
         'curriculum_concepts?select=id&workflow_status=eq.published&licence_status=eq.cleared&limit=500',
         {
           method: 'GET',
           useServiceRole: true,
+          prefer: 'count=exact',
         },
       ).catch(() => emptyList<{ id: string }>()),
-      supabaseRestFetch<Array<{ id: string }>>('profiles?select=id', {
+      supabaseRestFetch<
+        Array<{ id: string; full_name?: string | null; email?: string | null; created_at?: string }>
+      >('profiles?select=id,full_name,email,created_at&order=created_at.desc&limit=200', {
         method: 'GET',
         useServiceRole: true,
-      }).catch(() => emptyList<{ id: string }>()),
+        prefer: 'count=exact',
+      }).catch(() =>
+        emptyList<{ id: string; full_name?: string | null; email?: string | null; created_at?: string }>(),
+      ),
+      supabaseRestFetch<Array<{ user_id: string; role: UserRole }>>(
+        'user_roles?select=user_id,role&limit=500',
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => emptyList<{ user_id: string; role: UserRole }>()),
       supabaseRestFetch<Array<{ id: string }>>('exams?select=id&status=eq.published&limit=500', {
         method: 'GET',
         useServiceRole: true,
+        prefer: 'count=exact',
       }).catch(() => emptyList<{ id: string }>()),
       supabaseRestFetch<
         Array<{
@@ -123,7 +270,7 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
           metadata: { reason?: string; actorEmail?: string };
           created_at: string;
         }>
-      >('audit_logs?select=*&order=created_at.desc&limit=30', {
+      >('audit_logs?select=*&order=created_at.desc&limit=100', {
         method: 'GET',
         useServiceRole: true,
       }).catch(() =>
@@ -136,9 +283,10 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
           created_at: string;
         }>(),
       ),
-      supabaseRestFetch<Array<{ id: string }>>('ai_requests?select=id', {
+      supabaseRestFetch<Array<{ id: string }>>('ai_requests?select=id&limit=500', {
         method: 'GET',
         useServiceRole: true,
+        prefer: 'count=exact',
       }).catch(() => emptyList<{ id: string }>()),
       supabaseRestFetch<
         Array<{
@@ -161,6 +309,8 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
         { method: 'GET', useServiceRole: true },
       ).catch(() => emptyList<{ metadata?: { aiConfig?: PlatformAiConfig } }>()),
       listBillingOverviewForAdmin(),
+      listAccountInvitations(session).catch(() => [] as AccountInvitationRecord[]),
+      listCatalogueRows().catch(() => []),
     ]);
 
     const persistedAiConfig = aiConfigAuditRes.data?.[0]?.metadata?.aiConfig;
@@ -193,6 +343,21 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       };
     });
 
+    const rolesByUser = new Map<string, UserRole[]>();
+    for (const row of rolesRes.data ?? []) {
+      const list = rolesByUser.get(row.user_id) ?? [];
+      if (!list.includes(row.role)) list.push(row.role);
+      rolesByUser.set(row.user_id, list);
+    }
+
+    const usersList: AdminUserSummary[] = (profilesRes.data ?? []).map((p) => ({
+      userId: p.id,
+      fullName: p.full_name || 'Chutti Master User',
+      email: p.email || p.id,
+      roles: rolesByUser.get(p.id) ?? ['student'],
+      createdAt: p.created_at,
+    }));
+
     const liveAudits: ImmutableAuditRecord[] = (auditsRes.data ?? []).map((a) => ({
       id: a.id,
       actorUserId: a.actor_user_id ?? 'system',
@@ -212,10 +377,16 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       (sum, row) => sum + (Number(row.prompt_tokens) || 0) + (Number(row.completion_tokens) || 0),
       0,
     );
+
+    const exactUsersCount = profilesRes.totalCount ?? profilesRes.data?.length ?? 0;
+    const exactSchoolsCount = schoolsRes.totalCount ?? schoolsRes.data?.length ?? 0;
+    const exactDocsCount = docsRes.totalCount ?? docsRes.data?.length ?? 0;
+    const exactConceptsCount = conceptsRes.totalCount ?? conceptsRes.data?.length ?? 0;
+    const exactAiRequestsCount = aiReqRes.totalCount ?? aiReqRes.data?.length ?? 0;
+    const exactExamsCount = examsRes.totalCount ?? examsRes.data?.length ?? 0;
+
     const knowledgeBankUnits =
-      Array.isArray(conceptsRes.data) && conceptsRes.data.length > 0
-        ? conceptsRes.data.length
-        : getAllBundledClass10Records().length;
+      exactConceptsCount > 0 ? exactConceptsCount : curriculumBreakdown.totalUnits;
 
     logServerEvent('info', 'admin.overview_read', {
       requestId,
@@ -225,15 +396,15 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
 
     return {
       stats: {
-        users: String(profilesRes.data?.length ?? 0),
-        schools: String(schoolsRes.data?.length ?? 0),
-        curriculumItems: String((docsRes.data?.length ?? 0) + knowledgeBankUnits),
-        aiRequests: String(aiReqRes.data?.length ?? 0),
+        users: String(exactUsersCount),
+        schools: String(exactSchoolsCount),
+        curriculumItems: String(exactDocsCount + knowledgeBankUnits),
+        aiRequests: String(exactAiRequestsCount),
         estimatedAiCostInr: `₹${totalCostInr.toFixed(2)}`,
       },
       telemetrySummary: {
         knowledgeBankUnits,
-        examsPublished: examsRes.data?.length ?? 0,
+        examsPublished: exactExamsCount,
         totalTokensUsed,
         activeAiProvider: aiConfig.defaultModel,
       } satisfies AdminTelemetrySummary,
@@ -241,12 +412,34 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       auditLogs: liveAudits,
       aiConfig: { ...aiConfig },
       billingOverview,
+      usersList,
+      invitations,
+      curriculumSummary: {
+        totalBundledUnits: curriculumBreakdown.totalUnits,
+        sourceDocumentsCount: exactDocsCount,
+        catalogueTotal: catalogueRows.length,
+        publishedCatalogue: catalogueRows.filter((r) => r.workflowStatus === 'published').length,
+        pendingCatalogue: catalogueRows.filter((r) => r.workflowStatus !== 'published' && r.workflowStatus !== 'archived').length,
+        byClass: curriculumBreakdown.byClass,
+      },
+      systemHealth,
     };
   }
 
   assertLocalDevDatabaseFallback('Admin');
   seedAdminState();
-  const bundledUnits = getAllBundledClass10Records().length;
+  const [billingOverview, invitations, catalogueRows] = await Promise.all([
+    listBillingOverviewForAdmin(),
+    listAccountInvitations(session).catch(() => [] as AccountInvitationRecord[]),
+    listCatalogueRows().catch(() => []),
+  ]);
+  const usersList: AdminUserSummary[] = listLocalDevAccounts().map((acc) => ({
+    userId: acc.userId,
+    fullName: acc.fullName,
+    email: acc.email,
+    roles: acc.roles,
+  }));
+
   logServerEvent('info', 'admin.overview_read', {
     requestId,
     actorUserId: session.userId,
@@ -254,14 +447,14 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
 
   return {
     stats: {
-      users: '12.8K',
-      schools: '42',
-      curriculumItems: String(bundledUnits),
+      users: String(usersList.length),
+      schools: String(adminQueue.filter((q) => q.category === 'School Verification').length || 2),
+      curriculumItems: String(curriculumBreakdown.totalUnits),
       aiRequests: '86K',
       estimatedAiCostInr: '₹4,210',
     },
     telemetrySummary: {
-      knowledgeBankUnits: bundledUnits,
+      knowledgeBankUnits: curriculumBreakdown.totalUnits,
       examsPublished: 9,
       totalTokensUsed: 0,
       activeAiProvider: aiConfig.defaultModel,
@@ -269,7 +462,18 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
     queue: [...adminQueue],
     auditLogs: [...adminAuditLogs],
     aiConfig: { ...aiConfig },
-    billingOverview: await listBillingOverviewForAdmin(),
+    billingOverview,
+    usersList,
+    invitations,
+    curriculumSummary: {
+      totalBundledUnits: curriculumBreakdown.totalUnits,
+      sourceDocumentsCount: catalogueRows.length,
+      catalogueTotal: catalogueRows.length,
+      publishedCatalogue: catalogueRows.filter((r) => r.workflowStatus === 'published').length,
+      pendingCatalogue: catalogueRows.filter((r) => r.workflowStatus !== 'published' && r.workflowStatus !== 'archived').length,
+      byClass: curriculumBreakdown.byClass,
+    },
+    systemHealth,
   };
 }
 
@@ -285,36 +489,15 @@ export async function updatePlatformAiConfig(
     strictGroundingRequired: input.strictGroundingRequired,
   };
 
-  const audit: ImmutableAuditRecord = {
-    id: `aud-${randomUUID().slice(0, 8)}`,
+  const audit = await persistAuditEntry({
     actorUserId: session.userId,
     actorEmail: session.email,
     action: 'admin.ai_config.updated',
+    resourceType: 'platform_config',
     resourceId: 'platform-ai-config',
     reason: input.reason,
-    createdAt: new Date().toISOString(),
-  };
-
-  if (isSupabaseAdminConfigured()) {
-    const auditRes = await supabaseRestFetch('audit_logs', {
-      method: 'POST',
-      useServiceRole: true,
-      body: {
-        actor_user_id: session.userId,
-        action: audit.action,
-        resource_type: 'platform_config',
-        resource_id: audit.resourceId,
-        metadata: { actorEmail: session.email, reason: input.reason, aiConfig },
-      },
-    });
-    if (auditRes.status >= 400) {
-      throw new ServiceUnavailableError('Unable to persist AI configuration audit entry.');
-    }
-  } else {
-    assertLocalDevDatabaseFallback('Admin');
-    seedAdminState();
-    adminAuditLogs.unshift(audit);
-  }
+    extraMetadata: { aiConfig },
+  });
 
   logServerEvent('info', audit.action, {
     requestId,
@@ -335,16 +518,6 @@ export async function applyAdminDecision(
   },
   requestId: string,
 ): Promise<{ item: AdminManagedItem; audit: ImmutableAuditRecord }> {
-  const audit: ImmutableAuditRecord = {
-    id: `aud-${randomUUID().slice(0, 8)}`,
-    actorUserId: session.userId,
-    actorEmail: session.email,
-    action: `admin.queue.${input.action}`,
-    resourceId: itemId,
-    reason: input.reason,
-    createdAt: new Date().toISOString(),
-  };
-
   if (isSupabaseAdminConfigured()) {
     const verifiedFlag = input.action === 'approve' || input.action === 'reinstate';
     const patchRes = await supabaseRestFetch(`schools?id=eq.${encodeURIComponent(itemId)}`, {
@@ -355,20 +528,14 @@ export async function applyAdminDecision(
     if (patchRes.status >= 400) {
       throw new ServiceUnavailableError('Unable to update school verification status.');
     }
-    const auditRes = await supabaseRestFetch('audit_logs', {
-      method: 'POST',
-      useServiceRole: true,
-      body: {
-        actor_user_id: session.userId,
-        action: audit.action,
-        resource_type: 'school',
-        resource_id: itemId,
-        metadata: { actorEmail: session.email, reason: input.reason },
-      },
+    const audit = await persistAuditEntry({
+      actorUserId: session.userId,
+      actorEmail: session.email,
+      action: `admin.queue.${input.action}`,
+      resourceType: 'school',
+      resourceId: itemId,
+      reason: input.reason,
     });
-    if (auditRes.status >= 400) {
-      throw new ServiceUnavailableError('Unable to record admin decision in audit logs.');
-    }
     return {
       item: {
         id: itemId,
@@ -400,7 +567,14 @@ export async function applyAdminDecision(
     item.suspended = false;
   }
 
-  adminAuditLogs.unshift(audit);
+  const audit = await persistAuditEntry({
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: `admin.queue.${input.action}`,
+    resourceType: 'school',
+    resourceId: itemId,
+    reason: input.reason,
+  });
 
   logServerEvent('info', audit.action, {
     requestId,
@@ -410,6 +584,153 @@ export async function applyAdminDecision(
   });
 
   return { item, audit };
+}
+
+export async function updateAdminUserRole(
+  session: SessionPayload,
+  targetUserId: string,
+  input: {
+    role: UserRole;
+    action: 'grant' | 'revoke';
+    confirmed: true;
+    reason: string;
+  },
+  requestId: string,
+): Promise<{ user: AdminUserSummary; audit: ImmutableAuditRecord }> {
+  if (
+    targetUserId === session.userId &&
+    input.role === 'super_admin' &&
+    input.action === 'revoke'
+  ) {
+    throw new BadRequestError('You cannot revoke your own Super Admin role.');
+  }
+
+  if (isSupabaseAdminConfigured()) {
+    if (input.action === 'grant') {
+      const insertRes = await supabaseRestFetch('user_roles?on_conflict=user_id,role', {
+        method: 'POST',
+        useServiceRole: true,
+        prefer: 'resolution=ignore-duplicates',
+        body: {
+          user_id: targetUserId,
+          role: input.role,
+          granted_by: session.userId,
+        },
+      });
+      if (insertRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to grant user role.');
+      }
+    } else {
+      const delRes = await supabaseRestFetch(
+        `user_roles?user_id=eq.${encodeURIComponent(targetUserId)}&role=eq.${encodeURIComponent(input.role)}`,
+        { method: 'DELETE', useServiceRole: true },
+      );
+      if (delRes.status >= 400) {
+        throw new ServiceUnavailableError('Unable to revoke user role.');
+      }
+    }
+
+    const [profileRes, rolesRes] = await Promise.all([
+      supabaseRestFetch<Array<{ id: string; full_name?: string | null; email?: string | null }>>(
+        `profiles?select=id,full_name,email&id=eq.${encodeURIComponent(targetUserId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
+      supabaseRestFetch<Array<{ role: UserRole }>>(
+        `user_roles?select=role&user_id=eq.${encodeURIComponent(targetUserId)}`,
+        { method: 'GET', useServiceRole: true },
+      ),
+    ]);
+    const prof = profileRes.data?.[0];
+    if (!prof) {
+      throw new NotFoundError('Target user profile not found.');
+    }
+
+    const audit = await persistAuditEntry({
+      actorUserId: session.userId,
+      actorEmail: session.email,
+      action: `admin.user_role.${input.action}`,
+      resourceType: 'user_role',
+      resourceId: targetUserId,
+      reason: input.reason,
+      extraMetadata: { targetRole: input.role },
+    });
+
+    return {
+      user: {
+        userId: prof.id,
+        fullName: prof.full_name || 'Chutti Master User',
+        email: prof.email || prof.id,
+        roles: (rolesRes.data ?? []).map((r) => r.role),
+      },
+      audit,
+    };
+  }
+
+  assertLocalDevDatabaseFallback('Admin');
+  seedAdminState();
+  const updated = updateLocalDevAccountRole(targetUserId, input.role, input.action);
+  if (!updated) {
+    throw new NotFoundError('User account not found.');
+  }
+
+  const audit = await persistAuditEntry({
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: `admin.user_role.${input.action}`,
+    resourceType: 'user_role',
+    resourceId: targetUserId,
+    reason: input.reason,
+    extraMetadata: { targetRole: input.role },
+  });
+
+  logServerEvent('info', audit.action, {
+    requestId,
+    actorUserId: session.userId,
+    targetUserId,
+    role: input.role,
+  });
+
+  return { user: updated, audit };
+}
+
+export async function refundAdminPaymentOrder(
+  session: SessionPayload,
+  input: {
+    orderId: string;
+    confirmed: true;
+    reason: string;
+  },
+  requestId: string,
+): Promise<{ refundedOrderId: string; audit: ImmutableAuditRecord }> {
+  const result = await manageUserSubscription(
+    session,
+    {
+      action: 'refund',
+      orderId: input.orderId,
+      reason: input.reason,
+    },
+    requestId,
+  );
+
+  const audit = await persistAuditEntry({
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: 'admin.billing.refund',
+    resourceType: 'payment_order',
+    resourceId: input.orderId,
+    reason: input.reason,
+  });
+
+  logServerEvent('info', audit.action, {
+    requestId,
+    actorUserId: session.userId,
+    orderId: input.orderId,
+  });
+
+  return {
+    refundedOrderId: result.refundedOrderId ?? input.orderId,
+    audit,
+  };
 }
 
 export function resetLocalAdminState(): void {

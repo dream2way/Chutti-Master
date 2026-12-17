@@ -137,13 +137,19 @@ export async function generateGeminiTutorResponse(params: {
   responseStyle?: TutorResponseStyle;
   previousAnswer?: string;
   poemFirst?: boolean;
+  preferredModel?: string;
+  maxOutputTokens?: number;
 }): Promise<GeminiTutorCompletion | null> {
   if (!isGeminiConfigured()) {
     return null;
   }
 
   const env = getServerEnv();
-  const primaryModel = env.geminiModel || 'gemini-3.8-flash';
+  const configuredPrimary =
+    params.preferredModel && params.preferredModel !== 'gemini-3.8-flash' && !params.preferredModel.startsWith('gpt-')
+      ? params.preferredModel
+      : env.geminiModel || 'gemini-3.8-flash';
+  const primaryModel = configuredPrimary;
   const tutorModels = Array.from(
     new Set(
       params.responseStyle === 'answer_first'
@@ -152,12 +158,14 @@ export async function generateGeminiTutorResponse(params: {
             'gemini-3-flash-preview',
             primaryModel,
             'gemini-3.5-flash',
+            'gemini-3.5-flash-lite',
             'gemini-3.8-flash',
           ]
         : [
             primaryModel,
             'gemini-3.8-flash',
             'gemini-3.5-flash',
+            'gemini-3.5-flash-lite',
             'gemini-3.1-flash-lite',
             'gemini-3-flash-preview',
           ],
@@ -175,7 +183,10 @@ export async function generateGeminiTutorResponse(params: {
 
     const genConfig: Record<string, unknown> = {
       temperature: params.responseStyle === 'answer_first' ? 0.2 : 0.35,
-      maxOutputTokens: params.responseStyle === 'answer_first' ? 420 : 2048,
+      maxOutputTokens:
+        params.responseStyle === 'answer_first'
+          ? 420
+          : Math.max(300, Math.min(2048, params.maxOutputTokens ?? 2048)),
     };
     if (!modelName.includes('flash-lite') && !modelName.includes('preview')) {
       genConfig.thinkingConfig = { thinkingBudget: 0 };

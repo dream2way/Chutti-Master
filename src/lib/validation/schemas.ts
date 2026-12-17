@@ -343,12 +343,43 @@ export const schoolSettingsSchema = z.object({
 });
 
 export const adminAiConfigSchema = z.object({
-  defaultModel: z.enum(['gemini-3.8-flash', 'gemini-3.5-flash', 'gpt-4o-mini', 'gpt-4.1-mini']),
+  defaultModel: z.enum([
+    'gemini-3.8-flash',
+    'gemini-3.5-flash',
+    'gemini-3.5-flash-lite',
+    'gpt-4o-mini',
+    'gpt-4.1-mini',
+  ]),
   maxTokensPerTurn: z.number().int().min(150).max(2000),
   dailyFreeQuota: z.number().int().min(5).max(100),
   strictGroundingRequired: z.boolean(),
   confirmed: z.literal(true, {
     error: 'Explicit confirmation is required to update AI configuration.',
+  }),
+  reason: z.string().trim().min(3, 'Provide an audit reason.').max(240),
+});
+
+export const adminUserRoleUpdateSchema = z.object({
+  role: z.enum([
+    'student',
+    'parent',
+    'teacher',
+    'principal',
+    'school_admin',
+    'curriculum_reviewer',
+    'super_admin',
+  ]),
+  action: z.enum(['grant', 'revoke']),
+  confirmed: z.literal(true, {
+    error: 'Explicit confirmation is required for role changes.',
+  }),
+  reason: z.string().trim().min(3, 'Provide an audit reason.').max(240),
+});
+
+export const adminBillingRefundSchema = z.object({
+  orderId: z.string().trim().min(3, 'Select a valid payment order ID.'),
+  confirmed: z.literal(true, {
+    error: 'Explicit confirmation is required to issue a refund.',
   }),
   reason: z.string().trim().min(3, 'Provide an audit reason.').max(240),
 });
