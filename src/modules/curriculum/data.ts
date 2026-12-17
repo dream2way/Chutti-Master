@@ -264,27 +264,27 @@ export const TEXTBOOK_CATALOGUE_SEED: TextbookCatalogueRow[] = [
         cls === '11' || cls === '12'
           ? 'Subject-Group & Vocational Mapping'
           : cls === '1' || cls === '2'
-            ? 'Term 1 & Term 2: Tamil, English, Mathematics & EVS'
+            ? 'Terms 1–3 (EN) & Terms 1–2 (TA): Tamil, English, Mathematics & EVS'
             : cls === '3'
-              ? 'Term 1 & Term 2: Tamil, English, Maths, Science & Social'
+              ? 'Terms 1–3 (EN) & Terms 1–2 (TA): Tamil, English, Maths, Science & Social'
               : cls === '4' || cls === '5' || cls === '6' || cls === '7'
-                ? 'Term 1–3: Tamil, English, Maths, Science & Social'
+                ? 'Terms 1–3: Tamil, English, Maths, Science & Social'
                 : 'Core State Board Subjects';
       const sourceNote =
         cls === '1'
-          ? 'Class 1 Term 1 & Term 2 (2026–27) Tamil, English, Maths & EVS ingested'
+          ? 'Class 1 Terms 1–3 English-medium + Terms 1–2 Tamil-medium ingested'
           : cls === '2' || cls === '3'
-            ? `Class ${cls} Term 1 & Term 2 (2026–27) all core subjects ingested`
+            ? `Class ${cls} Terms 1–3 English-medium + Terms 1–2 Tamil-medium core subjects ingested`
             : cls === '4' || cls === '5' || cls === '6' || cls === '7'
-              ? `Class ${cls} Terms 1–3 all 5 core subjects ingested`
+              ? `Class ${cls} Terms 1–3 Tamil & English-medium all 5 core subjects ingested`
               : cls === '8'
-                ? 'Class 8 full-year Tamil, English, Maths, Science & Social Science ingested'
+                ? 'Class 8 full-year Tamil & English-medium Tamil, English, Maths, Science & Social Science ingested'
                 : cls === '9'
-                  ? 'Class 9 Tamil-medium Samacheer Kalvi core subjects ingested'
+                  ? 'Class 9 Tamil & English-medium Samacheer Kalvi core subjects ingested'
                   : cls === '10'
-                    ? 'Class 10 Samacheer Kalvi all 5 core subjects synced'
+                    ? 'Class 10 Samacheer Kalvi Tamil & English-medium all 5 core subjects synced'
                     : cls === '11' || cls === '12'
-                      ? `Class ${cls} Tamil-medium Higher Secondary subjects ingested`
+                      ? `Class ${cls} Tamil & English-medium Higher Secondary subjects ingested`
                       : 'To be catalogued after source verification';
       return {
         id: `cat-${cls}`,

@@ -82,7 +82,7 @@ describe('Class 1 Term 1 Textbooks, Knowledge Bank, AI Teacher & Assessments', (
       'Environmental Studies',
     ]);
     const totalChapters = eligibleJson.data.subjects.reduce((sum, s) => sum + s.chapters.length, 0);
-    expect(totalChapters).toBe(42);
+    expect(totalChapters).toBe(45);
   });
 
   it('serves Class 1 Term 1 bilingual concept notes with strict grade isolation', async () => {

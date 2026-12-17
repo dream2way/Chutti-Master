@@ -1090,19 +1090,6 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
         medium: subjectMedium,
       };
     }
-    if (profile.classLevel === '1' && CLASS_1_SUBJECT_CHAPTERS[name]) {
-      const chapters = CLASS_1_SUBJECT_CHAPTERS[name];
-      return {
-        id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-cls-1`,
-        name,
-        icon: SUBJECT_ICONS[name] ?? '📘',
-        chaptersTotal: chapters.length,
-        chaptersCompleted: 0,
-        progressPercent: 0,
-        medium: subjectMedium,
-        chapters,
-      };
-    }
     if (profile.classLevel === '10' && CLASS_10_SUBJECT_CHAPTERS[name]) {
       const chapters = CLASS_10_SUBJECT_CHAPTERS[name];
       return {
@@ -1127,6 +1114,19 @@ export function getEligibleSubjectsForProfile(profile: StudentProfileRecord): {
         progressPercent: 0,
         medium: subjectMedium,
         chapters: bundledChapters,
+      };
+    }
+    if (profile.classLevel === '1' && CLASS_1_SUBJECT_CHAPTERS[name]) {
+      const chapters = CLASS_1_SUBJECT_CHAPTERS[name];
+      return {
+        id: `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-cls-1`,
+        name,
+        icon: SUBJECT_ICONS[name] ?? '📘',
+        chaptersTotal: chapters.length,
+        chaptersCompleted: 0,
+        progressPercent: 0,
+        medium: subjectMedium,
+        chapters,
       };
     }
     const subjectSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
