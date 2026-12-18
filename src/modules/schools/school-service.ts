@@ -22,7 +22,7 @@ export interface SchoolRecord {
 export interface SchoolRosterMember {
   id: string;
   schoolId: string;
-  role: 'teacher' | 'student' | 'school_admin';
+  role: 'principal' | 'school_admin' | 'teacher' | 'student';
   name: string;
   email: string;
   verified: boolean;
@@ -264,7 +264,12 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
         { method: 'GET', useServiceRole: true },
       ),
       supabaseRestFetch<
-        Array<{ id: string; user_id: string; member_role: 'teacher' | 'student' | 'school_admin'; active: boolean }>
+        Array<{
+          id: string;
+          user_id: string;
+          member_role: 'principal' | 'school_admin' | 'teacher' | 'student';
+          active: boolean;
+        }>
       >(
         `school_members?select=id,user_id,member_role,active&school_id=eq.${encodeURIComponent(schoolId)}`,
         { method: 'GET', useServiceRole: true },
@@ -306,6 +311,9 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
 
     const teacherCount = memberRows.filter((m) => m.member_role === 'teacher').length;
     const studentCount = memberRows.filter((m) => m.member_role === 'student').length;
+    const principalMember =
+      memberRows.find((m) => m.member_role === 'principal' && m.active) ??
+      memberRows.find((m) => m.member_role === 'school_admin' && m.active);
     const savedSettings = (settingsReportsRes.data ?? []).find(
       (r) => r.payload?.kind === 'school_settings' && r.payload.settings,
     )?.payload?.settings;
@@ -316,7 +324,7 @@ export async function getSchoolDashboard(session: SessionPayload, requestId: str
         name: schoolRow.name,
         code: schoolRow.code,
         verified: schoolRow.verified,
-        principalUserId: session.userId,
+        principalUserId: principalMember?.user_id ?? session.userId,
       },
       stats: {
         students: studentCount,
@@ -908,6 +916,103 @@ export async function updateSchoolSettings(
     actorUserId: session.userId,
   });
   return updated;
+}
+
+export function listLocalSchoolsForAdmin(): Array<{
+  school: SchoolRecord;
+  studentsCount: number;
+  teachersCount: number;
+  adminsCount: number;
+  classesCount: number;
+}> {
+  seedSchools();
+  return schools.map((school) => {
+    const members = schoolRoster.filter((m) => m.schoolId === school.id);
+    const classes = classReports.filter((c) => c.schoolId === school.id);
+    return {
+      school: { ...school },
+      studentsCount: members.filter((m) => m.role === 'student').length,
+      teachersCount: members.filter((m) => m.role === 'teacher').length,
+      adminsCount: members.filter((m) => m.role === 'principal' || m.role === 'school_admin').length + 1,
+      classesCount: classes.length,
+    };
+  });
+}
+
+export function createLocalSchoolForAdmin(input: {
+  name: string;
+  code: string;
+  verified: boolean;
+}): SchoolRecord {
+  seedSchools();
+  const normalizedCode = input.code.trim().toUpperCase();
+  if (schools.some((s) => s.code.toUpperCase() === normalizedCode)) {
+    throw new ConflictError('A school with this code is already registered.');
+  }
+  const school: SchoolRecord = {
+    id: `school-${randomUUID().slice(0, 8)}`,
+    name: input.name.trim(),
+    code: normalizedCode,
+    verified: input.verified,
+    principalUserId: '',
+  };
+  schools.unshift(school);
+  schoolSettingsMap.set(school.id, {
+    schoolId: school.id,
+    academicYear: '2026-27',
+    allowSchoolSyllabus: true,
+    principalAlertsEnabled: true,
+    defaultExplanationLanguage: 'Tamil + English',
+  });
+  return { ...school };
+}
+
+export function updateLocalSchoolVerificationForAdmin(
+  schoolId: string,
+  verified: boolean,
+): SchoolRecord | null {
+  seedSchools();
+  const target = schools.find((s) => s.id === schoolId);
+  if (!target) return null;
+  target.verified = verified;
+  return { ...target };
+}
+
+export function linkLocalUserToSchoolForAdmin(input: {
+  schoolId: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  memberRole: SchoolRosterMember['role'];
+  active: boolean;
+}): SchoolRecord {
+  seedSchools();
+  const target = schools.find((s) => s.id === input.schoolId);
+  if (!target) {
+    throw new NotFoundError('School tenant not found.');
+  }
+  schoolMemberMap.set(input.userId, input.schoolId);
+  if (input.memberRole === 'principal') {
+    target.principalUserId = input.userId;
+  }
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const existing = schoolRoster.find(
+    (m) => m.schoolId === input.schoolId && m.email.toLowerCase() === normalizedEmail,
+  );
+  if (existing) {
+    existing.role = input.memberRole;
+    existing.verified = input.active;
+  } else {
+    schoolRoster.unshift({
+      id: `mem-${randomUUID().slice(0, 8)}`,
+      schoolId: input.schoolId,
+      role: input.memberRole,
+      name: input.fullName,
+      email: normalizedEmail,
+      verified: input.active,
+    });
+  }
+  return { ...target };
 }
 
 export function resetLocalSchoolState(): void {

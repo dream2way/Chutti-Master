@@ -21,8 +21,13 @@ export const GET = withApiHandler(async (_request, { requestId }) => {
     readiness: {
       supabaseAuth: isSupabaseAuthConfigured(),
       supabaseAdmin: isSupabaseAdminConfigured(),
+      authSessionSecret: Boolean(
+        process.env.AUTH_SESSION_SECRET?.trim() &&
+          process.env.AUTH_SESSION_SECRET.trim().length >= 32,
+      ),
       gemini: isGeminiConfigured(),
       openAi: isOpenAiConfigured(),
+      googleTts: Boolean(process.env.GOOGLE_TTS_API_KEY?.trim()),
       firebase: isFirebaseConfigured(),
       paymentWebhookSecret: Boolean(process.env.PAYMENT_WEBHOOK_SECRET?.trim()),
     },

@@ -4,6 +4,7 @@ import { SESSION_COOKIE_NAME, signSessionToken } from '@/lib/auth/session';
 import { resetRateLimitBuckets } from '@/lib/security/rate-limit';
 import { resetLocalAdminState, getPlatformAiConfig } from '@/modules/admin/admin-service';
 import { resetLocalDevAuthState } from '@/modules/authentication/service';
+import { resetLocalSchoolState } from '@/modules/schools/school-service';
 import {
   computePaymentWebhookSignature,
   createPaymentOrder,
@@ -15,6 +16,9 @@ import { GET as adminOverviewGet } from '@/app/api/v1/admin/overview/route';
 import { PATCH as adminConfigPatch } from '@/app/api/v1/admin/config/route';
 import { POST as adminRolePost } from '@/app/api/v1/admin/users/[id]/role/route';
 import { POST as adminRefundPost } from '@/app/api/v1/admin/billing/refund/route';
+import { POST as adminSchoolPost } from '@/app/api/v1/admin/schools/route';
+import { POST as adminSchoolMemberPost } from '@/app/api/v1/admin/schools/[id]/members/route';
+import { GET as schoolDashboardGet } from '@/app/api/v1/schools/dashboard/route';
 import type { UserRole } from '@/types/domain';
 
 const ADMIN_ID = '00000000-0000-4000-8000-000000000006';
@@ -37,6 +41,7 @@ describe('Super Admin Full Features & Governance', () => {
     resetLocalAdminState();
     resetLocalDevAuthState();
     resetLocalBillingState();
+    resetLocalSchoolState();
   });
 
   it('returns users directory, Classes 1-12 curriculum breakdown, invitations, and readiness flags in overview', async () => {
@@ -204,5 +209,108 @@ describe('Super Admin Full Features & Governance', () => {
 
     const billingAfter = await listBillingOverviewForAdmin();
     expect(billingAfter.orders.find((o) => o.id === order.id)?.status).toBe('refunded');
+  });
+
+  it('registers school tenants and links users as principal/staff with audit logs', async () => {
+    const adminCookie = await cookieFor(
+      ADMIN_ID,
+      'admin@chuttimaster.local',
+      'Platform Admin',
+      ['super_admin'],
+    );
+    const studentCookie = await cookieFor(
+      STUDENT_ID,
+      'student@chuttimaster.local',
+      'Ananya K.',
+      ['student'],
+    );
+
+    const forbidden = await adminSchoolPost(
+      new NextRequest('http://localhost:3000/api/v1/admin/schools', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: studentCookie },
+        body: JSON.stringify({
+          name: 'Unauthorized School',
+          code: 'TN-UNAUTH-1',
+          autoVerify: true,
+          confirmed: true,
+          reason: 'Should fail',
+        }),
+      }),
+    );
+    expect(forbidden.status).toBe(403);
+
+    const createdRes = await adminSchoolPost(
+      new NextRequest('http://localhost:3000/api/v1/admin/schools', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          name: 'Periyar Govt Higher Secondary School',
+          code: 'tn-pghss-101',
+          autoVerify: true,
+          confirmed: true,
+          reason: 'Approved pilot school onboarding',
+        }),
+      }),
+    );
+    expect(createdRes.status).toBe(201);
+    const createdJson = (await createdRes.json()) as {
+      data: { school: { id: string; code: string; verified: boolean }; audit: { action: string } };
+    };
+    expect(createdJson.data.school.code).toBe('TN-PGHSS-101');
+    expect(createdJson.data.school.verified).toBe(true);
+    expect(createdJson.data.audit.action).toBe('admin.school.created');
+
+    const schoolId = createdJson.data.school.id;
+    const linkRes = await adminSchoolMemberPost(
+      new NextRequest(`http://localhost:3000/api/v1/admin/schools/${schoolId}/members`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: adminCookie },
+        body: JSON.stringify({
+          email: 'student@chuttimaster.local',
+          memberRole: 'principal',
+          active: true,
+          confirmed: true,
+          reason: 'Assigned school pilot lead',
+        }),
+      }),
+      { params: Promise.resolve({ id: schoolId }) },
+    );
+    expect(linkRes.status).toBe(200);
+    const linkJson = (await linkRes.json()) as {
+      data: { schoolId: string; memberRole: string; audit: { action: string } };
+    };
+    expect(linkJson.data.schoolId).toBe(schoolId);
+    expect(linkJson.data.memberRole).toBe('principal');
+    expect(linkJson.data.audit.action).toBe('admin.school.member_linked');
+
+    const principalCookie = await cookieFor(
+      STUDENT_ID,
+      'student@chuttimaster.local',
+      'Ananya K.',
+      ['principal'],
+    );
+    const dashRes = await schoolDashboardGet(
+      new NextRequest('http://localhost:3000/api/v1/schools/dashboard', {
+        headers: { Cookie: principalCookie },
+      }),
+    );
+    expect(dashRes.status).toBe(200);
+    const dashJson = (await dashRes.json()) as { data: { school: { id: string; code: string } } };
+    expect(dashJson.data.school.id).toBe(schoolId);
+    expect(dashJson.data.school.code).toBe('TN-PGHSS-101');
+
+    const overviewRes = await adminOverviewGet(
+      new NextRequest('http://localhost:3000/api/v1/admin/overview', {
+        headers: { Cookie: adminCookie },
+      }),
+    );
+    expect(overviewRes.status).toBe(200);
+    const overviewJson = (await overviewRes.json()) as {
+      data: { schoolsList: Array<{ id: string; code: string }> };
+    };
+    expect(overviewJson.data.schoolsList.some((s) => s.id === schoolId && s.code === 'TN-PGHSS-101')).toBe(
+      true,
+    );
   });
 });

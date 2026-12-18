@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { BookOpen, ClipboardList, RefreshCw, ShieldCheck, TrendingUp, Users } from 'lucide-react';
+import { BookOpen, ClipboardList, Plus, RefreshCw, ShieldCheck, TrendingUp, Users } from 'lucide-react';
 import type { UserRole } from '@/types/domain';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Badge } from '@/components/ui/Badge';
@@ -80,6 +80,20 @@ interface AdminUserSummary {
   createdAt?: string;
 }
 
+interface AdminSchoolSummary {
+  id: string;
+  name: string;
+  code: string;
+  verified: boolean;
+  suspended: boolean;
+  studentsCount: number;
+  teachersCount: number;
+  adminsCount: number;
+  classesCount: number;
+  principalLabel: string;
+  createdAt?: string;
+}
+
 interface AdminInvitationSummary {
   id: string;
   email: string;
@@ -144,6 +158,7 @@ export default function SuperAdminPage() {
     estimatedAiCostInr: '—',
   });
   const [queue, setQueue] = useState<AdminItem[]>([]);
+  const [schoolsList, setSchoolsList] = useState<AdminSchoolSummary[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditEntry[]>([]);
   const [usersList, setUsersList] = useState<AdminUserSummary[]>([]);
   const [invitations, setInvitations] = useState<AdminInvitationSummary[]>([]);
@@ -168,6 +183,8 @@ export default function SuperAdminPage() {
   // Filters & search
   const [queueSearch, setQueueSearch] = useState('');
   const [queueStatusFilter, setQueueStatusFilter] = useState<'all' | 'Pending' | 'Approved' | 'Suspended'>('all');
+  const [schoolSearch, setSchoolSearch] = useState('');
+  const [schoolStatusFilter, setSchoolStatusFilter] = useState<'all' | 'Verified' | 'Pending' | 'Suspended'>('all');
   const [auditSearch, setAuditSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState<'all' | UserRole>('all');
@@ -198,6 +215,17 @@ export default function SuperAdminPage() {
   const [refundTargetOrder, setRefundTargetOrder] = useState<BillingOverview['orders'][number] | null>(null);
   const [refundReason, setRefundReason] = useState('');
 
+  const [createSchoolOpen, setCreateSchoolOpen] = useState(false);
+  const [newSchoolName, setNewSchoolName] = useState('');
+  const [newSchoolCode, setNewSchoolCode] = useState('');
+  const [newSchoolAutoVerify, setNewSchoolAutoVerify] = useState(true);
+  const [newSchoolReason, setNewSchoolReason] = useState('');
+
+  const [linkSchoolTarget, setLinkSchoolTarget] = useState<AdminSchoolSummary | null>(null);
+  const [linkUserEmail, setLinkUserEmail] = useState('');
+  const [linkMemberRole, setLinkMemberRole] = useState<'principal' | 'school_admin' | 'teacher' | 'student'>('principal');
+  const [linkReason, setLinkReason] = useState('');
+
   const [banner, setBanner] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -217,6 +245,7 @@ export default function SuperAdminPage() {
             estimatedAiCostInr: string;
           };
           queue: AdminItem[];
+          schoolsList?: AdminSchoolSummary[];
           auditLogs: AuditEntry[];
           aiConfig?: PlatformAiConfig;
           telemetrySummary?: TelemetrySummary;
@@ -231,15 +260,15 @@ export default function SuperAdminPage() {
       if (res.ok && json.ok && json.data) {
         setStats(json.data.stats);
         setQueue(json.data.queue);
+        setSchoolsList(json.data.schoolsList ?? []);
         setAuditLogs(json.data.auditLogs);
         setUsersList(json.data.usersList ?? []);
         setInvitations(json.data.invitations ?? []);
         setCurriculumSummary(json.data.curriculumSummary ?? null);
         setSystemHealth(json.data.systemHealth ?? null);
-        if (json.data.queue.length > 0) {
-          setInviteSchoolId((prev) =>
-            prev === 'school-bharathi-01' ? json.data!.queue[0].id : prev,
-          );
+        const firstSchoolId = json.data.schoolsList?.[0]?.id ?? json.data.queue[0]?.id;
+        if (firstSchoolId) {
+          setInviteSchoolId((prev) => (prev === 'school-bharathi-01' ? firstSchoolId : prev));
         }
         if (json.data.aiConfig) {
           setAiConfig(json.data.aiConfig);
@@ -300,6 +329,21 @@ export default function SuperAdminPage() {
       );
     });
   }, [usersList, userSearch, userRoleFilter]);
+
+  const filteredSchools = useMemo(() => {
+    const q = schoolSearch.trim().toLowerCase();
+    return schoolsList.filter((s) => {
+      const statusLabel = s.suspended ? 'Suspended' : s.verified ? 'Verified' : 'Pending';
+      if (schoolStatusFilter !== 'all' && statusLabel !== schoolStatusFilter) return false;
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.code.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q) ||
+        s.principalLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [schoolsList, schoolSearch, schoolStatusFilter]);
 
   async function confirmAdminAction() {
     if (!pendingAction) return;
@@ -405,6 +449,93 @@ export default function SuperAdminPage() {
     }
   }
 
+  async function confirmCreateSchool(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (
+      newSchoolName.trim().length < 3 ||
+      newSchoolCode.trim().length < 3 ||
+      newSchoolReason.trim().length < 3
+    ) {
+      setBanner({ tone: 'danger', text: 'Enter school name, code, and audit reason (min 3 chars).' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch('/api/v1/admin/schools', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newSchoolName.trim(),
+          code: newSchoolCode.trim(),
+          autoVerify: newSchoolAutoVerify,
+          confirmed: true,
+          reason: newSchoolReason.trim(),
+        }),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { school: AdminSchoolSummary };
+        error?: { message?: string };
+      };
+      if (!res.ok || !json.ok || !json.data) {
+        setBanner({ tone: 'danger', text: json.error?.message || 'Unable to create school.' });
+      } else {
+        setBanner({
+          tone: 'success',
+          text: `Registered school "${json.data.school.name}" (${json.data.school.code}) and logged audit entry.`,
+        });
+        setCreateSchoolOpen(false);
+        setNewSchoolName('');
+        setNewSchoolCode('');
+        setNewSchoolReason('');
+        await loadOverview();
+      }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while registering school.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function confirmLinkSchoolMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!linkSchoolTarget || !linkUserEmail.trim() || linkReason.trim().length < 3) {
+      setBanner({ tone: 'danger', text: 'Enter registered email and audit reason (min 3 chars).' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/v1/admin/schools/${encodeURIComponent(linkSchoolTarget.id)}/members`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: linkUserEmail.trim(),
+          memberRole: linkMemberRole,
+          active: true,
+          confirmed: true,
+          reason: linkReason.trim(),
+        }),
+      });
+      const json = (await res.json()) as { ok: boolean; error?: { message?: string } };
+      if (!res.ok || !json.ok) {
+        setBanner({ tone: 'danger', text: json.error?.message || 'Unable to link user to school.' });
+      } else {
+        setBanner({
+          tone: 'success',
+          text: `Linked ${linkUserEmail.trim()} as ${linkMemberRole} in ${linkSchoolTarget.name} and audited.`,
+        });
+        setLinkSchoolTarget(null);
+        setLinkUserEmail('');
+        setLinkReason('');
+        await loadOverview();
+      }
+    } catch {
+      setBanner({ tone: 'danger', text: 'Network error while linking school member.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSaveAiConfig(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (configReason.trim().length < 3) {
@@ -458,7 +589,9 @@ export default function SuperAdminPage() {
           email: inviteEmail.trim(),
           targetRole: inviteRole,
           schoolId:
-            inviteRole === 'principal' || inviteRole === 'school_admin'
+            inviteRole === 'principal' ||
+            inviteRole === 'school_admin' ||
+            (inviteRole === 'teacher' && inviteSchoolId.trim())
               ? inviteSchoolId.trim()
               : undefined,
           confirmed: inviteRole === 'super_admin' ? inviteConfirmed : undefined,
@@ -703,6 +836,177 @@ export default function SuperAdminPage() {
                       ]}
                     />
                   </div>
+                </div>
+              ),
+            },
+            {
+              id: 'schools',
+              label: `Schools (${schoolsList.length})`,
+              content: (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div className="space-y-1">
+                      <h3 className="text-sm font-bold">School tenants &amp; leadership</h3>
+                      <p className="text-xs text-[var(--muted)]">
+                        Register schools, verify or suspend tenants, and link principals, school admins, teachers, or students.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-end gap-2">
+                      <search className="flex flex-wrap items-end gap-2">
+                        <TextField
+                          label="Search schools"
+                          type="search"
+                          placeholder="Name, code, ID, principal..."
+                          value={schoolSearch}
+                          onChange={(e) => setSchoolSearch(e.target.value)}
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                        />
+                        <SelectField
+                          label="Status"
+                          value={schoolStatusFilter}
+                          onChange={(e) =>
+                            setSchoolStatusFilter(
+                              e.target.value as 'all' | 'Verified' | 'Pending' | 'Suspended',
+                            )
+                          }
+                        >
+                          <option value="all">All ({schoolsList.length})</option>
+                          <option value="Verified">Verified</option>
+                          <option value="Pending">Pending</option>
+                          <option value="Suspended">Suspended</option>
+                        </SelectField>
+                      </search>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          setNewSchoolName('');
+                          setNewSchoolCode('');
+                          setNewSchoolAutoVerify(true);
+                          setNewSchoolReason('');
+                          setCreateSchoolOpen(true);
+                        }}
+                      >
+                        <Plus size={14} aria-hidden="true" />
+                        Register school
+                      </Button>
+                    </div>
+                  </div>
+                  <DataTable
+                    caption="Registered schools and tenant member summaries"
+                    rows={filteredSchools}
+                    rowKey={(s) => s.id}
+                    emptyMessage="No schools registered yet. Click Register school to create the first tenant."
+                    columns={[
+                      {
+                        key: 'name',
+                        header: 'School',
+                        render: (s) => (
+                          <div>
+                            <strong>{s.name}</strong>
+                            <div className="font-mono text-[11px] text-[var(--muted)]">
+                              Code: {s.code} · ID: {s.id}
+                            </div>
+                          </div>
+                        ),
+                      },
+                      {
+                        key: 'principal',
+                        header: 'Principal / Admin',
+                        render: (s) => <span className="text-xs">{s.principalLabel}</span>,
+                      },
+                      {
+                        key: 'counts',
+                        header: 'Members & Classes',
+                        render: (s) => (
+                          <div className="flex flex-wrap gap-1 text-[11px]">
+                            <Badge tone="neutral">{s.studentsCount} students</Badge>
+                            <Badge tone="neutral">{s.teachersCount} teachers</Badge>
+                            <Badge tone="info">{s.classesCount} classes</Badge>
+                          </div>
+                        ),
+                      },
+                      {
+                        key: 'status',
+                        header: 'Status',
+                        render: (s) => (
+                          <Badge tone={s.suspended ? 'danger' : s.verified ? 'success' : 'warning'}>
+                            {s.suspended ? 'Suspended' : s.verified ? 'Verified' : 'Pending'}
+                          </Badge>
+                        ),
+                      },
+                      {
+                        key: 'actions',
+                        header: 'Actions',
+                        render: (s) => (
+                          <div className="flex flex-wrap gap-1.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => {
+                                setLinkSchoolTarget(s);
+                                setLinkUserEmail('');
+                                setLinkMemberRole('principal');
+                                setLinkReason('');
+                              }}
+                            >
+                              Assign user
+                            </Button>
+                            {!s.verified ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  setReason('');
+                                  setReasonError(undefined);
+                                  setPendingAction({
+                                    item: {
+                                      id: s.id,
+                                      category: 'School Verification',
+                                      title: s.name,
+                                      details: `School code: ${s.code}`,
+                                      status: 'Pending',
+                                      suspended: s.suspended,
+                                    },
+                                    action: s.suspended ? 'reinstate' : 'approve',
+                                  });
+                                }}
+                              >
+                                {s.suspended ? 'Reinstate' : 'Verify'}
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  setReason('');
+                                  setReasonError(undefined);
+                                  setPendingAction({
+                                    item: {
+                                      id: s.id,
+                                      category: 'School Verification',
+                                      title: s.name,
+                                      details: `School code: ${s.code}`,
+                                      status: 'Approved',
+                                      suspended: false,
+                                    },
+                                    action: 'suspend',
+                                  });
+                                }}
+                              >
+                                Suspend
+                              </Button>
+                            )}
+                          </div>
+                        ),
+                      },
+                    ]}
+                  />
                 </div>
               ),
             },
@@ -1116,13 +1420,29 @@ export default function SuperAdminPage() {
                       <option value="curriculum_reviewer">Curriculum Reviewer</option>
                       <option value="super_admin">Super Admin (Controlled)</option>
                     </SelectField>
-                    {inviteRole === 'principal' || inviteRole === 'school_admin' ? (
-                      <TextField
-                        label="School tenant ID"
-                        value={inviteSchoolId}
-                        onChange={(e) => setInviteSchoolId(e.target.value)}
-                        required
-                      />
+                    {inviteRole === 'principal' || inviteRole === 'school_admin' || inviteRole === 'teacher' ? (
+                      schoolsList.length > 0 ? (
+                        <SelectField
+                          label="School tenant"
+                          value={inviteSchoolId}
+                          onChange={(e) => setInviteSchoolId(e.target.value)}
+                          required={inviteRole !== 'teacher'}
+                        >
+                          {inviteRole === 'teacher' ? <option value="">No school (optional)</option> : null}
+                          {schoolsList.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.name} ({s.code})
+                            </option>
+                          ))}
+                        </SelectField>
+                      ) : (
+                        <TextField
+                          label="School tenant ID"
+                          value={inviteSchoolId}
+                          onChange={(e) => setInviteSchoolId(e.target.value)}
+                          required={inviteRole !== 'teacher'}
+                        />
+                      )
                     ) : null}
                     {inviteRole === 'super_admin' ? (
                       <label className="flex items-center gap-2.5 text-xs">
@@ -1317,6 +1637,138 @@ export default function SuperAdminPage() {
               requiredMark
             />
           </div>
+        ) : null}
+      </ModalDialog>
+
+      <ModalDialog
+        open={createSchoolOpen}
+        onClose={() => setCreateSchoolOpen(false)}
+        title="Register school tenant"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setCreateSchoolOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="admin-create-school-form"
+              disabled={
+                busy ||
+                newSchoolName.trim().length < 3 ||
+                newSchoolCode.trim().length < 3 ||
+                newSchoolReason.trim().length < 3
+              }
+            >
+              Create school &amp; audit
+            </Button>
+          </>
+        }
+      >
+        <form id="admin-create-school-form" onSubmit={confirmCreateSchool} className="space-y-3">
+          <p className="text-xs text-[var(--muted)]">
+            Create an isolated school tenant in Supabase. You can assign a Principal or issue an invitation right after creation.
+          </p>
+          <TextField
+            label="Official school name"
+            placeholder="e.g., Bharathi Matric Higher Secondary School"
+            value={newSchoolName}
+            onChange={(e) => setNewSchoolName(e.target.value)}
+            autoFocus
+            required
+            requiredMark
+          />
+          <TextField
+            label="School code / UDISE ID"
+            placeholder="e.g., TN-BMHSS-001"
+            value={newSchoolCode}
+            onChange={(e) => setNewSchoolCode(e.target.value)}
+            autoCorrect="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            required
+            requiredMark
+          />
+          <label className="flex items-center gap-2.5 text-xs">
+            <input
+              type="checkbox"
+              checked={newSchoolAutoVerify}
+              onChange={(e) => setNewSchoolAutoVerify(e.target.checked)}
+              className="h-4 w-4"
+            />
+            <span>Mark school as verified immediately</span>
+          </label>
+          <TextField
+            label="Audit reason"
+            placeholder="e.g., Approved pilot school onboarding"
+            value={newSchoolReason}
+            onChange={(e) => setNewSchoolReason(e.target.value)}
+            required
+            requiredMark
+          />
+        </form>
+      </ModalDialog>
+
+      <ModalDialog
+        open={linkSchoolTarget !== null}
+        onClose={() => setLinkSchoolTarget(null)}
+        title="Assign user to school tenant"
+        footer={
+          <>
+            <Button type="button" variant="secondary" onClick={() => setLinkSchoolTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              form="admin-link-school-member-form"
+              disabled={busy || !linkUserEmail.trim() || linkReason.trim().length < 3}
+            >
+              Link member &amp; audit
+            </Button>
+          </>
+        }
+      >
+        {linkSchoolTarget ? (
+          <form id="admin-link-school-member-form" onSubmit={confirmLinkSchoolMember} className="space-y-3">
+            <p className="text-xs text-[var(--muted)]">
+              Assign a registered user account to <strong>{linkSchoolTarget.name}</strong> ({linkSchoolTarget.code}).
+            </p>
+            <TextField
+              label="Registered user email"
+              type="email"
+              placeholder="principal@school.edu.in"
+              value={linkUserEmail}
+              onChange={(e) => setLinkUserEmail(e.target.value)}
+              autoFocus
+              autoComplete="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              requiredMark
+            />
+            <SelectField
+              label="School role"
+              value={linkMemberRole}
+              onChange={(e) =>
+                setLinkMemberRole(
+                  e.target.value as 'principal' | 'school_admin' | 'teacher' | 'student',
+                )
+              }
+            >
+              <option value="principal">Principal</option>
+              <option value="school_admin">School Admin</option>
+              <option value="teacher">Teacher</option>
+              <option value="student">Student</option>
+            </SelectField>
+            <TextField
+              label="Audit reason"
+              placeholder="e.g., Assigned verified school principal"
+              value={linkReason}
+              onChange={(e) => setLinkReason(e.target.value)}
+              required
+              requiredMark
+            />
+          </form>
         ) : null}
       </ModalDialog>
     </div>

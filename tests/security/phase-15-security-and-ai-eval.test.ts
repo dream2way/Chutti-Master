@@ -53,6 +53,7 @@ describe('Phase 15: Security, Privacy, Retention, Edition Versioning & AI Evalua
     expect(keys.has('X-Content-Type-Options')).toBe(true);
     expect(keys.has('Referrer-Policy')).toBe(true);
     expect(keys.has('Permissions-Policy')).toBe(true);
+    expect(keys.has('Strict-Transport-Security')).toBe(true);
     expect(keys.has('Content-Security-Policy')).toBe(true);
   });
 

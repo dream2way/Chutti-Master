@@ -93,7 +93,7 @@ function parseAssistantMessageContent(raw: string): {
   }
   return { replyText: raw, citations: [] };
 }
-import { getPlatformAiConfig } from '@/modules/admin/admin-service';
+import { getPlatformAiConfigAsync } from '@/modules/admin/admin-service';
 import { retrievePermittedChunks } from '@/modules/curriculum/repository';
 import { findMatchingKnowledgeConcept } from '@/modules/curriculum/knowledge-bank';
 import { getStudentProfileForViewer } from '@/modules/users/profile-service';
@@ -478,7 +478,7 @@ export async function askAiTeacher(
       ? chunks.slice(0, 2).map((c) => ({ ...c, content: c.content.slice(0, 1400) }))
       : chunks;
 
-  const platformAiCfg = getPlatformAiConfig();
+  const platformAiCfg = await getPlatformAiConfigAsync();
 
   // 1. Primary AI engine: Gemini Flash
   try {

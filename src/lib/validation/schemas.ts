@@ -384,6 +384,26 @@ export const adminBillingRefundSchema = z.object({
   reason: z.string().trim().min(3, 'Provide an audit reason.').max(240),
 });
 
+export const adminSchoolCreateSchema = z.object({
+  name: z.string().trim().min(3, 'Enter the official school name.').max(140),
+  code: z.string().trim().min(3, 'Enter the school code or UDISE ID.').max(40),
+  autoVerify: z.boolean().default(true),
+  confirmed: z.literal(true, {
+    error: 'Explicit confirmation is required to create a school tenant.',
+  }),
+  reason: z.string().trim().min(3, 'Provide an audit reason.').max(240),
+});
+
+export const adminSchoolMemberLinkSchema = z.object({
+  email: z.string().trim().email('Enter the registered user email address.'),
+  memberRole: z.enum(['principal', 'school_admin', 'teacher', 'student']),
+  active: z.boolean().default(true),
+  confirmed: z.literal(true, {
+    error: 'Explicit confirmation is required to link a user to a school.',
+  }),
+  reason: z.string().trim().min(3, 'Provide an audit reason.').max(240),
+});
+
 export const subscriptionLifecycleSchema = z.object({
   action: z.enum(['renew', 'cancel', 'refund']),
   orderId: z.string().trim().min(3).optional(),

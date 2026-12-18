@@ -6,6 +6,49 @@ runConfig:
   concurrency: 80
 
 env:
+  - variable: NEXT_PUBLIC_APP_URL
+    value: https://chutti-master--chutti-master.asia-east1.hosted.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://qrvdwkqsjdxnifucalkg.supabase.co
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    secret: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: SUPABASE_SERVICE_ROLE_KEY
+    secret: SUPABASE_SERVICE_ROLE_KEY
+    availability:
+      - RUNTIME
+  - variable: AUTH_SESSION_SECRET
+    secret: AUTH_SESSION_SECRET
+    availability:
+      - RUNTIME
+  - variable: GEMINI_API_KEY
+    secret: GEMINI_API_KEY
+    availability:
+      - RUNTIME
+  - variable: GEMINI_MODEL
+    value: gemini-3.8-flash
+    availability:
+      - RUNTIME
+  - variable: PAYMENT_WEBHOOK_SECRET
+    secret: PAYMENT_WEBHOOK_SECRET
+    availability:
+      - RUNTIME
+  - variable: OPENAI_API_KEY
+    secret: OPENAI_API_KEY
+    availability:
+      - RUNTIME
+  - variable: GOOGLE_TTS_API_KEY
+    secret: GOOGLE_TTS_API_KEY
+    availability:
+      - RUNTIME
   - variable: NEXT_PUBLIC_FIREBASE_API_KEY
     value: AIzaSyArBvOyqTSYjfX8dsgLcASkMC-lkDKtR4g
     availability:

@@ -8,6 +8,7 @@ import {
 } from '@/lib/database/supabase';
 import {
   BadRequestError,
+  ConflictError,
   NotFoundError,
   ServiceUnavailableError,
 } from '@/lib/security/api-response';
@@ -25,6 +26,12 @@ import {
 import { getBundledRecordsForClassLevel } from '@/modules/curriculum/knowledge-bank';
 import { listCatalogueRows } from '@/modules/curriculum/repository';
 import { DEMO_ADMIN_QUEUE, type AdminApprovalItem } from '@/modules/reports/portals';
+import {
+  createLocalSchoolForAdmin,
+  linkLocalUserToSchoolForAdmin,
+  listLocalSchoolsForAdmin,
+  updateLocalSchoolVerificationForAdmin,
+} from '@/modules/schools/school-service';
 
 export type AdminDefaultAiModel =
   | 'gemini-3.8-flash'
@@ -60,6 +67,20 @@ export interface AdminCurriculumClassStat {
   tamilCount: number;
   englishCount: number;
   total: number;
+}
+
+export interface AdminSchoolSummary {
+  id: string;
+  name: string;
+  code: string;
+  verified: boolean;
+  suspended: boolean;
+  studentsCount: number;
+  teachersCount: number;
+  adminsCount: number;
+  classesCount: number;
+  principalLabel: string;
+  createdAt?: string;
 }
 
 export interface AdminSystemHealth {
@@ -107,8 +128,33 @@ let aiConfig: PlatformAiConfig = {
   dailyFreeQuota: 30,
   strictGroundingRequired: true,
 };
+let lastAiConfigSyncAt = 0;
 
 export function getPlatformAiConfig(): PlatformAiConfig {
+  return { ...aiConfig };
+}
+
+export async function getPlatformAiConfigAsync(): Promise<PlatformAiConfig> {
+  if (isSupabaseAdminConfigured() && Date.now() - lastAiConfigSyncAt > 30_000) {
+    try {
+      const res = await supabaseRestFetch<Array<{ metadata?: { aiConfig?: PlatformAiConfig } }>>(
+        'audit_logs?select=metadata&action=eq.admin.ai_config.updated&order=created_at.desc&limit=1',
+        { method: 'GET', useServiceRole: true },
+      );
+      const persisted = res.data?.[0]?.metadata?.aiConfig;
+      if (persisted && typeof persisted.defaultModel === 'string') {
+        aiConfig = {
+          defaultModel: persisted.defaultModel,
+          maxTokensPerTurn: Number(persisted.maxTokensPerTurn) || aiConfig.maxTokensPerTurn,
+          dailyFreeQuota: Number(persisted.dailyFreeQuota) || aiConfig.dailyFreeQuota,
+          strictGroundingRequired: Boolean(persisted.strictGroundingRequired),
+        };
+      }
+      lastAiConfigSyncAt = Date.now();
+    } catch {
+      // Keep current cached config on transient failure
+    }
+  }
   return { ...aiConfig };
 }
 
@@ -213,6 +259,8 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
     const emptyList = <T,>() => ({ status: 200, data: [] as T[], totalCount: undefined });
     const [
       schoolsRes,
+      schoolMembersRes,
+      schoolClassesRes,
       docsRes,
       conceptsRes,
       profilesRes,
@@ -226,10 +274,36 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       invitations,
       catalogueRows,
     ] = await Promise.all([
-      supabaseRestFetch<Array<{ id: string; name: string; code: string; verified: boolean }>>(
-        'schools?select=id,name,code,verified&order=created_at.desc&limit=200',
+      supabaseRestFetch<
+        Array<{ id: string; name: string; code: string; verified: boolean; created_at?: string }>
+      >(
+        'schools?select=id,name,code,verified,created_at&order=created_at.desc&limit=200',
         { method: 'GET', useServiceRole: true, prefer: 'count=exact' },
-      ).catch(() => emptyList<{ id: string; name: string; code: string; verified: boolean }>()),
+      ).catch(() =>
+        emptyList<{ id: string; name: string; code: string; verified: boolean; created_at?: string }>(),
+      ),
+      supabaseRestFetch<
+        Array<{
+          school_id: string;
+          user_id: string;
+          member_role: 'principal' | 'school_admin' | 'teacher' | 'student';
+          active: boolean;
+        }>
+      >('school_members?select=school_id,user_id,member_role,active&limit=1000', {
+        method: 'GET',
+        useServiceRole: true,
+      }).catch(() =>
+        emptyList<{
+          school_id: string;
+          user_id: string;
+          member_role: 'principal' | 'school_admin' | 'teacher' | 'student';
+          active: boolean;
+        }>(),
+      ),
+      supabaseRestFetch<Array<{ id: string; school_id: string }>>(
+        'school_classes?select=id,school_id&limit=1000',
+        { method: 'GET', useServiceRole: true },
+      ).catch(() => emptyList<{ id: string; school_id: string }>()),
       supabaseRestFetch<Array<{ id: string }>>('source_documents?select=id&limit=500', {
         method: 'GET',
         useServiceRole: true,
@@ -321,6 +395,15 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
         dailyFreeQuota: Number(persistedAiConfig.dailyFreeQuota) || aiConfig.dailyFreeQuota,
         strictGroundingRequired: Boolean(persistedAiConfig.strictGroundingRequired),
       };
+      lastAiConfigSyncAt = Date.now();
+    }
+
+    const profileLookup = new Map<string, { fullName: string; email: string }>();
+    for (const p of profilesRes.data ?? []) {
+      profileLookup.set(p.id, {
+        fullName: p.full_name || 'Chutti Master User',
+        email: p.email || p.id,
+      });
     }
 
     const latestSchoolQueueDecision = new Map<string, string>();
@@ -330,6 +413,62 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       }
     }
 
+    const schoolStatsMap = new Map<
+      string,
+      {
+        studentsCount: number;
+        teachersCount: number;
+        adminsCount: number;
+        classesCount: number;
+        principalLabel: string;
+      }
+    >();
+    for (const s of schoolsRes.data ?? []) {
+      schoolStatsMap.set(s.id, {
+        studentsCount: 0,
+        teachersCount: 0,
+        adminsCount: 0,
+        classesCount: 0,
+        principalLabel: 'Unassigned',
+      });
+    }
+    for (const cls of schoolClassesRes.data ?? []) {
+      const entry = schoolStatsMap.get(cls.school_id);
+      if (entry) entry.classesCount += 1;
+    }
+    for (const mem of schoolMembersRes.data ?? []) {
+      const entry = schoolStatsMap.get(mem.school_id);
+      if (!entry) continue;
+      if (mem.member_role === 'student') entry.studentsCount += 1;
+      else if (mem.member_role === 'teacher') entry.teachersCount += 1;
+      else {
+        entry.adminsCount += 1;
+        if (mem.member_role === 'principal' || entry.principalLabel === 'Unassigned') {
+          const prof = profileLookup.get(mem.user_id);
+          entry.principalLabel = prof ? `${prof.fullName} (${prof.email})` : mem.user_id;
+        }
+      }
+    }
+
+    const schoolsList: AdminSchoolSummary[] = (schoolsRes.data ?? []).map((s) => {
+      const lastAction = latestSchoolQueueDecision.get(s.id);
+      const isSuspended = !s.verified && lastAction === 'admin.queue.suspend';
+      const st = schoolStatsMap.get(s.id);
+      return {
+        id: s.id,
+        name: s.name,
+        code: s.code || '—',
+        verified: s.verified,
+        suspended: isSuspended,
+        studentsCount: st?.studentsCount ?? 0,
+        teachersCount: st?.teachersCount ?? 0,
+        adminsCount: st?.adminsCount ?? 0,
+        classesCount: st?.classesCount ?? 0,
+        principalLabel: st?.principalLabel ?? 'Unassigned',
+        createdAt: s.created_at,
+      };
+    });
+
     const liveQueue: AdminManagedItem[] = (schoolsRes.data ?? []).map((s) => {
       const lastAction = latestSchoolQueueDecision.get(s.id);
       const isSuspended = !s.verified && lastAction === 'admin.queue.suspend';
@@ -337,7 +476,7 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
         id: s.id,
         category: 'School Verification',
         title: s.name,
-        details: `School code: ${s.code}`,
+        details: `School code: ${s.code || '—'}`,
         status: s.verified ? 'Approved' : 'Pending',
         suspended: isSuspended,
       };
@@ -409,6 +548,7 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
         activeAiProvider: aiConfig.defaultModel,
       } satisfies AdminTelemetrySummary,
       queue: liveQueue,
+      schoolsList,
       auditLogs: liveAudits,
       aiConfig: { ...aiConfig },
       billingOverview,
@@ -439,6 +579,27 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
     email: acc.email,
     roles: acc.roles,
   }));
+  const userById = new Map(usersList.map((u) => [u.userId, u]));
+  const schoolsList: AdminSchoolSummary[] = listLocalSchoolsForAdmin().map((entry) => {
+    const queueMatch = adminQueue.find((q) => q.id === entry.school.id);
+    const principalUser = entry.school.principalUserId
+      ? userById.get(entry.school.principalUserId)
+      : undefined;
+    return {
+      id: entry.school.id,
+      name: entry.school.name,
+      code: entry.school.code,
+      verified: entry.school.verified,
+      suspended: Boolean(queueMatch?.suspended),
+      studentsCount: entry.studentsCount,
+      teachersCount: entry.teachersCount,
+      adminsCount: entry.adminsCount,
+      classesCount: entry.classesCount,
+      principalLabel: principalUser
+        ? `${principalUser.fullName} (${principalUser.email})`
+        : entry.school.principalUserId || 'Unassigned',
+    };
+  });
 
   logServerEvent('info', 'admin.overview_read', {
     requestId,
@@ -448,7 +609,7 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
   return {
     stats: {
       users: String(usersList.length),
-      schools: String(adminQueue.filter((q) => q.category === 'School Verification').length || 2),
+      schools: String(schoolsList.length),
       curriculumItems: String(curriculumBreakdown.totalUnits),
       aiRequests: '86K',
       estimatedAiCostInr: '₹4,210',
@@ -460,6 +621,7 @@ export async function getAdminOverview(session: SessionPayload, requestId: strin
       activeAiProvider: aiConfig.defaultModel,
     } satisfies AdminTelemetrySummary,
     queue: [...adminQueue],
+    schoolsList,
     auditLogs: [...adminAuditLogs],
     aiConfig: { ...aiConfig },
     billingOverview,
@@ -488,6 +650,7 @@ export async function updatePlatformAiConfig(
     dailyFreeQuota: input.dailyFreeQuota,
     strictGroundingRequired: input.strictGroundingRequired,
   };
+  lastAiConfigSyncAt = Date.now();
 
   const audit = await persistAuditEntry({
     actorUserId: session.userId,
@@ -559,12 +722,15 @@ export async function applyAdminDecision(
   if (input.action === 'approve') {
     item.status = 'Approved';
     item.suspended = false;
+    updateLocalSchoolVerificationForAdmin(itemId, true);
   } else if (input.action === 'suspend') {
     item.status = 'Pending';
     item.suspended = true;
+    updateLocalSchoolVerificationForAdmin(itemId, false);
   } else {
     item.status = 'Approved';
     item.suspended = false;
+    updateLocalSchoolVerificationForAdmin(itemId, true);
   }
 
   const audit = await persistAuditEntry({
@@ -733,9 +899,267 @@ export async function refundAdminPaymentOrder(
   };
 }
 
+export async function createAdminSchool(
+  session: SessionPayload,
+  input: {
+    name: string;
+    code: string;
+    autoVerify: boolean;
+    confirmed: true;
+    reason: string;
+  },
+  requestId: string,
+): Promise<{ school: AdminSchoolSummary; audit: ImmutableAuditRecord }> {
+  const normalizedCode = input.code.trim().toUpperCase();
+  const trimmedName = input.name.trim();
+
+  if (isSupabaseAdminConfigured()) {
+    const schoolId = randomUUID();
+    const insertRes = await supabaseRestFetch<
+      Array<{ id: string; name: string; code: string; verified: boolean; created_at?: string }>
+    >('schools', {
+      method: 'POST',
+      useServiceRole: true,
+      prefer: 'return=representation',
+      body: {
+        id: schoolId,
+        name: trimmedName,
+        code: normalizedCode,
+        verified: input.autoVerify,
+      },
+    });
+    if (insertRes.status === 409) {
+      throw new ConflictError('A school with this code is already registered.');
+    }
+    if (insertRes.status >= 400 || !insertRes.data?.[0]) {
+      throw new ServiceUnavailableError('Unable to create school tenant in Supabase.');
+    }
+    const row = insertRes.data[0];
+    const audit = await persistAuditEntry({
+      actorUserId: session.userId,
+      actorEmail: session.email,
+      action: 'admin.school.created',
+      resourceType: 'school',
+      resourceId: row.id,
+      reason: input.reason,
+      extraMetadata: { code: normalizedCode, autoVerify: input.autoVerify },
+    });
+    logServerEvent('info', audit.action, {
+      requestId,
+      actorUserId: session.userId,
+      schoolId: row.id,
+      code: normalizedCode,
+    });
+    return {
+      school: {
+        id: row.id,
+        name: row.name,
+        code: row.code || normalizedCode,
+        verified: row.verified,
+        suspended: false,
+        studentsCount: 0,
+        teachersCount: 0,
+        adminsCount: 0,
+        classesCount: 0,
+        principalLabel: 'Unassigned',
+        createdAt: row.created_at,
+      },
+      audit,
+    };
+  }
+
+  assertLocalDevDatabaseFallback('Admin');
+  seedAdminState();
+  const created = createLocalSchoolForAdmin({
+    name: trimmedName,
+    code: normalizedCode,
+    verified: input.autoVerify,
+  });
+  adminQueue.unshift({
+    id: created.id,
+    category: 'School Verification',
+    title: created.name,
+    details: `School code: ${created.code}`,
+    status: created.verified ? 'Approved' : 'Pending',
+    suspended: false,
+  });
+  const audit = await persistAuditEntry({
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: 'admin.school.created',
+    resourceType: 'school',
+    resourceId: created.id,
+    reason: input.reason,
+    extraMetadata: { code: normalizedCode, autoVerify: input.autoVerify },
+  });
+  logServerEvent('info', audit.action, {
+    requestId,
+    actorUserId: session.userId,
+    schoolId: created.id,
+    code: normalizedCode,
+  });
+  return {
+    school: {
+      id: created.id,
+      name: created.name,
+      code: created.code,
+      verified: created.verified,
+      suspended: false,
+      studentsCount: 0,
+      teachersCount: 0,
+      adminsCount: 0,
+      classesCount: 0,
+      principalLabel: 'Unassigned',
+    },
+    audit,
+  };
+}
+
+export async function linkUserToSchoolAsAdmin(
+  session: SessionPayload,
+  schoolId: string,
+  input: {
+    email: string;
+    memberRole: 'principal' | 'school_admin' | 'teacher' | 'student';
+    active: boolean;
+    confirmed: true;
+    reason: string;
+  },
+  requestId: string,
+): Promise<{
+  schoolId: string;
+  userId: string;
+  email: string;
+  memberRole: 'principal' | 'school_admin' | 'teacher' | 'student';
+  audit: ImmutableAuditRecord;
+}> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  if (isSupabaseAdminConfigured()) {
+    const [schoolRes, profileRes] = await Promise.all([
+      supabaseRestFetch<Array<{ id: string }>>(
+        `schools?select=id&id=eq.${encodeURIComponent(schoolId)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      ),
+      supabaseRestFetch<Array<{ id: string; full_name?: string | null; email?: string | null }>>(
+        `profiles?select=id,full_name,email&email=eq.${encodeURIComponent(normalizedEmail)}&limit=1`,
+        { method: 'GET', useServiceRole: true },
+      ),
+    ]);
+    if (!schoolRes.data?.[0]) {
+      throw new NotFoundError('School tenant not found.');
+    }
+    const profile = profileRes.data?.[0];
+    if (!profile) {
+      throw new NotFoundError('No registered user profile found with that email.');
+    }
+
+    const [memberRes, roleRes] = await Promise.all([
+      supabaseRestFetch('school_members?on_conflict=school_id,user_id,member_role', {
+        method: 'POST',
+        useServiceRole: true,
+        prefer: 'resolution=merge-duplicates',
+        body: {
+          school_id: schoolId,
+          user_id: profile.id,
+          member_role: input.memberRole,
+          active: input.active,
+        },
+      }),
+      supabaseRestFetch('user_roles?on_conflict=user_id,role', {
+        method: 'POST',
+        useServiceRole: true,
+        prefer: 'resolution=ignore-duplicates',
+        body: {
+          user_id: profile.id,
+          role: input.memberRole,
+          granted_by: session.userId,
+        },
+      }),
+    ]);
+
+    if (memberRes.status >= 400 || roleRes.status >= 400) {
+      throw new ServiceUnavailableError('Unable to link user to school tenant.');
+    }
+
+    const audit = await persistAuditEntry({
+      actorUserId: session.userId,
+      actorEmail: session.email,
+      action: 'admin.school.member_linked',
+      resourceType: 'school',
+      resourceId: schoolId,
+      reason: input.reason,
+      extraMetadata: {
+        targetUserId: profile.id,
+        email: normalizedEmail,
+        memberRole: input.memberRole,
+      },
+    });
+    logServerEvent('info', audit.action, {
+      requestId,
+      actorUserId: session.userId,
+      schoolId,
+      targetUserId: profile.id,
+      memberRole: input.memberRole,
+    });
+    return {
+      schoolId,
+      userId: profile.id,
+      email: normalizedEmail,
+      memberRole: input.memberRole,
+      audit,
+    };
+  }
+
+  assertLocalDevDatabaseFallback('Admin');
+  seedAdminState();
+  const matched = listLocalDevAccounts().find((a) => a.email.toLowerCase() === normalizedEmail);
+  if (!matched) {
+    throw new NotFoundError('No registered user profile found with that email.');
+  }
+  linkLocalUserToSchoolForAdmin({
+    schoolId,
+    userId: matched.userId,
+    fullName: matched.fullName,
+    email: matched.email,
+    memberRole: input.memberRole,
+    active: input.active,
+  });
+  updateLocalDevAccountRole(matched.userId, input.memberRole, 'grant');
+
+  const audit = await persistAuditEntry({
+    actorUserId: session.userId,
+    actorEmail: session.email,
+    action: 'admin.school.member_linked',
+    resourceType: 'school',
+    resourceId: schoolId,
+    reason: input.reason,
+    extraMetadata: {
+      targetUserId: matched.userId,
+      email: normalizedEmail,
+      memberRole: input.memberRole,
+    },
+  });
+  logServerEvent('info', audit.action, {
+    requestId,
+    actorUserId: session.userId,
+    schoolId,
+    targetUserId: matched.userId,
+    memberRole: input.memberRole,
+  });
+  return {
+    schoolId,
+    userId: matched.userId,
+    email: normalizedEmail,
+    memberRole: input.memberRole,
+    audit,
+  };
+}
+
 export function resetLocalAdminState(): void {
   adminQueue.length = 0;
   adminAuditLogs.length = 0;
+  lastAiConfigSyncAt = 0;
   aiConfig = {
     defaultModel: 'gemini-3.8-flash',
     maxTokensPerTurn: 700,
